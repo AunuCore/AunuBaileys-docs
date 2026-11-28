@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Communities — AunuBaileys Docs</title><meta name="description" content="The community API in AunuBaileys: creating communities and sub-groups, linking groups, membership approval, invites (including V4), ephemeral messages and community settings — the full community* method family."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/communities"><meta property="og:title" content="AunuBaileys Docs — Communities"><meta property="og:description" content="The community API in AunuBaileys: creating communities and sub-groups, linking groups, membership approval, invites (including V4), ephemeral messages and community settings — the full community* method family."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/communities"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Communities</h1>
+<p class="muted">A community is the parent layer above groups: it bundles linked sub-groups under one roof, has an announcement space, and can gate membership behind approval. Community JIDs are ordinary <code>@g.us</code> JIDs — metadata tells them apart (<code>isCommunity</code> on the returned <code>GroupMetadata</code>). Everything here speaks the <code>w:g2</code> IQ protocol, mirroring the <a href="/groups">Groups</a> API shape.</p>
+
+<h2>Method reference</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>communityMetadata(jid)</code></td><td>Full metadata for a community → <code>GroupMetadata</code> (participants, <code>desc</code>/<code>descId</code>, <code>isCommunity</code>, <code>isCommunityAnnounce</code>, <code>joinApprovalMode</code>, <code>memberAddMode</code>, <code>ephemeralDuration</code>, …)</td></tr>
+<tr><td><code>communityFetchAllParticipating()</code></td><td>Every community you belong to → <code>{ [id]: GroupMetadata }</code>; also emits <code>groups.update</code>. Throws Boom <b>408</b> if the IQ times out instead of resolving an empty map</td></tr>
+<tr><td><code>communityCreate(subject, body)</code></td><td>Create a community with description <code>body</code> → the created community's <code>GroupMetadata</code> (or <code>null</code> when the server reply carries no group node). Created with membership approval <code>request_required</code>, a general chat, and non-admin sub-group creation allowed</td></tr>
+<tr><td><code>communityCreateGroup(subject, participants, parentCommunityJid)</code></td><td>Create a group already linked into a community → <code>GroupMetadata</code> (or <code>null</code>)</td></tr>
+<tr><td><code>communityLeave(id)</code></td><td>Leave the community with the given id</td></tr>
+<tr><td><code>communityUpdateSubject(jid, subject)</code></td><td>Rename the community</td></tr>
+<tr><td><code>communityUpdateDescription(jid, description?)</code></td><td>Set the community description; omit <code>description</code> to delete it</td></tr>
+<tr><td><code>communityLinkGroup(groupJid, parentCommunityJid)</code></td><td>Link an existing group into a community as a sub-group</td></tr>
+<tr><td><code>communityUnlinkGroup(groupJid, parentCommunityJid)</code></td><td>Remove a sub-group's link to its community</td></tr>
+<tr><td><code>communityFetchLinkedGroups(jid)</code></td><td>Sub-groups of a community → <code>{ communityJid, isCommunity, linkedGroups }</code>, each entry <code>{ id, subject, creation, owner, size }</code>. Accepts a community JID <i>or</i> a sub-group JID (it detects the parent via <code>linkedParent</code>)</td></tr>
+<tr><td><code>communityParticipantsUpdate(jid, participants, action)</code></td><td><code>action</code>: <code>'add' | 'remove' | 'promote' | 'demote'</code> → per-participant <code>{ status, jid, content }</code> (<code>status</code> is the server code, <code>'200'</code> on success). Note: <code>'remove'</code> also unlinks the removed members' linked groups</td></tr>
+<tr><td><code>communityRequestParticipantsList(jid)</code></td><td>Pending membership-approval requests → array of raw request attribute objects</td></tr>
+<tr><td><code>communityRequestParticipantsUpdate(jid, participants, action)</code></td><td><code>action</code>: <code>'approve' | 'reject'</code> → per-participant <code>{ status, jid }</code></td></tr>
+<tr><td><code>communityInviteCode(jid)</code></td><td>The community's invite code → <code>string | undefined</code></td></tr>
+<tr><td><code>communityRevokeInvite(jid)</code></td><td>Revoke the current invite link → the <i>new</i> invite code</td></tr>
+<tr><td><code>communityAcceptInvite(code)</code></td><td>Join a community by invite code → the community JID</td></tr>
+<tr><td><code>communityGetInviteInfo(code)</code></td><td>Preview a community from an invite code → <code>GroupMetadata</code>, without joining</td></tr>
+<tr><td><code>communityAcceptInviteV4(key, inviteMessage)</code></td><td>Accept a <code>GroupInviteMessage</code> invite → the community JID. <code>key</code> is the sender's JID or the full <code>WAMessageKey</code>. See errors below</td></tr>
+<tr><td><code>communityRevokeInviteV4(communityJid, invitedJid)</code></td><td>Revoke a V4 invite issued to one person → <code>boolean</code></td></tr>
+<tr><td><code>communityToggleEphemeral(jid, ephemeralExpiration)</code></td><td>Disappearing messages for the community, in seconds; <code>0</code> turns it off</td></tr>
+<tr><td><code>communitySettingUpdate(jid, setting)</code></td><td><code>setting</code>: <code>'announcement' | 'not_announcement' | 'locked' | 'unlocked'</code></td></tr>
+<tr><td><code>communityMemberAddMode(jid, mode)</code></td><td>Who may add members: <code>'admin_add' | 'all_member_add'</code></td></tr>
+<tr><td><code>communityJoinApprovalMode(jid, mode)</code></td><td>Membership approval for join requests: <code>'on' | 'off'</code></td></tr>
+</table>
+
+<h2>Create a community and its first sub-group</h2>
+<pre><code><span class="tok-c">// The create call resolves the new community's metadata</span>
+<span class="tok-k">const</span> community = <span class="tok-k">await</span> sock.communityCreate(<span class="tok-s">'AunuCore Community'</span>, <span class="tok-s">'Releases, support and showcases'</span>)
+console.log(<span class="tok-s">'Community JID:'</span>, community.id)
+
+<span class="tok-c">// A group born inside the community</span>
+<span class="tok-k">const</span> lounge = <span class="tok-k">await</span> sock.communityCreateGroup(<span class="tok-s">'Lounge'</span>, [<span class="tok-s">'6281234567890@s.whatsapp.net'</span>], community.id)
+
+<span class="tok-c">// …or link a group that already exists</span>
+<span class="tok-k">await</span> sock.communityLinkGroup(<span class="tok-s">'120363000000000000@g.us'</span>, community.id)
+<span class="tok-k">const</span> { linkedGroups } = <span class="tok-k">await</span> sock.communityFetchLinkedGroups(community.id)</code></pre>
+
+<h2>Join requests &amp; invites</h2>
+<pre><code><span class="tok-c">// Approval mode on: new members wait for an admin decision</span>
+<span class="tok-k">await</span> sock.communityJoinApprovalMode(community.id, <span class="tok-s">'on'</span>)
+<span class="tok-k">const</span> pending = <span class="tok-k">await</span> sock.communityRequestParticipantsList(community.id)
+<span class="tok-k">await</span> sock.communityRequestParticipantsUpdate(community.id, pending.map(r =&gt; r.jid), <span class="tok-s">'approve'</span>)
+
+<span class="tok-c">// Shareable invite link, and a preview before joining someone else's</span>
+<span class="tok-k">const</span> code = <span class="tok-k">await</span> sock.communityInviteCode(community.id)
+<span class="tok-k">const</span> preview = <span class="tok-k">await</span> sock.communityGetInviteInfo(code)
+<span class="tok-k">const</span> joinedJid = <span class="tok-k">await</span> sock.communityAcceptInvite(code)</code></pre>
+
+<h2>Errors</h2>
+<ul>
+<li><b>Boom 400</b> from <code>communityAcceptInviteV4</code> when the invite message is missing <code>groupJid</code>/<code>inviteCode</code>/<code>inviteExpiration</code>, or when a key object without <code>remoteJid</code> is passed — caller errors, reported as Boom instead of a raw <code>TypeError</code>.</li>
+<li><b>Boom 408</b> from <code>communityFetchAllParticipating</code> on IQ timeout — a timeout never resolves as a fabricated empty result.</li>
+<li>Metadata parsing surfaces server failures as Boom carrying the server's own error code (a non-HTTP code becomes 500), and a reply without a community node — or a community node without an id — throws instead of fabricating metadata.</li>
+<li>Per-participant failures inside <code>communityParticipantsUpdate</code> / <code>communityRequestParticipantsUpdate</code> are <i>not</i> thrown: they come back in the result array as <code>status</code> codes other than <code>'200'</code>.</li>
+</ul>
+<div class="note"><b>Communities vs groups:</b> the two families share the <code>GroupMetadata</code> shape and most semantics — the <a href="/groups">Groups</a> page covers the group-level equivalents. Community membership changes also surface through the regular <code>groups.update</code> / <code>group-participants.update</code> events.</div>
+  <nav class="pager"><a href="/newsletters">← Newsletters</a><a href="/meta-ai-graphql">Meta AI & GraphQL →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

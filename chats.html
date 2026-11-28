@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Chats, Presence &amp; Privacy — AunuBaileys Docs</title><meta name="description" content="Chat management in AunuBaileys: presence, profile, blocklist, chatModify (archive, pin, mute, star), labels, privacy settings, and contact checks — full method tables with examples."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/chats"><meta property="og:title" content="AunuBaileys Docs — Chats, Presence &#38; Privacy"><meta property="og:description" content="Chat management in AunuBaileys: presence, profile, blocklist, chatModify (archive, pin, mute, star), labels, privacy settings, and contact checks — full method tables with examples."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/chats"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Chats, Presence &amp; Privacy</h1>
+<p class="muted">The account-level surface of the socket: how your bot appears, what it does with chats, and every privacy switch WhatsApp exposes.</p>
+
+<h2>Presence</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>sendPresenceUpdate(type, toJid?)</code></td><td><code>type</code>: <code>'available' | 'unavailable' | 'composing' | 'recording' | 'paused'</code>. Without <code>toJid</code> it sets your global presence; with one, the typing/recording indicator in that chat</td></tr>
+<tr><td><code>presenceSubscribe(toJid, tcToken?)</code></td><td>Subscribe to a contact's presence — required before <code>presence.update</code> events arrive for them</td></tr>
+<tr><td><code>readMessages(keys)</code></td><td>Mark messages as read (blue ticks) — the polite bot pattern: read, then reply</td></tr>
+<tr><td><code>sendReceipt(jid, participant, messageIds, type)</code> / <code>sendReceipts(keys, type)</code></td><td>Lower-level receipt control: <code>'read' | 'read-self' | 'played' | …</code></td></tr>
+</table>
+<pre><code><span class="tok-k">await</span> sock.sendPresenceUpdate(<span class="tok-s">'composing'</span>, jid)   <span class="tok-c">// "typing…"</span>
+<span class="tok-k">await</span> new Promise(r =&gt; setTimeout(r, 1200))       <span class="tok-c">// humans don't answer in 0 ms</span>
+<span class="tok-k">await</span> sock.sendPresenceUpdate(<span class="tok-s">'paused'</span>, jid)
+<span class="tok-k">await</span> sock.readMessages([m.key])
+<span class="tok-k">await</span> sock.sendMessage(jid, { text: <span class="tok-s">'Here you go.'</span> })</code></pre>
+<p class="muted">With AunuAntiBan's typing simulation on (the default), text/caption sends do the composing step for you — don't double it.</p>
+
+<h2>Profile</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>profilePictureUrl(jid, type?, timeoutMs?)</code></td><td><code>type: 'preview' | 'image'</code> — thumbnail or full-size URL. Returns <code>undefined</code> when the picture is private/absent</td></tr>
+<tr><td><code>updateProfilePicture(jid, content)</code></td><td>Set a profile picture. Since v1.0.4 the crop is <b>centered</b> (upstream cropped top-left) and jimp v1 works again</td></tr>
+<tr><td><code>removeProfilePicture(jid)</code></td><td>Remove the picture</td></tr>
+<tr><td><code>updateProfileName(name)</code> / <code>updateProfileStatus(status)</code></td><td>Your account's display name and "about" text</td></tr>
+<tr><td><code>fetchStatus(...jids)</code></td><td>Status/about text for numbers</td></tr>
+<tr><td><code>getBusinessProfile(jid)</code></td><td>Business profile (description, email, websites, hours) when the account is a business</td></tr>
+</table>
+
+<h2>Chat management</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>chatModify(mod, jid)</code></td><td>The one call behind archive/pin/mute/read state — see the recipes below</td></tr>
+<tr><td><code>star(jid, messages, star)</code></td><td>Star/unstar specific messages (<code>messages: [{ id, fromMe }]</code>)</td></tr>
+<tr><td><code>addChatLabel(jid, labelId)</code> / <code>removeChatLabel(jid, labelId)</code></td><td>Business labels on chats</td></tr>
+<tr><td><code>addMessageLabel(jid, messageId, labelId)</code> / <code>removeMessageLabel(...)</code></td><td>Business labels on individual messages</td></tr>
+<tr><td><code>addLabel(jid, labelAction)</code></td><td>Create/edit label definitions</td></tr>
+<tr><td><code>fetchDisappearingDuration(...jids)</code></td><td>Current disappearing-message duration per chat</td></tr>
+<tr><td><code>updateDefaultDisappearingMode(duration)</code></td><td>Default timer for new chats (seconds)</td></tr>
+</table>
+<pre><code><span class="tok-c">// Archive a chat, pin another, mute a loud one for 8 hours</span>
+<span class="tok-k">await</span> sock.chatModify({ archive: <span class="tok-k">true</span> }, quietJid)
+<span class="tok-k">await</span> sock.chatModify({ pin: <span class="tok-k">true</span> }, importantJid)
+<span class="tok-k">await</span> sock.chatModify({ mute: Date.now() + 8 * 60 * 60 * 1000 }, loudJid)
+<span class="tok-c">// Mark as unread for yourself, and clear:</span>
+<span class="tok-k">await</span> sock.chatModify({ markRead: <span class="tok-k">false</span> }, jid)
+<span class="tok-k">await</span> sock.chatModify({ clear: <span class="tok-s">'all'</span> }, jid)</code></pre>
+
+<h2>Blocklist &amp; contacts</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>fetchBlocklist()</code></td><td>All blocked JIDs</td></tr>
+<tr><td><code>updateBlockStatus(jid, 'block' | 'unblock')</code></td><td>Block or unblock — changes fire <code>blocklist.update</code></td></tr>
+<tr><td><code>onWhatsApp(...jids)</code></td><td>Check which numbers are registered on WhatsApp → <code>{ exists, jid }[]</code> (input in international format)</td></tr>
+<tr><td><code>addOrEditContact(jid, contactAction)</code> / <code>removeContact(jid)</code></td><td>Address-book sync actions</td></tr>
+</table>
+<pre><code><span class="tok-k">const</span> [info] = <span class="tok-k">await</span> sock.onWhatsApp(<span class="tok-s">'12125550123'</span>)
+<span class="tok-k">if</span> (info?.exists) console.log(<span class="tok-s">'Registered as'</span>, info.jid)</code></pre>
+
+<h2>Privacy settings — the complete switchboard</h2>
+<p>Read everything at once with <code>fetchPrivacySettings()</code>; write each switch individually:</p>
+<table>
+<tr><th>Method</th><th>Values</th></tr>
+<tr><td><code>updateLastSeenPrivacy(value)</code></td><td rowspan="4"><code>'all' | 'contacts' | 'contact_blacklist' | 'none'</code> (per-switch enums vary slightly — the types enforce them)</td></tr>
+<tr><td><code>updateProfilePicturePrivacy(value)</code></td></tr>
+<tr><td><code>updateStatusPrivacy(value)</code></td></tr>
+<tr><td><code>updateGroupsAddPrivacy(value)</code></td></tr>
+<tr><td><code>updateOnlinePrivacy(value)</code></td><td><code>'all' | 'match_last_seen'</code></td></tr>
+<tr><td><code>updateReadReceiptsPrivacy(value)</code></td><td><code>'all' | 'none'</code></td></tr>
+<tr><td><code>updateCallPrivacy(value)</code></td><td>Who can call the account</td></tr>
+<tr><td><code>updateMessagesPrivacy(value)</code></td><td>Message-related privacy mode</td></tr>
+<tr><td><code>updateDisableLinkPreviewsPrivacy(bool)</code></td><td>Stop generating link previews for your own sends</td></tr>
+</table>
+<div class="warn"><b>Privacy is account-wide, not per-bot-session.</b> These switches change the real WhatsApp account's settings and are visible in the phone app. Set them deliberately — ideally once, at provisioning time.</div>
+  <nav class="pager"><a href="/newsletters">← Newsletters</a><a href="/media">Media →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

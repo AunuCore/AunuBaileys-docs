@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Newsletters — AunuBaileys Docs</title><meta name="description" content="The newsletter (channel) API in AunuBaileys: creating channels, following, posting, reactions, subscriber admin — plus the v1.0.2 media fix and the newsletterId helper."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/newsletters"><meta property="og:title" content="AunuBaileys Docs — Newsletters"><meta property="og:description" content="The newsletter (channel) API in AunuBaileys: creating channels, following, posting, reactions, subscriber admin — plus the v1.0.2 media fix and the newsletterId helper."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/newsletters"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Newsletters</h1>
+<p class="muted">WhatsApp Channels, from the socket. Newsletter JIDs end in <code>@newsletter</code>. Posting to a channel is just <code>sendMessage</code> — with channel-specific rules below.</p>
+
+<h2>Method reference</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>newsletterCreate(name, description?)</code></td><td>Create a channel you own → <code>NewsletterMetadata</code></td></tr>
+<tr><td><code>newsletterMetadata('invite' | 'jid', key)</code></td><td>Look up a channel by invite link key or by JID</td></tr>
+<tr><td><code>newsletterFollow(jid)</code> / <code>newsletterUnfollow(jid)</code></td><td>Follow / unfollow a channel</td></tr>
+<tr><td><code>newsletterMute(jid)</code> / <code>newsletterUnmute(jid)</code></td><td>Silence or restore channel notifications</td></tr>
+<tr><td><code>newsletterUpdateName(jid, name)</code></td><td>Rename your channel</td></tr>
+<tr><td><code>newsletterUpdateDescription(jid, description)</code></td><td>Update the channel description</td></tr>
+<tr><td><code>newsletterUpdatePicture(jid, content)</code> / <code>newsletterRemovePicture(jid)</code></td><td>Channel avatar management (<code>WAMediaUpload</code> — URL, Buffer, or stream)</td></tr>
+<tr><td><code>newsletterUpdate(jid, updates)</code></td><td>Generic metadata update</td></tr>
+<tr><td><code>newsletterSubscribers(jid)</code></td><td>Subscriber list of your channel</td></tr>
+<tr><td><code>newsletterAdminCount(jid)</code></td><td>How many admins the channel has</td></tr>
+<tr><td><code>newsletterChangeOwner(jid, newOwnerJid)</code></td><td>Transfer channel ownership</td></tr>
+<tr><td><code>newsletterDemote(jid, userJid)</code></td><td>Demote a channel admin</td></tr>
+<tr><td><code>newsletterDelete(jid)</code></td><td>Delete your channel — irreversible</td></tr>
+<tr><td><code>newsletterReactMessage(jid, serverId, reaction?)</code></td><td>React to a channel post by its server ID; omit <code>reaction</code> to remove yours</td></tr>
+<tr><td><code>newsletterFetchMessages(jid, count, since, after)</code></td><td>Fetch channel posts (count + time window)</td></tr>
+<tr><td><code>subscribeNewsletterUpdates(jid)</code></td><td>Subscribe to live channel updates → events like <code>newsletter.view</code> / <code>newsletter.reaction</code></td></tr>
+</table>
+
+<h2>Running a channel from a bot</h2>
+<pre><code><span class="tok-c">// Create once, keep the JID</span>
+<span class="tok-k">const</span> channel = <span class="tok-k">await</span> sock.newsletterCreate(<span class="tok-s">'AunuCore Updates'</span>, <span class="tok-s">'Releases & announcements'</span>)
+console.log(<span class="tok-s">'Channel JID:'</span>, channel.id)
+
+<span class="tok-c">// Post text + media — media uses the dedicated newsletter upload</span>
+<span class="tok-c">// paths automatically since v1.0.2 (see below)</span>
+<span class="tok-k">await</span> sock.sendMessage(channel.id, { text: <span class="tok-s">'AunuBaileys v1.0.5 is out — AunuAntiBan inside 🛡️'</span> })
+<span class="tok-k">await</span> sock.sendMessage(channel.id, {
+  image: { url: <span class="tok-s">'https://example.com/banner.jpg'</span> },
+  caption: <span class="tok-s">'Release banner'</span>
+})
+
+<span class="tok-c">// Read the room: fetch recent posts and react to one</span>
+<span class="tok-k">const</span> posts = <span class="tok-k">await</span> sock.newsletterFetchMessages(channel.id, 10, 0, 0)</code></pre>
+
+<h2>Create responses are parsed defensively (2.0.4)</h2>
+<p>The server does not always return a complete channel record for a freshly created newsletter: the picture, the description, the subscriber count and even the viewer metadata can be missing from the create response. Since 2.0.4, <code>newsletterCreate</code> reads every optional field behind a guard — a channel created without a picture resolves normally with <code>picture: undefined</code>, a missing description comes back <code>undefined</code>, and absent viewer metadata simply means no mute state. Before this fix, the first channel created without a picture died with a bare <code>TypeError</code> even though the channel had actually been created on the server — the worst possible failure mode, because a retry then created a second channel.</p>
+
+<h2>The v1.0.2 newsletter media fix — why versions matter here</h2>
+<p>Before 1.0.2, media sent to channels went through the regular chat upload paths, and WhatsApp's channel infrastructure rejected or mangled it — the classic symptom was channel posts arriving without working media. AunuBaileys 1.0.2 routes channel media through the dedicated newsletter media paths (<code>NEWSLETTER_MEDIA_PATH_MAP</code>) with server-side thumbnail/transcode handling. If channel media misbehaves, the first diagnostic is your version: be on ≥ 1.0.2.</p>
+
+<h2>IDs, carefully</h2>
+<p>Channel JIDs (<code>120363…@newsletter</code>) are not the same as the channel's numeric ID used in some payloads. <code>sock.aunuHandler.newsletterId(jid)</code> (v1.0.3+) extracts the numeric ID from a newsletter JID — use it when an API or payload asks for the raw ID instead of slicing strings yourself.</p>
+<div class="note"><b>Quizzes in channels:</b> the poll-creation message type used for newsletter quizzes (<code>pollCreationMessageV5</code>) is carried by the package since v1.0.3, wrapped FutureProof-style because the base proto predates it.</div>
+  <nav class="pager"><a href="/groups">← Groups</a><a href="/chats">Chats, Presence & Privacy →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

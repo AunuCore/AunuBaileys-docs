@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Meta AI &amp; GraphQL — AunuBaileys Docs</title><meta name="description" content="The experimental HTTPS GraphQL surface in AunuBaileys, namespaced under sock.aunuGraphql: Meta AI memory, AI Studio memory, personas, Imagine generation and editing, events, and read-only payment lookups (PIX) — plus the access-token plumbing."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/meta-ai-graphql"><meta property="og:title" content="AunuBaileys Docs — Meta AI &#38; GraphQL"><meta property="og:description" content="The experimental HTTPS GraphQL surface in AunuBaileys, namespaced under sock.aunuGraphql: Meta AI memory, AI Studio memory, personas, Imagine generation and editing, events, and read-only payment lookups (PIX) — plus the access-token plumbing."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/meta-ai-graphql"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Meta AI &amp; GraphQL</h1>
+<p class="muted">An <b>experimental</b> surface that talks to WhatsApp's HTTPS GraphQL endpoints (the same persisted queries the official apps use) instead of the chat socket. Everything lives under one namespace — <code>sock.aunuGraphql</code> — nothing is spread onto the socket root. It covers Meta AI memory, AI Studio memory, AI personas, Imagine image generation/editing, events, and read-only payment lookups.</p>
+
+<div class="warn"><b>No default token is shipped.</b> Every call needs an access token: set one with <code>aunuGraphql.setAccessToken(token)</code>, or let <code>acquireAccessToken()</code> run the web-companion nonce flow (via the <a href="/account-security">registration layer</a>'s <code>wwwGetNonce</code> → <code>wwwExchangeNonce</code>). Without a token, calls reject with Boom <b>401</b>; if the registration layer is unavailable for the nonce flow, <code>acquireAccessToken()</code> rejects with Boom <b>500</b>. Concurrent token acquisitions share a single in-flight request, and the acquired token is cached.</div>
+
+<h2>Token &amp; transport plumbing</h2>
+<table>
+<tr><th>Member</th><th>Notes</th></tr>
+<tr><td><code>aunuGraphql.setAccessToken(token)</code></td><td>Install a token you obtained yourself; clears any in-flight acquisition</td></tr>
+<tr><td><code>aunuGraphql.acquireAccessToken()</code></td><td>Resolve a valid token: cached token if present, otherwise the MEX nonce flow (see above) → the token string</td></tr>
+<tr><td><code>aunuGraphql.setWamoAuth(auth, host?)</code></td><td>Set WAMO credentials <code>{ accessToken, credential?, userId? }</code> (and optionally the WAMO host, default <code>wamo.whatsapp.net</code>) used by <code>executeWamoGraphQL</code></td></tr>
+<tr><td><code>aunuGraphql.executeWWWGraphQL(docId, variables, accessToken, dataPath?, lang?, endpoint?)</code></td><td>Raw persisted-query call against <code>https://graph.whatsapp.com/graphql</code> (endpoint overridable). Also exported standalone from the package</td></tr>
+<tr><td><code>aunuGraphql.executeFacebookGraphQL(docId, variables, accessToken, dataPath?, lang?)</code></td><td>Same, against the ACS endpoint <code>https://acs.whatsapp.com/graphql</code></td></tr>
+<tr><td><code>aunuGraphql.executeWamoGraphQL(docId, variables, wamoAuth, dataPath?, wamoHost?)</code></td><td>Form-encoded WAMO call (<code>/api/wamo/graphql/</code>, app id <code>1015890928915437</code>); Boom <b>401</b> when <code>wamoAuth.accessToken</code> is missing</td></tr>
+<tr><td><code>aunuGraphql.AUNU_GRAPHQL_IDS</code> / <code>aunuGraphql.ENDPOINTS</code></td><td>The persisted doc-id table and endpoint constants the methods below are built on</td></tr>
+</table>
+<p>Each feature method below resolves the GraphQL <code>data</code> sub-object at its operation's path. This layer is intentionally loosely typed — treat return values as plain JSON objects and read the fields defensively.</p>
+
+<h2>Meta AI memory</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>aunuGraphql.metaAiMemoryQuery()</code></td><td>What Meta AI remembers about the account → the <code>xwa2_meta_ai_memory</code> payload</td></tr>
+<tr><td><code>aunuGraphql.metaAiUnifiedMemoryQuery()</code></td><td>The unified memory view across Meta AI surfaces</td></tr>
+<tr><td><code>aunuGraphql.metaAiMemoryDelete(id)</code></td><td>Delete one memory entry by id</td></tr>
+<tr><td><code>aunuGraphql.metaAiMemoryDeleteAll()</code></td><td>Wipe all Meta AI memory entries</td></tr>
+<tr><td><code>aunuGraphql.metaAiMemoryOptOutStatus()</code></td><td>Current memory opt-out status</td></tr>
+<tr><td><code>aunuGraphql.metaAiMemoryOptOutUpdate(optOut)</code></td><td>Set the memory opt-out flag (<code>optOut</code> boolean)</td></tr>
+</table>
+
+<h2>AI Studio memory &amp; personas</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>aunuGraphql.aiStudioMemoryQuery()</code></td><td>Memory of your AI Studio characters</td></tr>
+<tr><td><code>aunuGraphql.aiStudioMemoryDelete(id)</code></td><td>Delete one AI Studio memory entry</td></tr>
+<tr><td><code>aunuGraphql.aiStudioMemoryDeleteAll()</code></td><td>Wipe all AI Studio memory</td></tr>
+<tr><td><code>aunuGraphql.aiHomeFetchUserCreatedPersonas()</code></td><td>Personas/AIs you created</td></tr>
+<tr><td><code>aunuGraphql.aiHomeSearch(query)</code></td><td>Search the AI home catalog</td></tr>
+<tr><td><code>aunuGraphql.aiCreationFetchCreatedBot(botId)</code></td><td>Fetch one bot you created, by bot id</td></tr>
+</table>
+
+<h2>Imagine — image &amp; video generation</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>aunuGraphql.genAiImagineGenerate(prompt, options?)</code></td><td>Generate image(s) from a text prompt; extra generation options are spread into the query variables</td></tr>
+<tr><td><code>aunuGraphql.imagineEdit(imageId, prompt)</code></td><td>Edit an existing image (by image id) with a prompt</td></tr>
+<tr><td><code>aunuGraphql.imagineEditVideo(videoId, styleId)</code></td><td>Restyle a video — starts an async job</td></tr>
+<tr><td><code>aunuGraphql.imagineVideoStatus(jobId)</code></td><td>Poll the status of a video-edit job</td></tr>
+</table>
+
+<h2>Events</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>aunuGraphql.createEvent(input)</code></td><td>Create an event from an input object</td></tr>
+<tr><td><code>aunuGraphql.getEvent(eventId)</code></td><td>Fetch one event</td></tr>
+<tr><td><code>aunuGraphql.listEvents(options?)</code></td><td>List events; options become the query variables</td></tr>
+<tr><td><code>aunuGraphql.updateEvent(eventId, updates)</code></td><td>Patch an event — <code>updates</code> fields are spread into the variables</td></tr>
+<tr><td><code>aunuGraphql.deleteEvent(eventId)</code></td><td>Delete an event</td></tr>
+<tr><td><code>aunuGraphql.updateEventRsvp(eventId, rsvp)</code></td><td>Set your RSVP for an event</td></tr>
+</table>
+
+<h2>Payments — read-only lookups</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>aunuGraphql.getPaymentKey()</code></td><td>The account's payment key material (lookup only)</td></tr>
+<tr><td><code>aunuGraphql.getPixBankList()</code></td><td>Banks available for PIX (Brazil) payments</td></tr>
+<tr><td><code>aunuGraphql.getEligibility(feature?)</code></td><td>Feature/payment eligibility; omit <code>feature</code> for the general check</td></tr>
+<tr><td><code>aunuGraphql.paymentHealthChecks()</code></td><td>Payments subsystem health checks</td></tr>
+</table>
+<p>Payment <i>mutations</i> are deliberately not part of this surface — lookups only. Managing the payments passkey itself lives on the <a href="/managed-accounts">Managed Accounts &amp; Payments</a> page.</p>
+
+<h2>Example</h2>
+<pre><code><span class="tok-c">// Token first — your own, or the nonce flow</span>
+sock.aunuGraphql.setAccessToken(myToken)            <span class="tok-c">// or: await sock.aunuGraphql.acquireAccessToken()</span>
+
+<span class="tok-c">// Inspect and prune what Meta AI remembers</span>
+<span class="tok-k">const</span> memory = <span class="tok-k">await</span> sock.aunuGraphql.metaAiMemoryQuery()
+<span class="tok-k">await</span> sock.aunuGraphql.metaAiMemoryDelete(memory.entries[0].id)
+
+<span class="tok-c">// Generate an image with Imagine</span>
+<span class="tok-k">const</span> art = <span class="tok-k">await</span> sock.aunuGraphql.genAiImagineGenerate(<span class="tok-s">'a cat astronaut, studio light'</span>)</code></pre>
+
+<h2>Errors &amp; limits</h2>
+<ul>
+<li>Every call is bounded by a <b>30-second timeout</b>.</li>
+<li>GraphQL <code>errors</code> in a response reject as Boom <code>GraphQL error: …</code> carrying the server's error code — sanitised: a non-numeric or out-of-range code becomes <b>500</b>.</li>
+<li>An HTTP failure rejects as Boom with the HTTP status (the error body is drained and included, truncated); a non-JSON response is Boom <b>502</b>; a response missing the expected data path is Boom <b>400</b> (<code>Unexpected GraphQL response structure</code>).</li>
+</ul>
+  <nav class="pager"><a href="/communities">← Communities</a><a href="/interop">Interop Messaging →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

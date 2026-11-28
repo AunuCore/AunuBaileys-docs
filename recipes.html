@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Recipes — AunuBaileys Docs</title><meta name="description" content="Complete, copy-paste AunuBaileys recipes: a prefix command bot, group welcome messages, a sticker maker, poll result tallying, a media saver, and scheduled channel announcements with AunuAntiBan."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/recipes"><meta property="og:title" content="AunuBaileys Docs — Recipes"><meta property="og:description" content="Complete, copy-paste AunuBaileys recipes: a prefix command bot, group welcome messages, a sticker maker, poll result tallying, a media saver, and scheduled channel announcements with AunuAntiBan."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/recipes"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Recipes</h1>
+<p class="muted">Complete patterns, not fragments. Every recipe assumes the <a href="/getting-started">Getting Started</a> socket (with the store wired and <code>saveCreds</code> hooked) already exists.</p>
+
+<h2>1 — Prefix command bot</h2>
+<pre><code><span class="tok-k">const</span> PREFIX = <span class="tok-s">'/'</span>
+<span class="tok-k">const</span> commands = {
+  ping: <span class="tok-k">async</span> (sock, m) =&gt; sock.aunuHandler.reply(m.key.remoteJid, { text: <span class="tok-s">'Pong 🖤'</span> }, m),
+  menu: <span class="tok-k">async</span> (sock, m) =&gt;
+    sock.aunuHandler.send(m.key.remoteJid, {
+      text: [<span class="tok-s">'*AunuCore Bot*'</span>, <span class="tok-s">'/ping — check the bot'</span>, <span class="tok-s">'/menu — this menu'</span>].join(<span class="tok-s">'
+'</span>)
+    })
+}
+
+sock.ev.on(<span class="tok-s">'messages.upsert'</span>, <span class="tok-k">async</span> ({ messages, type }) =&gt; {
+  <span class="tok-k">if</span> (type !== <span class="tok-s">'notify'</span>) <span class="tok-k">return</span>
+  <span class="tok-k">for</span> (<span class="tok-k">const</span> m <span class="tok-k">of</span> messages) {
+    <span class="tok-k">if</span> (m.key.fromMe || !m.message) <span class="tok-k">continue</span>
+    <span class="tok-k">const</span> text = m.message.conversation || m.message.extendedTextMessage?.text || <span class="tok-s">''</span>
+    <span class="tok-k">if</span> (!text.startsWith(PREFIX)) <span class="tok-k">continue</span>
+    <span class="tok-k">const</span> name = text.slice(PREFIX.length).split(<span class="tok-s">' '</span>)[0].toLowerCase()
+    <span class="tok-k">const</span> cmd = commands[name]
+    <span class="tok-k">if</span> (cmd) {
+      <span class="tok-k">await</span> sock.readMessages([m.key])
+      <span class="tok-k">await</span> cmd(sock, m).catch(err =&gt; console.error(name, err))
+    }
+  }
+})</code></pre>
+
+<h2>2 — Group welcome &amp; goodbye</h2>
+<pre><code>sock.ev.on(<span class="tok-s">'group-participants.update'</span>, <span class="tok-k">async</span> ({ id, participants, action }) =&gt; {
+  <span class="tok-k">const</span> meta = <span class="tok-k">await</span> sock.groupMetadata(id).catch(() =&gt; <span class="tok-k">null</span>)
+  <span class="tok-k">for</span> (<span class="tok-k">const</span> p <span class="tok-k">of</span> participants) {
+    <span class="tok-k">const</span> num = <span class="tok-s">'@'</span> + p.split(<span class="tok-s">'@'</span>)[0]
+    <span class="tok-k">if</span> (action === <span class="tok-s">'add'</span>) {
+      <span class="tok-k">await</span> sock.sendMessage(id, {
+        text: <span class="tok-s">`Welcome ${num} to *${meta?.subject || 'the group'}* — ${meta?.participants.length || ''} members strong. Read the description, say hi!`</span>,
+        mentions: [p]
+      })
+    }
+    <span class="tok-k">if</span> (action === <span class="tok-s">'remove'</span>) {
+      <span class="tok-k">await</span> sock.sendMessage(id, { text: <span class="tok-s">`${num} left the group.`</span>, mentions: [p] })
+    }
+  }
+})</code></pre>
+<p class="muted">Mentions only notify when the JID is in the <code>mentions</code> array <i>and</i> written as <code>@number</code> in the text — both halves above matter.</p>
+
+<h2>3 — Sticker maker (reply to an image)</h2>
+<pre><code><span class="tok-k">import</span> { downloadMediaMessage } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+
+<span class="tok-c">// inside your command handler, for the command /sticker:</span>
+<span class="tok-k">const</span> quoted = m.message.extendedTextMessage?.contextInfo?.quotedMessage
+<span class="tok-k">const</span> imgMsg = quoted?.imageMessage ? { message: quoted, key: m.key } : <span class="tok-k">null</span>
+<span class="tok-k">if</span> (!imgMsg) <span class="tok-k">return</span> sock.aunuHandler.reply(jid, { text: <span class="tok-s">'Reply to an image with /sticker.'</span> }, m)
+<span class="tok-k">const</span> buffer = <span class="tok-k">await</span> downloadMediaMessage(imgMsg, <span class="tok-s">'buffer'</span>, {})
+<span class="tok-c">// Convert to 512x512 WebP first (sharp/jimp — optional peers), then:</span>
+<span class="tok-k">await</span> sock.sendMessage(jid, { sticker: buffer }, { quoted: m })</code></pre>
+<p class="muted">For a whole pack instead of one sticker, collect the converted WebPs and send them with the <code>stickerPack</code> content form from <a href="/messages">Sending Messages</a>.</p>
+
+<h2>4 — Tally poll results</h2>
+<pre><code><span class="tok-k">import</span> { getAggregateVotesInPollMessage } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+
+sock.ev.on(<span class="tok-s">'messages.update'</span>, (updates) =&gt; {
+  <span class="tok-k">for</span> (<span class="tok-k">const</span> { key, update } <span class="tok-k">of</span> updates) {
+    <span class="tok-k">if</span> (!update.pollUpdates?.length) <span class="tok-k">continue</span>
+    store.loadMessage(key.remoteJid, key.id).then(pollMsg =&gt; {
+      <span class="tok-k">if</span> (!pollMsg) <span class="tok-k">return</span>
+      <span class="tok-k">const</span> results = getAggregateVotesInPollMessage({ message: pollMsg.message, pollUpdates: update.pollUpdates })
+      console.log(results.map(r =&gt; r.name + <span class="tok-s">': '</span> + r.voters.length + <span class="tok-s">' votes'</span>).join(<span class="tok-s">'
+'</span>))
+    })
+  }
+})</code></pre>
+<p class="muted">This is why the store matters: votes arrive as bare updates — the original poll message (with its options and encryption key) comes from your store.</p>
+
+<h2>5 — Scheduled channel announcements, safely</h2>
+<pre><code><span class="tok-k">import</span> { wrapAntiBan } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+sock = wrapAntiBan(sock) <span class="tok-c">// announcements inherit rate limits + typing</span>
+
+<span class="tok-k">const</span> CHANNEL = <span class="tok-s">'120363xxxxxxxxx@newsletter'</span>
+<span class="tok-k">async function</span> <span class="tok-f">announce</span>(text) {
+  <span class="tok-k">await</span> sock.sendMessage(CHANNEL, { text, ai: <span class="tok-k">false</span> })
+}
+<span class="tok-c">// e.g. from cron / setInterval in your own scheduler:</span>
+setInterval(() =&gt; announce(<span class="tok-s">'Daily build is out — see the changelog.'</span>), 24 * 60 * 60 * 1000)</code></pre>
+
+<h2>6 — Save every document you're sent</h2>
+<pre><code><span class="tok-k">import</span> { downloadMediaMessage } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+<span class="tok-k">import</span> { createWriteStream } <span class="tok-k">from</span> <span class="tok-s">'node:fs'</span>
+<span class="tok-k">import</span> { pipeline } <span class="tok-k">from</span> <span class="tok-s">'node:stream/promises'</span>
+
+sock.ev.on(<span class="tok-s">'messages.upsert'</span>, <span class="tok-k">async</span> ({ messages, type }) =&gt; {
+  <span class="tok-k">if</span> (type !== <span class="tok-s">'notify'</span>) <span class="tok-k">return</span>
+  <span class="tok-k">for</span> (<span class="tok-k">const</span> m <span class="tok-k">of</span> messages) {
+    <span class="tok-k">const</span> doc = m.message?.documentMessage
+    <span class="tok-k">if</span> (!doc) <span class="tok-k">continue</span>
+    <span class="tok-k">const</span> stream = <span class="tok-k">await</span> downloadMediaMessage(m, <span class="tok-s">'stream'</span>, {})
+    <span class="tok-k">await</span> pipeline(stream, createWriteStream(<span class="tok-s">'./inbox/'</span> + (doc.fileName || m.key.id)))
+    <span class="tok-k">await</span> sock.aunuHandler.react(m.key.remoteJid, <span class="tok-s">'🖤'</span>, m.key)
+  }
+})</code></pre>
+  <nav class="pager"><a href="/business">← Business & Catalog</a><a href="/troubleshooting">Troubleshooting →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>AunuAntiBan — AunuBaileys Docs</title><meta name="description" content="Built-in AunuAntiBan in AunuBaileys v1.0.5: per-chat and global rate limits with Gaussian jitter, a 7-day account warmup, group guards, typing simulation, and classifyDisconnect."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/antiban"><meta property="og:title" content="AunuBaileys Docs — AunuAntiBan"><meta property="og:description" content="Built-in AunuAntiBan in AunuBaileys v1.0.5: per-chat and global rate limits with Gaussian jitter, a 7-day account warmup, group guards, typing simulation, and classifyDisconnect."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/antiban"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">AunuAntiBan</h1>
+<p class="muted">New in <b>v1.0.5</b>. An account-protection layer inspired by <code>baileys-antiban</code> (kobie3717), <b>cleanly reimplemented</b> inside the package — no telemetry, no extra network calls.</p>
+
+<h2>Enable it in one line</h2>
+<pre><code><span class="tok-k">import</span> makeWASocket, { wrapAntiBan } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+
+<span class="tok-k">let</span> sock = makeWASocket({ auth: state })
+sock = wrapAntiBan(sock) <span class="tok-c">// done — sendMessage is now protected</span></code></pre>
+<p>Or with custom options through the class:</p>
+<pre><code><span class="tok-k">import</span> { AunuAntiBan } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+
+<span class="tok-k">const</span> guard = <span class="tok-k">new</span> AunuAntiBan({
+  perChatPerMinute: 20,
+  globalPerMinute: 60,
+  warmupDays: 7
+})
+sock = guard.wrap(sock)</code></pre>
+
+<h2>What it does</h2>
+<div class="cards">
+  <div class="card"><h3>⏱️ Two-layer rate limiting</h3><p>Per-chat and global caps on <code>sendMessage</code> — bursts queue up instead of firing all at once.</p></div>
+  <div class="card"><h3>🎲 Gaussian jitter</h3><p>Inter-message delays are randomized with a Gaussian distribution (<code>gaussianJitter</code>) — timing feels human, not robotic.</p></div>
+  <div class="card"><h3>🌱 7-day warmup</h3><p>New accounts start at a low limit and ramp up gradually (<code>warmupFactor()</code> / <code>effectiveLimit(base)</code>) over the warmup period.</p></div>
+  <div class="card"><h3>👥 Group guards</h3><p>Caps on adding members and creating groups per time window — two of the riskiest ban triggers.</p></div>
+  <div class="card"><h3>⌨️ Typing simulation</h3><p>Optional "typing…" presence before a message is sent.</p></div>
+  <div class="card"><h3>🧭 classifyDisconnect</h3><p>Translates disconnect errors into a clear action: stop / restart / reconnect / backoff.</p></div>
+</div>
+
+<h2>All options — with the real defaults</h2>
+<p>These defaults are read straight from the <code>AunuAntiBan</code> constructor in the package — not guidelines, the actual values used when you pass nothing:</p>
+<table>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>perChatPerMinute</code></td><td><code>12</code></td><td>Message cap per chat per minute (sliding window)</td></tr>
+<tr><td><code>globalPerMinute</code></td><td><code>60</code></td><td>Global message cap per minute across all chats</td></tr>
+<tr><td><code>minDelayMs</code></td><td><code>700</code></td><td>Base delay before each send — scaled by the warmup factor</td></tr>
+<tr><td><code>jitterMs</code></td><td><code>900</code></td><td>Gaussian jitter added on top (sigma = jitterMs / 2)</td></tr>
+<tr><td><code>warmupDays</code></td><td><code>7</code></td><td>Account warmup length (days)</td></tr>
+<tr><td><code>warmupStart</code></td><td><code>Date.now()</code></td><td>Warmup start timestamp — persist this value across restarts, or the warmup restarts too</td></tr>
+<tr><td><code>typingSimulation</code></td><td><code>true</code></td><td>Sends a "composing" presence before text/caption messages</td></tr>
+<tr><td><code>groupAddMax</code> / <code>groupAddWindowMs</code></td><td><code>3</code> / <code>600000</code></td><td>At most 3 member-add operations per group per 10 minutes</td></tr>
+<tr><td><code>groupCreateMax</code> / <code>groupCreateWindowMs</code></td><td><code>2</code> / <code>600000</code></td><td>At most 2 group creations per 10 minutes</td></tr>
+</table>
+
+<h2>Exactly what wrap() does to your socket</h2>
+<p>No magic — three methods are wrapped, everything else is untouched:</p>
+<ul>
+<li><b><code>sendMessage</code></b> — first waits for a slot in the global limiter, then the per-chat limiter (sliding-window; if the window is full it sleeps until the oldest hit expires). If typing simulation is on and the content has a <code>text</code> or <code>caption</code>, it sends a <code>composing</code> presence update. Then it waits <code>minDelayMs × warmupFactor + gaussianJitter(0, jitterMs/2)</code> milliseconds, and only then calls the original <code>sendMessage</code>.</li>
+<li><b><code>groupParticipantsUpdate</code></b> — only the <code>'add'</code> action is guarded. Over the cap it <b>throws</b> a Boom error with status 429 ("…jeda dulu agar akun aman") instead of sending — catch it and back off; the add did not happen.</li>
+<li><b><code>groupCreate</code></b> — same pattern: over the cap, a 429 Boom is thrown and no group is created.</li>
+</ul>
+<p>The instance is attached to the socket as <code>sock.aunuAntiBan</code>, so you can inspect or tune it later. The warmup factor runs from <b>0.3 → 1.0</b> linearly across <code>warmupDays</code>; <code>effectiveLimit(base)</code> is <code>max(1, floor(base × factor))</code>.</p>
+
+<h2>classifyDisconnect — the full table</h2>
+<table>
+<tr><th>Code</th><th>Category</th><th>Action</th><th>What it means</th></tr>
+<tr><td><code>401</code> loggedOut</td><td><code>logged_out</code></td><td><code>stop</code></td><td>Session logged out — pair again. Never auto-reconnect.</td></tr>
+<tr><td><code>515</code> restartRequired</td><td><code>restart_required</code></td><td><code>restart</code></td><td>The server asked for a restart — reconnect once (normal right after pairing).</td></tr>
+<tr><td><code>440</code> connectionReplaced</td><td><code>replaced</code></td><td><code>stop</code></td><td>Another connection replaced this session — check linked devices.</td></tr>
+<tr><td><code>500</code> badSession</td><td><code>bad_session</code></td><td><code>stop</code></td><td>Corrupt session — delete the auth state and pair again.</td></tr>
+<tr><td><code>411</code> multideviceMismatch</td><td><code>mismatch</code></td><td><code>stop</code></td><td>Multi-device mismatch — pair again.</td></tr>
+<tr><td><code>403</code> forbidden</td><td><code>forbidden</code></td><td><code>stop</code></td><td>Possibly restricted/blocked. Stop and inspect the account.</td></tr>
+<tr><td><code>429</code></td><td><code>rate_limited</code></td><td><code>backoff</code></td><td>Too fast — back off and lower your send rate.</td></tr>
+<tr><td><code>408</code> timedOut / connectionLost, <code>428</code> connectionClosed, anything else</td><td><code>transient</code></td><td><code>reconnect</code></td><td>Temporary network/server trouble — safe to reconnect with a delay.</td></tr>
+</table>
+
+<h2>Exported components</h2>
+<table>
+<tr><th>Export</th><th>Purpose</th></tr>
+<tr><td><code>wrapAntiBan(sock, options?)</code></td><td>Shortcut to wrap a socket</td></tr>
+<tr><td><code>AunuAntiBan</code></td><td>The main class (<code>.wrap(sock)</code>, <code>.warmupFactor()</code>, <code>.effectiveLimit(base)</code>)</td></tr>
+<tr><td><code>classifyDisconnect(error)</code></td><td>→ <code>{ category, action, detail }</code></td></tr>
+<tr><td><code>getReconnectDelay(attempt, reason, options?)</code></td><td>→ <code>number | null</code> — the suggested reconnect wait in ms from a Boom error, a status code, or a <code>classifyDisconnect</code> result. <code>null</code> means do not reconnect, <code>0</code> means restart now; exponential backoff + Gaussian jitter otherwise (much longer for 429)</td></tr>
+<tr><td><code>RateLimiter</code></td><td>Standalone limiter (<code>acquire(key)</code> / <code>tryAcquire(key)</code>)</td></tr>
+<tr><td><code>gaussianJitter(mean?, sigma?)</code></td><td>Gaussian random delay generator</td></tr>
+</table>
+
+<h2>BanSentinel — the persistent guard (new in 2.0.0)</h2>
+<p><b>BanSentinel</b> is a second, complementary layer that ships with 2.0.0 and is <b>on by default</b>. Where AunuAntiBan shapes your outgoing behaviour, BanSentinel watches for signs that the account is already in trouble — ban keywords in errors, dangerous disconnect codes (<code>401</code> / <code>403</code> / <code>440</code>), and bursts of failures — and, once tripped, <b>blocks new connections for a cooldown period</b>: its gate rejects connection attempts with a Boom <code>503</code> instead of letting a bot hammer a flagged account.</p>
+<ul>
+<li>The trip state <b>persists in a guard file</b> (<code>.baileys-ban-guard.json</code> by default), so restarting the process does not silently reset a tripped guard. A corrupt or unwritable guard file degrades to in-memory-only mode and never crashes the host.</li>
+<li>Configure it in the socket config: <code>banSentinel: false</code> turns it off completely; an options object (for example <code>{ cooldownMs }</code>) tunes it.</li>
+<li>The active sentinel is exposed as <code>sock.aunuBanSentinel</code> — inspect it with <code>.status()</code> and clear a trip deliberately with <code>.reset()</code>. The <code>AunuBanSentinel</code> class and <code>createBanSentinel</code> are also exported for direct use.</li>
+</ul>
+
+<div class="warn"><b>AntiBan reduces risk — it does not eliminate it.</b> Spam is still spam: only message people who expect to hear from you, and respect WhatsApp's platform limits.</div>
+  <nav class="pager"><a href="/builders">← Builders & Interactive</a><a href="/store">Store & Sessions →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

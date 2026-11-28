@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Account Security — Password &amp; Passkeys — AunuBaileys Docs</title><meta name="description" content="Account security in AunuBaileys: the WhatsApp account password (set, check, change, delete), account passkeys and registration passkeys (FIDO2/WebAuthn entry points), the www nonce flow behind web-companion access tokens, wa.me link and country code."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/account-security"><meta property="og:title" content="AunuBaileys Docs — Account Security — Password &#38; Passkeys"><meta property="og:description" content="Account security in AunuBaileys: the WhatsApp account password (set, check, change, delete), account passkeys and registration passkeys (FIDO2/WebAuthn entry points), the www nonce flow behind web-companion access tokens, wa.me link and country code."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/account-security"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Account Security — Password &amp; Passkeys</h1>
+<p class="muted">The security credentials of the WhatsApp account itself, managed over MEX: an account password, and FIDO2/WebAuthn passkeys. These methods are <b>entry points</b> — challenges come from the server, and the assertions/attestations they verify are collected by your host from the account owner's own authenticator. There is no headless completion path: a bot cannot conjure a passkey assertion on its own.</p>
+<p>All methods resolve the MEX payload for their operation (loosely typed), with the standard MEX failure modes: Boom <b>408</b> on timeout, Boom with the server's sanitised error code on GraphQL errors, Boom <b>400</b> on an unexpected response structure. The query-id table is exposed as <code>sock.REGISTRATION_MEX_IDS</code>.</p>
+
+<h2>Account password</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>hasPassword()</code></td><td>Whether the account has a password set</td></tr>
+<tr><td><code>setPassword(password, oldPassword?)</code></td><td>Set the account password; when changing an existing one, pass the current password as <code>oldPassword</code></td></tr>
+<tr><td><code>checkPassword(password)</code></td><td>Verify a password against the account</td></tr>
+<tr><td><code>deletePassword(password)</code></td><td>Remove the account password — the current password is required</td></tr>
+</table>
+
+<h2>Account passkeys</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>passkeyExists()</code></td><td>Whether a passkey exists for the account</td></tr>
+<tr><td><code>passkeyListExists()</code></td><td>Existence check over the account's passkey list</td></tr>
+<tr><td><code>passkeyRequestChallenge()</code></td><td>Request a server challenge to authenticate with a passkey</td></tr>
+<tr><td><code>passkeyVerifyChallenge(credentialId, authenticatorData, clientDataJson, signature)</code></td><td>Verify the WebAuthn assertion your authenticator produced for the challenge</td></tr>
+<tr><td><code>passkeyDelete(credentialId)</code></td><td>Delete one passkey credential from the account</td></tr>
+</table>
+
+<h2>Registration passkeys</h2>
+<p>The passkey used by the registration/linking flow itself — created and toggled separately from the account passkeys above.</p>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>regPasskeyStart()</code></td><td>Begin registration-passkey creation → the server challenge/options</td></tr>
+<tr><td><code>regPasskeyFinish(credentialId, attestationObject, clientDataJson)</code></td><td>Finish creation with the authenticator's attestation</td></tr>
+<tr><td><code>regPasskeyEnable()</code></td><td>Enable the registration passkey</td></tr>
+<tr><td><code>regPasskeyDisable()</code></td><td>Disable it</td></tr>
+<tr><td><code>regPasskeyClear()</code></td><td>Clear the registration passkey entirely</td></tr>
+<tr><td><code>regPasskeyUpdateEncryptionStatus(encryptionEnabled)</code></td><td>Report the client's passkey encryption status (<code>encryptionEnabled</code> boolean)</td></tr>
+</table>
+<pre><code><span class="tok-c">// The shape of every passkey ceremony here: challenge → authenticator → verify/finish</span>
+<span class="tok-k">const</span> challenge = <span class="tok-k">await</span> sock.regPasskeyStart()
+<span class="tok-k">const</span> attestation = <span class="tok-k">await</span> collectAttestationFromOwnerAuthenticator(challenge)  <span class="tok-c">// your host's WebAuthn step</span>
+<span class="tok-k">await</span> sock.regPasskeyFinish(attestation.credentialId, attestation.attestationObject, attestation.clientDataJson)
+<span class="tok-k">await</span> sock.regPasskeyEnable()</code></pre>
+
+<h2>WWW nonce flow &amp; misc</h2>
+<p>The nonce flow is how a companion session obtains a web (ACS) access token — it is the mechanism behind the GraphQL layer's <code>acquireAccessToken()</code> on the <a href="/meta-ai-graphql">Meta AI &amp; GraphQL</a> page.</p>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>wwwGetNonce()</code></td><td>Fetch a canonical nonce for this companion device</td></tr>
+<tr><td><code>wwwExchangeNonce(nonce)</code></td><td>Exchange a nonce for an access token</td></tr>
+<tr><td><code>wwwCreateAccessToken(nonce, userId)</code></td><td>Create an access token directly from a nonce + user id</td></tr>
+<tr><td><code>getWaMeLink()</code></td><td>The account's <code>wa.me</code> link</td></tr>
+<tr><td><code>userCountryCodeGet()</code></td><td>The account's country code as registered with WhatsApp</td></tr>
+</table>
+  <nav class="pager"><a href="/managed-accounts">← Managed Accounts & Payments</a><a href="/privacy-mex">Privacy (Mex) & Text Status →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

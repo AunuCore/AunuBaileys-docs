@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Socket Configuration — AunuBaileys Docs</title><meta name="description" content="Every makeWASocket option that matters: auth, browser identity, history sync controls, timeouts, retry behaviour, caches, link previews, and getMessage — straight from the SocketConfig type."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/socket-config"><meta property="og:title" content="AunuBaileys Docs — Socket Configuration"><meta property="og:description" content="Every makeWASocket option that matters: auth, browser identity, history sync controls, timeouts, retry behaviour, caches, link previews, and getMessage — straight from the SocketConfig type."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/socket-config"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Socket Configuration</h1>
+<p class="muted">Everything <code>makeWASocket({...})</code> accepts. The table is drawn from the package's own <code>SocketConfig</code> type — options you won't find here don't exist.</p>
+
+<h2>The options that matter most</h2>
+<table>
+<tr><th>Option</th><th>Type</th><th>What it does</th></tr>
+<tr><td><code>auth</code></td><td><code>AuthenticationState</code></td><td><b>Required in practice.</b> The session state — from <code>useMultiFileAuthState()</code> or your own store</td></tr>
+<tr><td><code>browser</code></td><td><code>[string, string, string]</code></td><td>The identity shown in Linked Devices, e.g. <code>Browsers.ubuntu('Chrome')</code>. Presets live on the exported <code>Browsers</code> object; <code>Browsers.android</code> was added in v1.0.4</td></tr>
+<tr><td><code>logger</code></td><td>pino logger</td><td>Socket logging. Use <code>pino({ level: 'silent' })</code> for production bots that don't need the firehose</td></tr>
+<tr><td><code>version</code></td><td><code>[number, number, number]</code></td><td>The WhatsApp Web version to connect as. The package default tracks current WA — v1.0.3 ships <code>2.3000.1035194821</code>. Only override if you know why</td></tr>
+<tr><td><code>getMessage</code></td><td><code>async (key) => message | undefined</code></td><td>Retry hook — wire it to <code>store.loadMessage</code> (see <a href="/store">Store</a>) or recipients get "waiting for this message"</td></tr>
+<tr><td><code>markOnlineOnConnect</code></td><td>boolean</td><td>Show the account as "online" whenever the socket is connected. Set <code>false</code> for stealthier bots</td></tr>
+<tr><td><code>syncFullHistory</code></td><td>boolean</td><td>Ask the phone for the full chat history on pairing. <code>false</code> pairs much faster and is right for most bots</td></tr>
+<tr><td><code>shouldSyncHistoryMessage</code></td><td><code>(msg) => boolean</code></td><td>Fine-grained history control per sync type, when the boolean above is too coarse</td></tr>
+<tr><td><code>shouldIgnoreJid</code></td><td><code>(jid) => boolean | undefined</code></td><td>Hard-ignore JIDs: no events fire for them and their messages aren't decrypted — e.g. <code>jid => jid === 'status@broadcast'</code></td></tr>
+</table>
+
+<h2>Timeouts, retries, keep-alive</h2>
+<table>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td><code>connectTimeoutMs</code></td><td>Fails the connection attempt if the socket can't connect within this interval</td></tr>
+<tr><td><code>defaultQueryTimeoutMs</code></td><td>Default timeout for queries; <code>undefined</code> = no timeout</td></tr>
+<tr><td><code>keepAliveIntervalMs</code></td><td>WebSocket ping-pong interval that keeps the connection provably alive</td></tr>
+<tr><td><code>qrTimeout</code></td><td>How long to wait for the next QR to be generated (ms)</td></tr>
+<tr><td><code>retryRequestDelayMs</code></td><td>Delay between message retry requests</td></tr>
+<tr><td><code>maxMsgRetryCount</code></td><td>Maximum times a failed message is retried before giving up</td></tr>
+<tr><td><code>msgRetryCounterCache</code> / <code>placeholderResendCache</code></td><td>Cache stores backing the retry machinery — supply persistent ones if retries must survive restarts</td></tr>
+</table>
+
+<h2>Media &amp; link previews</h2>
+<table>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td><code>generateHighQualityLinkPreview</code></td><td>Uploads a JPEG thumbnail to WhatsApp so link previews render richly — costs an upload per link</td></tr>
+<tr><td><code>linkPreviewImageThumbnailWidth</code></td><td>Width of generated link-preview thumbnails</td></tr>
+<tr><td><code>mediaCache</code></td><td>A cache store for media, so identical media doesn't have to be re-uploaded</td></tr>
+<tr><td><code>customUploadHosts</code></td><td>Override the media upload hosts</td></tr>
+<tr><td><code>fetchAgent</code> / <code>agent</code></td><td>HTTP agents for media fetch/upload and for the WebSocket — the way to route through a proxy</td></tr>
+</table>
+
+<h2>Behaviour switches</h2>
+<table>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td><code>emitOwnEvents</code></td><td>Emit events for actions performed by this socket itself</td></tr>
+<tr><td><code>fireInitQueries</code></td><td>Run the initial queries automatically on connect (default behaviour); disable only for exotic flows</td></tr>
+<tr><td><code>transactionOpts</code></td><td>Transaction capability options for the Signal key store (max retries / timeout for key operations)</td></tr>
+<tr><td><code>userDevicesCache</code> / <code>callOfferCache</code></td><td>Cache stores for device lists and call offers</td></tr>
+<tr><td><code>countryCode</code></td><td>Alphanumeric country code (e.g. <code>'US'</code>, <code>'ID'</code>) for the number in use</td></tr>
+<tr><td><code>waWebSocketUrl</code></td><td>The WebSocket URL to connect to — leave at the default unless testing</td></tr>
+</table>
+
+<h2>AunuBaileys &amp; advanced options</h2>
+<table>
+<tr><th>Option</th><th>Type</th><th>What it does</th></tr>
+<tr><td><code>pushName</code></td><td>string</td><td>The initial push name carried in the registration client payload</td></tr>
+<tr><td><code>sentMessagesCacheSize</code></td><td>number</td><td>Capacity of the built-in sent-message cache that answers retry receipts when your <code>getMessage</code> has no copy. Default 256; <code>0</code> disables it</td></tr>
+<tr><td><code>autoJoinChannels</code></td><td>string[]</td><td>Newsletter JIDs or <code>whatsapp.com/channel</code> invite links the account auto-joins when the connection opens — at most 3 are followed. See <a href="/autojoin">AutoJoin Channels</a></td></tr>
+<tr><td><code>autoJoinLimit</code></td><td>number</td><td>How many of <code>autoJoinChannels</code> to follow, clamped to 1–3 (default 3)</td></tr>
+<tr><td><code>sessionWatchdog</code></td><td>boolean | object</td><td>Opt-in deaf-session watchdog: <code>true</code> for defaults, or <code>{ quietAfterMs, checkIntervalMs, isConnected?, isHealthy?, autoStart? }</code>. It only reports (via the <code>session.watchdog</code> event); it never reconnects. See <a href="/session-health">Session Health &amp; Guards</a></td></tr>
+<tr><td><code>banSentinel</code></td><td>boolean | object</td><td>The BanSentinel guard — <b>on by default</b>. A tripped guard (ban keyword / disconnect 401/403/440 / failure burst) blocks new connections for a cooldown. <code>false</code> disables it cleanly. See <a href="/session-health">Session Health &amp; Guards</a></td></tr>
+<tr><td><code>enableAutoSessionRecreation</code></td><td>boolean</td><td>Automatically recreate Signal sessions for messages that fail to decrypt</td></tr>
+<tr><td><code>enableRecentMessageCache</code></td><td>boolean</td><td>Keep a recent-message cache for retry handling</td></tr>
+<tr><td><code>patchMessageBeforeSending</code></td><td><code>(msg, recipientJids?) =&gt; PatchedMessageWithRecipientJID | []</code></td><td>Hook that may patch the built proto per recipient right before encryption — see <a href="/low-level-sending">Low-Level Sending &amp; Relay</a></td></tr>
+<tr><td><code>appStateMacVerification</code></td><td><code>{ patch: boolean, snapshot: boolean }</code></td><td>Verify MACs on incoming app-state patches and snapshots — see <a href="/app-state-history">App State &amp; History Sync</a></td></tr>
+<tr><td><code>cachedGroupMetadata</code></td><td><code>(jid) =&gt; Promise&lt;GroupMetadata | undefined&gt;</code></td><td>Your group-metadata cache, consulted before the socket fetches metadata from the server — speeds up group sends</td></tr>
+<tr><td><code>makeSignalRepository</code></td><td><code>(auth, logger, pnToLIDFunc?) =&gt; SignalRepositoryWithLIDStore</code></td><td>Factory override for the Signal repository the socket uses (advanced: custom key storage / LID mapping)</td></tr>
+<tr><td><code>history</code></td><td><code>{ sink }</code></td><td>Streaming history-sync sink (2.7.0) — see <a href="/app-state-history">App State &amp; History Sync</a></td></tr>
+</table>
+
+<h2>A production-shaped configuration</h2>
+<pre><code><span class="tok-k">import</span> makeWASocket, { Browsers, makeCacheableSignalKeyStore } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+<span class="tok-k">import</span> pino <span class="tok-k">from</span> <span class="tok-s">'pino'</span>
+
+<span class="tok-k">const</span> logger = pino({ level: <span class="tok-s">'silent'</span> })
+<span class="tok-k">const</span> sock = makeWASocket({
+  auth: {
+    creds: state.creds,
+    keys: makeCacheableSignalKeyStore(state.keys, logger)
+  },
+  logger,
+  browser: Browsers.ubuntu(<span class="tok-s">'Chrome'</span>),
+  markOnlineOnConnect: <span class="tok-k">false</span>,
+  syncFullHistory: <span class="tok-k">false</span>,
+  getMessage: <span class="tok-k">async</span> (key) =&gt; (<span class="tok-k">await</span> store.loadMessage(key.remoteJid, key.id))?.message,
+  shouldIgnoreJid: (jid) =&gt; jid === <span class="tok-s">'status@broadcast'</span>
+})</code></pre>
+<div class="warn"><b>Deprecated / unsupported:</b> <code>printQRInTerminal</code> is deprecated — the QR reaches you through <code>connection.update</code>; render it yourself or use pairing codes. <code>mobile</code> still exists in the config type but is <b>not supported</b>: there is no mobile transport in this library, and setting it makes socket construction throw <code>Boom 'Mobile API is not supported anymore'</code>. Always use the multi-device flow.</div>
+  <nav class="pager"><a href="/events">← Handling Events</a><a href="/groups">Groups →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

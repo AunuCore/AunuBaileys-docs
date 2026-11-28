@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Media — AunuBaileys Docs</title><meta name="description" content="Sending and downloading media in AunuBaileys: accepted upload forms, per-type options, stickers, view-once, voice notes, downloadMediaMessage, re-uploads, and link previews."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/media"><meta property="og:title" content="AunuBaileys Docs — Media"><meta property="og:description" content="Sending and downloading media in AunuBaileys: accepted upload forms, per-type options, stickers, view-once, voice notes, downloadMediaMessage, re-uploads, and link previews."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/media"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Media</h1>
+<p class="muted">One rule governs all media in this package: wherever a <code>WAMediaUpload</code> is accepted, you can pass <code>{ url }</code>, a <code>Buffer</code>, or a readable stream — the library fetches, encrypts, and uploads it for you.</p>
+
+<h2>Sending — per type</h2>
+<table>
+<tr><th>Type</th><th>Content shape</th><th>Per-type options that exist</th></tr>
+<tr><td>Image</td><td><code>{ image: upload, caption?, jpegThumbnail? }</code></td><td><code>width/height</code> are read from the image; thumbnails auto-generated</td></tr>
+<tr><td>Video</td><td><code>{ video: upload, caption? }</code></td><td><code>gifPlayback: true</code> sends it as a looping GIF-style video; <code>ptv: true</code> sends a round video note</td></tr>
+<tr><td>Audio</td><td><code>{ audio: upload, mimetype }</code></td><td><code>ptt: true</code> = voice note (waveform + duration computed); set <code>seconds</code> to override duration</td></tr>
+<tr><td>Document</td><td><code>{ document: upload, mimetype, fileName }</code></td><td><code>caption</code> supported; <code>fileLength</code> optional</td></tr>
+<tr><td>Sticker</td><td><code>{ sticker: upload }</code></td><td>WebP expected (512×512 is the platform norm). For whole packs, use <a href="/messages">StickerPack</a></td></tr>
+<tr><td>Location</td><td><code>{ location: { degreesLatitude, degreesLongitude }, name?, address? }</code></td><td>Live location uses <code>liveLocation</code> instead</td></tr>
+<tr><td>Contact</td><td><code>{ contacts: { displayName, contacts: [{ vcard }] } }</code></td><td>vCard string per contact</td></tr>
+<tr><td>Link preview</td><td><code>{ text, ... }</code> with a URL inside</td><td>Set <code>generateHighQualityLinkPreview: true</code> in the socket config for rich thumbnails, or pass a manual <code>thumbnail</code>/<code>matchedText</code> via extended text options</td></tr>
+<tr><td>View once</td><td>any media + <code>viewOnce: true</code></td><td>Works on image/video/document sends</td></tr>
+<tr><td>Disappearing</td><td>any content + option <code>ephemeralExpiration</code></td><td>Seconds: <code>86400</code> / <code>604800</code> / <code>7776000</code> — pass in the send <i>options</i>, not the content</td></tr>
+</table>
+
+<h2>Downloading what people send you</h2>
+<pre><code><span class="tok-k">import</span> { downloadMediaMessage } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+<span class="tok-k">import</span> fs <span class="tok-k">from</span> <span class="tok-s">'node:fs'</span>
+
+sock.ev.on(<span class="tok-s">'messages.upsert'</span>, <span class="tok-k">async</span> ({ messages, type }) =&gt; {
+  <span class="tok-k">if</span> (type !== <span class="tok-s">'notify'</span>) <span class="tok-k">return</span>
+  <span class="tok-k">for</span> (<span class="tok-k">const</span> m <span class="tok-k">of</span> messages) {
+    <span class="tok-k">const</span> img = m.message?.imageMessage
+    <span class="tok-k">if</span> (!img) <span class="tok-k">continue</span>
+    <span class="tok-k">const</span> buffer = <span class="tok-k">await</span> downloadMediaMessage(m, <span class="tok-s">'buffer'</span>, {})
+    fs.writeFileSync(<span class="tok-s">'./inbox/'</span> + m.key.id + <span class="tok-s">'.jpg'</span>, buffer)
+  }
+})</code></pre>
+<p><code>downloadMediaMessage(message, 'buffer' | 'stream', options)</code> decrypts and returns the media. For big files use <code>'stream'</code> and pipe it — buffering a 2 GB video into RAM is how bots die.</p>
+
+<h2>Download failures are explicit, never silent (2.0.4)</h2>
+<ul>
+<li><b>A dropped connection fails the stream.</b> If the CDN closes the connection mid-download, the error is forwarded into the stream you are reading — your consumer sees the failure immediately instead of hanging forever, and the process does not die with an uncaught exception.</li>
+<li><b>An empty download is a Boom 502.</b> If the server returns no data at all, the download rejects with <code>Empty media download: server returned no data to decrypt</code> (HTTP 502) instead of an opaque TypeError from inside the decryptor.</li>
+<li><b>Malformed data URLs are a Boom 400.</b> <code>getStream</code> rejects a <code>data:</code> URL without its comma separator with a clear 400 instead of a bare TypeError.</li>
+<li><b>Missing content has no extension.</b> <code>extensionForMediaMessage</code> returns <code>undefined</code> for messages without media content instead of throwing.</li>
+</ul>
+
+<h2>When a download fails: re-upload requests</h2>
+<p>Old media can fail to decrypt because the sender's device no longer serves it. The recovery path built into the socket:</p>
+<pre><code><span class="tok-c">// Ask the sender's client to re-upload the media</span>
+<span class="tok-k">await</span> sock.requestPlaceholderResend(m.key)
+
+<span class="tok-c">// The answer arrives as an event, not a return value:</span>
+sock.ev.on(<span class="tok-s">'messages.media-update'</span>, (updates) =&gt; {
+  <span class="tok-k">for</span> (<span class="tok-k">const</span> { key, media, error } <span class="tok-k">of</span> updates) {
+    <span class="tok-k">if</span> (media) console.log(<span class="tok-s">'Media refreshed for'</span>, key.id) <span class="tok-c">// retry the download now</span>
+    <span class="tok-k">else</span> console.log(<span class="tok-s">'Re-upload failed:'</span>, error)
+  }
+})</code></pre>
+
+<p><b>Bounded waits (2.0.4).</b> <code>sock.updateMediaMessage(message)</code> — the direct re-upload call behind this flow — waits at most <b>120 seconds</b> for the media update; if none arrives it rejects instead of hanging forever, and it no longer leaks its two internal listeners on every call. Malformed media-retry receipts from the server (a receipt without its retry payload) are ignored silently — no phantom <code>messages.media-update</code>, no error spam in your logs.</p>
+
+<h2>Media connection &amp; hosts</h2>
+<p>Uploads don't go to a fixed host: the socket fetches <i>media connection</i> info (hosts + auth) from the server and caches it until its TTL expires. Two socket methods expose that layer:</p>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>sock.refreshMediaConn(forceGet = false)</code></td><td>→ <code>Promise&lt;MediaConnInfo&gt;</code>. Returns the cached media connection info, refetching when it is missing or past its TTL; <code>forceGet: true</code> bypasses the cache. A rejected cached fetch is discarded, so one failed fetch no longer wedges every later upload (2.0.5). Call it yourself when uploads start failing with stale-host errors</td></tr>
+<tr><td><code>sock.getMediaHost()</code></td><td>→ the per-socket media host string from the last media-conn fetch (defaults to the public WhatsApp media host before the first fetch)</td></tr>
+</table>
+
+<h2>Practical notes from the field</h2>
+<ul>
+<li><b>Hosts are per-message.</b> Since v1.0.4, media downloads honour the host embedded in the message itself — if your downloads of older media suddenly work after updating, that's why.</li>
+<li><b>Upload once, send many.</b> Passing the same URL repeatedly re-uploads every time unless you supply a <code>mediaCache</code> in the <a href="/socket-config">socket config</a>.</li>
+<li><b>Voice notes need the right mimetype</b> (<code>audio/ogg; codecs=opus</code>) and <code>ptt: true</code>, or clients show a plain audio file.</li>
+<li><b>Newsletter media is special</b> — channels use their own upload paths since v1.0.2; see <a href="/newsletters">Newsletters</a>.</li>
+<li><b>Quoted media:</b> when replying to media, pass <code>{ quoted: m }</code> in options — the original message must be resolvable, which is another reason to keep the <a href="/store">store</a> wired.</li>
+</ul>
+  <nav class="pager"><a href="/chats">← Chats, Presence & Privacy</a><a href="/business">Business & Catalog →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

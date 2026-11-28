@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Store &amp; Sessions — AunuBaileys Docs</title><meta name="description" content="The AunuBaileys makeInMemoryStore: binding events, loadMessage for retries, persisting the store to a file, and atomic useMultiFileAuthState session management."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/store"><meta property="og:title" content="AunuBaileys Docs — Store &#38; Sessions"><meta property="og:description" content="The AunuBaileys makeInMemoryStore: binding events, loadMessage for retries, persisting the store to a file, and atomic useMultiFileAuthState session management."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/store"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Store &amp; Sessions</h1>
+<p class="muted">The in-memory store is the most-missed feature of classic Baileys — in AunuBaileys it is back, complete and typed.</p>
+
+<h2>makeInMemoryStore</h2>
+<pre><code><span class="tok-k">import</span> { makeInMemoryStore } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+
+<span class="tok-k">const</span> store = makeInMemoryStore({}) <span class="tok-c">// options: { logger, chatKey, labelAssociationKey }</span>
+store.bind(sock.ev) <span class="tok-c">// the store now follows every socket event</span></code></pre>
+<p>Store contents: <code>chats</code> (KeyedDB), <code>contacts</code>, per-JID <code>messages</code>, <code>groupMetadata</code>, connection <code>state</code>, <code>presences</code>, <code>labels</code>, and <code>labelAssociations</code>.</p>
+
+<h2>Most-used methods</h2>
+<table>
+<tr><th>Method</th><th>Purpose</th></tr>
+<tr><td><code>store.loadMessage(jid, id)</code></td><td>Fetch one stored message — the key to retries &amp; quoting</td></tr>
+<tr><td><code>store.loadMessages(jid, count, cursor)</code></td><td>Load a chat's message history</td></tr>
+<tr><td><code>store.mostRecentMessage(jid)</code></td><td>The latest message in a chat</td></tr>
+<tr><td><code>store.fetchGroupMetadata(jid, sock)</code></td><td>Group metadata (store cache first, socket fallback)</td></tr>
+<tr><td><code>store.fetchImageUrl(jid, sock)</code></td><td>Profile picture URL</td></tr>
+<tr><td><code>store.fetchMessageReceipts(key)</code></td><td>Read receipts for a message</td></tr>
+<tr><td><code>store.getChatLabels(chatId)</code> / <code>getMessageLabels(id)</code></td><td>Labels per chat / per message</td></tr>
+<tr><td><code>store.toJSON()</code> / <code>store.fromJSON(json)</code></td><td>Serialize the whole store</td></tr>
+</table>
+
+<h2>Persisting the store to a file</h2>
+<pre><code><span class="tok-k">import</span> fs <span class="tok-k">from</span> <span class="tok-s">'node:fs'</span>
+
+<span class="tok-c">// save periodically</span>
+setInterval(() =&gt; {
+  fs.writeFileSync(<span class="tok-s">'./store.json'</span>, JSON.stringify(store.toJSON()))
+}, 60_000)
+
+<span class="tok-c">// restore at startup (if the file exists)</span>
+<span class="tok-k">if</span> (fs.existsSync(<span class="tok-s">'./store.json'</span>)) {
+  store.fromJSON(JSON.parse(fs.readFileSync(<span class="tok-s">'./store.json'</span>, <span class="tok-s">'utf-8'</span>)))
+}</code></pre>
+
+<h2>Wiring the store for message retries</h2>
+<pre><code><span class="tok-k">const</span> sock = makeWASocket({
+  auth: state,
+  getMessage: <span class="tok-k">async</span> (key) =&gt; {
+    <span class="tok-k">const</span> msg = <span class="tok-k">await</span> store.loadMessage(key.remoteJid, key.id)
+    <span class="tok-k">return</span> msg?.message || <span class="tok-k">undefined</span>
+  }
+})</code></pre>
+<p>Without <code>getMessage</code>, WhatsApp cannot ask for a re-send of a message that failed to decrypt — and recipients see "waiting for this message".</p>
+
+<h2>Sessions: useMultiFileAuthState</h2>
+<pre><code><span class="tok-k">const</span> { state, saveCreds } = <span class="tok-k">await</span> useMultiFileAuthState(<span class="tok-s">'auth'</span>)
+sock.ev.on(<span class="tok-s">'creds.update'</span>, saveCreds)</code></pre>
+<div class="note"><b>Atomic writes (v1.0.2):</b> session files are written atomically in AunuBaileys — a process dying mid-write no longer leaves half-written credential files. The compatibility exports <code>initInMemoryKeyStore()</code> and <code>processedMessages</code> are also available for older scripts.</div>
+<p><b>Self-healing variant — <code>useNyxAuthState(folder, logger?)</code> (2.6.0):</b> a drop-in wrapper over the multi-file state that keeps a last-known-good <code>creds.json.bak</code>, quarantines a corrupt <code>creds.json</code> at boot and restores the backup, writes credential material <code>0600</code>, and adds encrypted session backup export/import (<code>exportSessionBackup</code> / <code>importSessionBackup</code>). Same <code>{ state, saveCreds }</code> shape — full treatment in <a href="/auth-states">Auth States Deep Dive</a>.</p>
+  <nav class="pager"><a href="/antiban">← AunuAntiBan</a><a href="/events">Handling Events →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

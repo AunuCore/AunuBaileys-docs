@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Groups — AunuBaileys Docs</title><meta name="description" content="The complete group API in AunuBaileys: metadata, participants, invites, join approvals, settings, ephemeral messages — and how group actions interact with AunuAntiBan's guards."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/groups"><meta property="og:title" content="AunuBaileys Docs — Groups"><meta property="og:description" content="The complete group API in AunuBaileys: metadata, participants, invites, join approvals, settings, ephemeral messages — and how group actions interact with AunuAntiBan's guards."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/groups"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Groups</h1>
+<p class="muted">Every group method on the socket, with the exact signatures from the package. Group JIDs end in <code>@g.us</code>.</p>
+
+<h2>Method reference</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Notes</th></tr>
+<tr><td><code>groupMetadata(jid)</code></td><td><code>→ Promise&lt;GroupMetadata&gt;</code></td><td>Subject, owner, participants (with admin flags), settings, creation time</td></tr>
+<tr><td><code>groupCreate(subject, participants)</code></td><td><code>→ Promise&lt;GroupMetadata&gt;</code></td><td>Guarded by AunuAntiBan when wrapped (default: max 2 per 10 min)</td></tr>
+<tr><td><code>groupLeave(id)</code></td><td><code>→ Promise&lt;void&gt;</code></td><td>Leave a group</td></tr>
+<tr><td><code>groupParticipantsUpdate(jid, participants, action)</code></td><td><code>action: 'add' | 'remove' | 'promote' | 'demote'</code></td><td>Returns a per-participant <code>{ status, jid }</code> list — always check statuses, adds can partially fail (privacy settings). <code>'add'</code> is AntiBan-guarded (default: max 3 per group per 10 min)</td></tr>
+<tr><td><code>groupUpdateSubject(jid, subject)</code></td><td><code>→ Promise&lt;void&gt;</code></td><td>Rename the group (subject to group settings/admin)</td></tr>
+<tr><td><code>groupUpdateDescription(jid, description?)</code></td><td><code>→ Promise&lt;void&gt;</code></td><td>Set or clear the description</td></tr>
+<tr><td><code>groupInviteCode(jid)</code></td><td><code>→ Promise&lt;string | undefined&gt;</code></td><td>The current invite code — full link is <code>https://chat.whatsapp.com/&lt;code&gt;</code></td></tr>
+<tr><td><code>groupRevokeInvite(jid)</code></td><td><code>→ Promise&lt;string | undefined&gt;</code></td><td>Revoke and regenerate the invite code; the old link dies immediately</td></tr>
+<tr><td><code>groupAcceptInvite(code)</code></td><td><code>→ Promise&lt;string | undefined&gt;</code></td><td>Join via invite code; resolves to the group JID</td></tr>
+<tr><td><code>groupGetInviteInfo(code)</code></td><td><code>→ Promise&lt;GroupMetadata&gt;</code></td><td>Preview a group from its code without joining</td></tr>
+<tr><td><code>groupAcceptInviteV4(key, inviteMessage)</code></td><td></td><td>Accept a group invite <i>message</i> (the v4 invite someone sent you in chat)</td></tr>
+<tr><td><code>groupRevokeInviteV4(groupJid, invitedJid)</code></td><td><code>→ Promise&lt;boolean&gt;</code></td><td>Revoke a v4 invite you sent to a specific person</td></tr>
+<tr><td><code>groupRequestParticipantsList(jid)</code></td><td><code>→ Promise&lt;{ [key]: string }[]&gt;</code></td><td>Pending join requests (approval mode)</td></tr>
+<tr><td><code>groupRequestParticipantsUpdate(jid, participants, action)</code></td><td><code>action: 'approve' | 'reject'</code></td><td>Decide join requests</td></tr>
+<tr><td><code>groupSettingUpdate(jid, setting)</code></td><td><code>'announcement' | 'not_announcement' | 'locked' | 'unlocked'</code></td><td>announcement = only admins can post; locked = only admins can edit group info</td></tr>
+<tr><td><code>groupMemberAddMode(jid, mode)</code></td><td><code>'admin_add' | 'all_member_add'</code></td><td>Who may add members</td></tr>
+<tr><td><code>groupJoinApprovalMode(jid, mode)</code></td><td><code>'on' | 'off'</code></td><td>Require admin approval for invite-link joins</td></tr>
+<tr><td><code>groupToggleEphemeral(jid, ephemeralExpiration)</code></td><td>seconds</td><td>Disappearing messages for the group: <code>86400</code> (24h), <code>604800</code> (7d), <code>7776000</code> (90d), <code>0</code> = off</td></tr>
+<tr><td><code>groupFetchAllParticipating()</code></td><td><code>→ Promise&lt;{ [jid]: GroupMetadata }&gt;</code></td><td>Every group the account is in, with metadata — one call</td></tr>
+</table>
+
+<h2>Everyday operations</h2>
+<pre><code><span class="tok-c">// Create and announce</span>
+<span class="tok-k">const</span> g = <span class="tok-k">await</span> sock.groupCreate(<span class="tok-s">'Launch Team'</span>, [<span class="tok-s">'12125550123@s.whatsapp.net'</span>])
+<span class="tok-k">await</span> sock.sendMessage(g.id, { text: <span class="tok-s">'Group is live 🖤'</span> })
+
+<span class="tok-c">// Promote / demote / remove — one call, many participants</span>
+<span class="tok-k">await</span> sock.groupParticipantsUpdate(g.id, [jidA], <span class="tok-s">'promote'</span>)
+<span class="tok-k">await</span> sock.groupParticipantsUpdate(g.id, [jidB], <span class="tok-s">'remove'</span>)
+
+<span class="tok-c">// Lock the group down: admins-only posting + join approval</span>
+<span class="tok-k">await</span> sock.groupSettingUpdate(g.id, <span class="tok-s">'announcement'</span>)
+<span class="tok-k">await</span> sock.groupJoinApprovalMode(g.id, <span class="tok-s">'on'</span>)
+
+<span class="tok-c">// Approve everyone waiting</span>
+<span class="tok-k">const</span> pending = <span class="tok-k">await</span> sock.groupRequestParticipantsList(g.id)
+<span class="tok-k">const</span> jids = pending.map(p =&gt; p.jid).filter(Boolean)
+<span class="tok-k">if</span> (jids.length) <span class="tok-k">await</span> sock.groupRequestParticipantsUpdate(g.id, jids, <span class="tok-s">'approve'</span>)
+
+<span class="tok-c">// Share the invite link</span>
+<span class="tok-k">const</span> code = <span class="tok-k">await</span> sock.groupInviteCode(g.id)
+console.log(<span class="tok-s">'https://chat.whatsapp.com/'</span> + code)</code></pre>
+
+<h2>Reading metadata like a pro</h2>
+<pre><code><span class="tok-k">const</span> meta = <span class="tok-k">await</span> sock.groupMetadata(groupJid)
+<span class="tok-k">const</span> admins = meta.participants.filter(p =&gt; p.admin) <span class="tok-c">// 'admin' | 'superadmin'</span>
+<span class="tok-k">const</span> isBotAdmin = admins.some(p =&gt; p.id === sock.user.id.split(<span class="tok-s">':'</span>)[0] + <span class="tok-s">'@s.whatsapp.net'</span>)
+console.log(meta.subject, meta.participants.length, <span class="tok-s">'members · announce mode:'</span>, !!meta.announce)</code></pre>
+<div class="warn"><b>AntiBan interplay:</b> with <code>wrapAntiBan</code> active, mass-adding members will hit the guard fast (3 adds/group/10 min by default) and the call <b>throws a 429 Boom</b>. That's deliberate. If your flow legitimately onboards groups, raise <code>groupAddMax</code> consciously — don't unwrap the guard.</div>
+  <nav class="pager"><a href="/socket-config">← Socket Configuration</a><a href="/newsletters">Newsletters →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

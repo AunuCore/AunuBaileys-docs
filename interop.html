@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Interop Messaging — AunuBaileys Docs</title><meta name="description" content="WhatsApp interoperability in AunuBaileys: talking to third-party networks (BirdyChat, Haiket) — integrator opt-in and TOS, resolving interop users, reachability, interop groups and privacy, sending interop messages, and the interop event."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/interop"><meta property="og:title" content="AunuBaileys Docs — Interop Messaging"><meta property="og:description" content="WhatsApp interoperability in AunuBaileys: talking to third-party networks (BirdyChat, Haiket) — integrator opt-in and TOS, resolving interop users, reachability, interop groups and privacy, sending interop messages, and the interop event."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/interop"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Interop Messaging</h1>
+<p class="muted">Interoperability lets a WhatsApp account exchange messages with users on third-party networks bridged by WhatsApp. Two integrators are known today: <b>BirdyChat</b> (id <code>12</code>, users identified by <b>email</b>) and <b>Haiket</b> (id <code>13</code>, users identified by <b>phone-number string</b>). This layer is ported from the interop work in <code>@violetix/baileys</code> and speaks a mix of <code>w:interop</code> IQs and MEX queries.</p>
+
+<h2>Interop JIDs</h2>
+<p>An interop address has the wire form <code>{integratorId}-{externalId}:{device}@interop</code> — for example <code>12-person@example.com:0@interop</code>.</p>
+<table>
+<tr><th>Helper</th><th>Notes</th></tr>
+<tr><td><code>isInteropJid(jid)</code></td><td><code>true</code> when the JID is an interop address (also exported standalone)</td></tr>
+<tr><td><code>parseInteropJid(jid)</code></td><td>→ <code>{ integratorId, externalId, device, server }</code>, or <code>null</code> for non-interop JIDs</td></tr>
+<tr><td><code>INTEGRATOR_BIRDYCHAT</code> / <code>INTEGRATOR_HAIKET</code></td><td>Socket constants: <code>12</code> and <code>13</code></td></tr>
+<tr><td><code>INTEROP_MEX_QUERY_IDS</code></td><td>The MEX query ids used by the group/privacy calls below</td></tr>
+</table>
+
+<h2>Setup: integrators, TOS, opt-in</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>fetchIntegrators()</code></td><td>All integrators → <code>[{ id, name, status, icon, identifierType, optedIn, features: { groupMessaging } }]</code>; <code>status</code> is <code>'active' | 'onboarding' | 'removed'</code></td></tr>
+<tr><td><code>acceptInteropTOS()</code></td><td>Send the TOS trackables (shown, then accepted). Must be called before opting in</td></tr>
+<tr><td><code>optInIntegrators(integratorIds?)</code></td><td>Opt in to the given integrator ids; defaults to BirdyChat + Haiket</td></tr>
+<tr><td><code>optOutIntegrators(integratorIds?)</code></td><td>Mirror of opt-in; same default</td></tr>
+<tr><td><code>initInterop()</code></td><td>The full WA Web sequence in one call: fetch integrators → accept TOS → opt in to every <code>active</code>/<code>onboarding</code> integrator. TOS/opt-in failures are tolerated (logged, not thrown); resolves the integrator list</td></tr>
+</table>
+<div class="warn"><b>Companion limitation:</b> inbound interop messages are delivered to <b>device 0 (the primary phone) only</b> — the interop bridge runs a single Signal session and does not fan out to companion devices. Opt-in and sending work from a companion socket, but replies from interop contacts will not arrive on it.</div>
+
+<h2>Resolving users</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>resolveInteropUsers(users)</code></td><td>Batch-resolve <code>[{ externalId, integratorId }]</code> → per-user <code>{ jid, externalId, normalizedExternalId, integratorId }</code>; a user the server cannot resolve comes back as <code>{ externalId, integratorId, error: { code, text } }</code> instead of throwing. <b>Max 256 entries per call</b> — more throws an <code>Error</code></td></tr>
+<tr><td><code>resolveInteropUser(externalId, integratorId)</code></td><td>Single-user convenience → the result object, or <code>null</code></td></tr>
+</table>
+<pre><code><span class="tok-k">const</span> [contact] = <span class="tok-k">await</span> sock.resolveInteropUsers([
+  { externalId: <span class="tok-s">'person@example.com'</span>, integratorId: sock.INTEGRATOR_BIRDYCHAT },
+  { externalId: <span class="tok-s">'19146088152'</span>, integratorId: sock.INTEGRATOR_HAIKET }
+])
+console.log(contact.jid)  <span class="tok-c">// 12-person@example.com:0@interop</span></code></pre>
+
+<h2>Reachability (interop presence)</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>getReachabilitySettings()</code></td><td>→ <code>{ enabled, users: [{ externalId, integratorId, jid }] }</code>, or <code>null</code> when the server returns no settings node</td></tr>
+<tr><td><code>setReachabilitySettings(users, enabled?)</code></td><td>Subscribe/unsubscribe presence for <code>[{ externalId, integratorId }]</code>; <code>enabled</code> defaults to <code>'true'</code></td></tr>
+</table>
+
+<h2>Block, trust, spam</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>blockInteropUser(jid)</code> / <code>unblockInteropUser(jid)</code></td><td>The <b>interop</b> blocklist — separate from the regular WhatsApp blocklist on the <a href="/chats">Chats</a> page</td></tr>
+<tr><td><code>reportInteropSpam(jid, spamFlow?)</code></td><td>Report an interop contact as spam; <code>spamFlow</code> defaults to <code>'account_info_block'</code> (block + report, the WA Web default)</td></tr>
+<tr><td><code>trustInteropContact(jid)</code></td><td>Mark the JID as a <code>trusted_contact</code> in privacy tokens (WA does this after the first outgoing message)</td></tr>
+<tr><td><code>resetInteropSession(jid)</code></td><td>Delete the Signal session with an interop contact; the next send performs a fresh pre-key handshake</td></tr>
+</table>
+
+<h2>Interop groups (MEX)</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>createInteropGroup(participants)</code></td><td>Create a group from an array of participant JIDs → the MEX payload</td></tr>
+<tr><td><code>leaveInteropGroup(jids)</code></td><td>Leave one group (JID) or several (array of JIDs)</td></tr>
+<tr><td><code>addParticipantsToInteropGroup(groupJid, participants)</code></td><td>Add JIDs to an existing interop group</td></tr>
+<tr><td><code>queryInteropGroupInfo(groupJid)</code></td><td>Group info → the MEX payload</td></tr>
+</table>
+
+<h2>Interop privacy (MEX)</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>queryInteropPrivacySettings()</code></td><td>All interop privacy settings</td></tr>
+<tr><td><code>updateInteropPrivacySetting(feature, setting)</code></td><td>Set one feature; the known feature is <code>'GROUPADD'</code> with settings <code>'ALL' | 'CONTACTS' | 'NONE'</code></td></tr>
+<tr><td><code>updateInteropPrivacySettingWithContactList(feature, setting, contacts, contactListType, dhash?)</code></td><td>Same, with an explicit contact list; <code>dhash</code> defaults to <code>'none'</code></td></tr>
+<tr><td><code>getInteropGroupAddPrivacy(jid, integratorId)</code></td><td>→ <code>true</code> only when the server confirms that user allows being added to groups</td></tr>
+</table>
+
+<h2>Sending &amp; the <code>interop</code> event</h2>
+<table>
+<tr><th>Method</th><th>Notes</th></tr>
+<tr><td><code>sendInteropMessage(jid, content, options?)</code></td><td>Validate the address (throws an <code>Error</code> for a non-interop JID), then send through the normal <code>sendMessage</code> relay — all regular content forms work. Resolves the sent message</td></tr>
+</table>
+<p>Inbound interop traffic is re-emitted as a dedicated event so hosts can route it without sniffing JIDs: <code>sock.ev.on('interop', …)</code> receives <code>{ type: 'message', messages }</code> for incoming messages (filtered from <code>messages.upsert</code>), and <code>{ type: 'message.sent', jid, id }</code> after a successful <code>sendInteropMessage</code>. A throwing <code>interop</code> listener never breaks message handling or fails a completed send.</p>
+<pre><code>sock.ev.on(<span class="tok-s">'interop'</span>, <span class="tok-k">async</span> ({ type, messages }) =&gt; {
+  <span class="tok-k">if</span> (type !== <span class="tok-s">'message'</span>) <span class="tok-k">return</span>
+  <span class="tok-k">for</span> (<span class="tok-k">const</span> m <span class="tok-k">of</span> messages) {
+    <span class="tok-k">await</span> sock.sendInteropMessage(m.key.remoteJid, { text: <span class="tok-s">'Hello from WhatsApp 👋'</span> })
+  }
+})</code></pre>
+<div class="note"><b>Experimental honesty:</b> the interop send path is best-effort — there is no live test vector for it, and USync device discovery for interop JIDs is unproven. Combined with the device-0 delivery limitation above, treat interop as a preview surface, not a production channel.</div>
+  <nav class="pager"><a href="/meta-ai-graphql">← Meta AI & GraphQL</a><a href="/managed-accounts">Managed Accounts & Payments →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
