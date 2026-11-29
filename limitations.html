@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Limitations &amp; Honest Debts — @aunucore/baileys Docs</title>
+<meta name="description" content="What @aunucore/baileys v3 does not do yet: offline-proven vs wire-unverified shapes, the documented debts, and the one verification only a live pairing can settle." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/limitations" />
+<meta property="og:title" content="@aunucore/baileys Docs — Limitations &amp; Honest Debts" />
+<meta property="og:description" content="What @aunucore/baileys v3 does not do yet: offline-proven vs wire-unverified shapes, the documented debts, and the one verification only a live pairing can settle." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/limitations" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Limitations &amp; Honest Debts</h1>
+<p class="muted">What is proven, what is defined-but-unverified, and what is not built. No silent gaps.</p>
+<h2>The headline fact</h2>
+<p><b>A live connection to the real WhatsApp servers has never been made with this library.</b> Everything — the full connect sequence, pairing, encrypted send/receive, group distribution, migration without re-pairing — is proven <b>offline</b> against the library's own fake-server rig and golden fixtures (442 tests). The first live pairing is the maintainer's own action, and until it happens, the wire shapes listed below are <i>v3-defined</i>: consistent, tested against fixtures, but not confirmed against the production service.</p>
+<h2>Wire-unverified shapes (v3-defined)</h2>
+<ul>
+<li><b>Pre-key bundle upload iq shape</b> — the stanza that uploads the initial pre-key bundle after registration is v3-defined; its exact server acceptance is unverified.</li>
+<li><b>Retry-receipt stanza shape</b> — retry receipts emitted on decrypt failure follow the v3-defined shape; the per-message acknowledgement wire shape is likewise v3-defined.</li>
+<li><b>Delivery confirmation semantics</b> — a tracked send confirms the socket <i>write</i>, not a server receipt. Per-message server-ack tracking is not implemented.</li>
+<li><b>Direct-chat theme</b> — the one parity feature not built: its wire shape was never recorded, and the library does not invent protocol facts. Three theme-related chat methods therefore throw <code>service/unsupported</code>.</li>
+<li><b>ClientPayload composition</b> — <code>issuerSerial</code> and the full payload composition are not completely modeled; the composed fields are the recorded ones (see the Client page).</li>
+<li><b>Migration byte-compatibility</b> — migrated session records move verbatim as opaque store data; byte-compatibility with the engine's session deserializer is not separately proven, and legacy session identifier decoding is best-effort. App-state LT-hash byte compatibility is likewise unverified.</li>
+</ul>
+<h2>Not yet emitted / not yet implemented</h2>
+<ul>
+<li><b>13 service events</b> are declared but have no emitter yet (listed on the <a href="/events">Events</a> page).</li>
+<li><b>103 service methods</b> throw <code>service/unsupported</code> (listed on the <a href="/unsupported">Unsupported Surfaces</a> page), plus 7 privacy methods whose stanza shapes are unrecorded.</li>
+<li><b>Inbound commit limits</b> — an inbound message whose original carried a <code>secureMetaServiceLabel</code> cannot have that label restored by the commit path, because the parsed-message shape does not carry it (the label is preserved on generate and on retry re-sends).</li>
+</ul>
+<h2>Documented design debts</h2>
+<ul>
+<li><b>Group sender-key distribution overwrite</b> — a distribution carrying the same key id and signing key but a different chain key at an iteration at or beyond the stored one overwrites the stored state. This follows the recorded distribution semantics and is documented here rather than silently changed.</li>
+<li><b>Own pre-key bundle rollback</b> — if assembling a fresh bundle fails midway, already-minted keys are not rolled back; the failure is surfaced and the high-water mark still prevents id reuse.</li>
+<li><b>Group retry receipts take no per-group-chat lock</b> — reasoned safe because distribution sends are idempotent and tracked; recorded here as a deliberate decision.</li>
+<li><b>ReconnectTimer clamp observation</b> — its <code>baseMs</code>/<code>maxMs</code> are sanitized for sign/finiteness; whether they need the same platform-timer-maximum clamp as <code>connectTimeoutMs</code>/<code>keepAliveMs</code> is an open, unproven observation queued for adjudication.</li>
+<li><b>App-state keys are host-supplied</b> — v3 credentials do not carry app-state sync keys; the host provides them via <code>AppStateKeysProvider</code> (and migration returns converted keys as data for exactly this purpose).</li>
+<li><b><code>updateCoverPhoto</code></b> uses the upload's <code>directPath</code> as the photo id, and <b><code>updateBlockStatus</code></b> performs no LID↔PN resolution — both recorded behaviors, not oversights.</li>
+<li><b>BlackBox byte estimates</b> are shape estimates, not exact serialized sizes; flushing to a persistent sink is a host integration.</li>
+</ul>
+<h2>Deliberately not claimed</h2>
+<p>Four historical audit leads (signature-verification result handling, and three lower-severity items tracked in the project's internal ledger as HB-361, HB-338, HB-126 and HB-434) are <b>not</b> claimed closed by this release. They remain open investigation items; the changelog and this page will say so until they are resolved with evidence.</p>
+
+<nav class="pager"><a href="/errors">← Error Codes Reference</a><a href="/troubleshooting">Troubleshooting →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

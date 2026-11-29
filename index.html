@@ -1,46 +1,135 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>WhatsApp Web API Documentation for Bots — AunuBaileys Docs</title><meta name="description" content="Official AunuBaileys (@aunucore/baileys) documentation — a WhatsApp Web API for bots: installation, pairing, sending messages, sticker packs, albums, interactive builders, and AunuAntiBan."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/"><meta property="og:title" content="AunuBaileys Docs — WhatsApp Web API Documentation for Bots"><meta property="og:description" content="Official AunuBaileys (@aunucore/baileys) documentation — a WhatsApp Web API for bots: installation, pairing, sending messages, sticker packs, albums, interactive builders, and AunuAntiBan."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
-<section class="hero">
-  <h1>AunuBaileys <span class="grad">Docs</span></h1>
-  <p class="lead">The WhatsApp Web API for bots that never sleep. Full upstream Baileys power — with <b>makeInMemoryStore</b> restored, legacy exports brought back, and the AunuCore feature layer: StickerPack, Albums, the AI label, interactive builders, and built-in AunuAntiBan.</p>
-  <div class="install"><code id="cmd-install">npm i @aunucore/baileys</code><button class="copy-btn" data-copy="#cmd-install">Copy</button></div>
-  <div class="badge-row">
-    <img alt="npm version" src="https://img.shields.io/npm/v/@aunucore/baileys?color=CB3837&logo=npm&logoColor=white">
-    <img alt="license" src="https://img.shields.io/badge/license-MIT-yellow">
-    <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white">
+</script>
+<title>WhatsApp Web API Documentation for Bots — @aunucore/baileys Docs</title>
+<meta name="description" content="Complete documentation for @aunucore/baileys v3 — AunuCore&#x27;s independent third-generation WhatsApp Web protocol library: every export, service method, event, content type, config option and error code." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/" />
+<meta property="og:title" content="@aunucore/baileys Docs — WhatsApp Web API Documentation for Bots" />
+<meta property="og:description" content="Complete documentation for @aunucore/baileys v3 — AunuCore&#x27;s independent third-generation WhatsApp Web protocol library: every export, service method, event, content type, config option and error code." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
   </div>
-  <div class="btn-row">
-    <a class="btn primary" href="/getting-started">Get Started →</a>
-    <a class="btn ghost" href="/api-reference">API Reference</a>
-  </div>
-</section>
-
-<h2>Why AunuBaileys?</h2>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">@aunucore/baileys — v3 Documentation</h1>
+<p class="muted">AunuCore's third-generation WhatsApp Web protocol library, documented in full.</p>
+<div class="badge-row"><span class="ver-chip">v3.0.0</span> <span class="ver-chip">Node.js &gt;= 20</span> <span class="ver-chip">ESM + CommonJS</span> <span class="ver-chip">AGPL-3.0</span></div>
+<p><code>@aunucore/baileys</code> v3 is an independent implementation of the WhatsApp Web protocol, written from a behavioural protocol specification. Nothing in the library is copied from another implementation: the wire facts (stanza shapes, protobuf field numbers, protocol constants) are recorded in the project's own specification documents, and every layer is original code.</p>
+<h2>Architecture</h2>
+<p>The library is a layered kernel. Each layer only depends on the layers below it, and every failure that crosses a layer boundary is a structured error with a stable machine-readable <code>code</code> — never a raw <code>TypeError</code>.</p>
+<table>
+<tr><th>Layer</th><th>Responsibility</th><th>Docs</th></tr>
+<tr><td><b>L0</b> — Transport</td><td>WebSocket transport, framing contract, reconnect backoff</td><td><a href="/transport">Transport</a></td></tr>
+<tr><td><b>L1</b> — Codec</td><td>Binary node (stanza) encode/decode, JID handling, token tables</td><td><a href="/codec">Binary Node Codec</a></td></tr>
+<tr><td><b>L2</b> — Session</td><td>Noise XX handshake, certificate chain, credentials, pairing state machine</td><td><a href="/session">Session &amp; Pairing Kernel</a></td></tr>
+<tr><td><b>L3</b> — Signal</td><td>End-to-end encryption behind the <code>SignalProvider</code> interface (1:1 sessions, pre-keys, group sender keys)</td><td><a href="/signal">Signal Provider</a></td></tr>
+<tr><td><b>L4</b> — Identity</td><td>LID-first identity map, PN/LID addressing decisions</td><td><a href="/identity">Identity &amp; LID Addressing</a></td></tr>
+<tr><td><b>L5</b> — Services</td><td>Typed domain services (messages, groups, chats, media, …) over a typed event bus</td><td><a href="/services">Service Host &amp; Composition</a></td></tr>
+<tr><td>Diagnostics</td><td>BlackBox flight recorder: bounded, redacted session diagnostics</td><td><a href="/blackbox">BlackBox Diagnostics</a></td></tr>
+<tr><td>Migration</td><td>Legacy auth-state converter — move a session without re-pairing</td><td><a href="/migration">Migration Guide</a></td></tr>
+</table>
+<h2>Design invariants</h2>
+<ul>
+<li><b>Bounded everything.</b> Every collection has a written cap and eviction rule; disposing a client, service or transport leaves zero listeners and zero timers behind.</li>
+<li><b>One key-material boundary.</b> Credentials are normalized at exactly one point when loaded; pairing is an explicit state machine; credential writes are atomic and roll back from a snapshot on failure.</li>
+<li><b>Locked receive order.</b> Inbound traffic is processed decrypt → commit → receipt. Sends that were receipted are never silently dropped by a shutdown flush; retries are bounded and dead letters are observable.</li>
+<li><b>Spec-first content.</b> Every message content type has a catalog entry and a golden test vector; the generate and relay paths are one shared function, so a message is built the same way whether it is sent fresh or relayed.</li>
+<li><b>No module-level singletons.</b> The package ships as both ESM and CommonJS; all state lives in instances you create, so the dual-package hazard cannot corrupt a session.</li>
+</ul>
+<h2>Where to start</h2>
 <div class="cards">
-  <div class="card"><h3>🧠 The store is back</h3><p>The complete <code>makeInMemoryStore</code> (chats, contacts, messages, labels) that upstream removed — restored and fully typed.</p></div>
-  <div class="card"><h3>🔑 Legacy exports restored</h3><p><code>processedMessages</code>, <code>initInMemoryKeyStore()</code>, and <code>PHONENUMBER_MCC</code> — the symbols older bot scripts reach for.</p></div>
-  <div class="card"><h3>📦 StickerPack &amp; Albums</h3><p>Send full sticker packs (cover + up to 60 stickers) and grouped photo/video albums, straight from <code>sendMessage</code>.</p><p style="margin-top:8px"><a href="/messages">See how →</a></p></div>
-  <div class="card"><h3>🎨 Interactive builders</h3><p><code>Button</code>, <code>ButtonV2</code>, <code>Carousel</code>, <code>AIRich</code>, and <code>Toolkit</code> for rich, Meta AI-style messages.</p><p style="margin-top:8px"><a href="/builders">See the builders →</a></p></div>
-  <div class="card"><h3>🛡️ AunuAntiBan built in</h3><p>Per-chat &amp; global rate limiting with Gaussian jitter, a 7-day warmup ramp, group guards, and disconnect classification.</p><p style="margin-top:8px"><a href="/antiban">Protect your account →</a></p></div>
-  <div class="card"><h3>🔄 Always in sync</h3><p>Built on WhiskeySockets/Baileys and kept in sync with upstream — fixes and features flow in continuously, with a small, auditable AunuCore patch layer.</p></div>
+<div class="card"><h3>New here?</h3><p>Install the package and compose your first client in <a href="/getting-started">Getting Started</a>.</p></div>
+<div class="card"><h3>Migrating from 2.x?</h3><p>Convert your existing auth state and keep your session — no re-pairing — with the <a href="/migration">Migration Guide</a>.</p></div>
+<div class="card"><h3>Looking something up?</h3><p>The <a href="/api-reference">Exports Index</a>, <a href="/events">Events Reference</a> and <a href="/errors">Error Codes Reference</a> cover the complete surface.</p></div>
 </div>
-
-<h2>Downloads</h2>
-<div class="cards">
-  <div class="card"><h3>📦 npm (recommended)</h3><p>Latest stable release, currently <b>v<span class="npm-latest">2.9.0</span></b> — this version is read live from the npm registry on every page load.</p><p style="margin-top:8px"><code>npm i @aunucore/baileys</code></p><p style="margin-top:8px"><a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">Open the npm package page →</a></p></div>
-  <div class="card"><h3>⬇️ Direct tarball</h3><p>The exact package archive of the latest release, straight from the npm registry — for offline installs and mirrors.</p><p style="margin-top:8px"><a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.9.0.tgz" data-tarball>Download baileys-<span class="npm-latest">2.9.0</span>.tgz</a></p></div>
-  <div class="card"><h3>🐙 Source code</h3><p>The full source of the published package, with the AunuCore patch layer visible and auditable.</p><p style="margin-top:8px"><a href="https://github.com/AunuCore/AunuBaileys-lib" target="_blank" rel="noopener">Browse on GitHub →</a></p></div>
+<div class="note">This documentation is complete by construction: every public export, service method, event, content type, configuration option and error code in the package is listed, and the coverage is verified mechanically against the built pages. Surfaces that are declared but not yet implemented are documented honestly on <a href="/unsupported">Not-Yet-Implemented Surfaces</a> and <a href="/limitations">Honest Limitations &amp; Debts</a>.</div>
+<nav class="pager"><a href="/getting-started">Getting Started →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
 </div>
-
-<h2>10-second example</h2>
-<pre><code><span class="tok-k">import</span> makeWASocket, { useMultiFileAuthState, makeInMemoryStore } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
-
-<span class="tok-k">const</span> store = makeInMemoryStore({})
-<span class="tok-k">const</span> { state, saveCreds } = <span class="tok-k">await</span> useMultiFileAuthState(<span class="tok-s">'auth'</span>)
-<span class="tok-k">const</span> sock = makeWASocket({ auth: state })
-store.bind(sock.ev)
-sock.ev.on(<span class="tok-s">'creds.update'</span>, saveCreds)</code></pre>
-
-<div class="note"><b>Release status:</b> the current <code>latest</code> release on npm is <b>v<span class="npm-latest">2.9.0</span></b> (read live from the registry). This documentation covers features up to v2.9.0. See the <a href="/changelog">changelog</a> for what each version added. <span data-npm-updated class="muted"></span></div>
-  <nav class="pager"><span></span><a href="/getting-started">Getting Started →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,60 +1,150 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>Connection &amp; Pairing — AunuBaileys Docs</title><meta name="description" content="How to connect AunuBaileys: terminal QR, custom pairing codes, the connection.update event, and safe reconnects with classifyDisconnect."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/connection"><meta property="og:title" content="AunuBaileys Docs — Connection &#38; Pairing"><meta property="og:description" content="How to connect AunuBaileys: terminal QR, custom pairing codes, the connection.update event, and safe reconnects with classifyDisconnect."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/connection"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+</script>
+<title>Connection &amp; Pairing — @aunucore/baileys Docs</title>
+<meta name="description" content="The v3 connection lifecycle: Noise handshake, the explicit pairing state machine, QR and pairing-code challenges, pre-key upload, reconnect backoff, and shutdown semantics." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/connection" />
+<meta property="og:title" content="@aunucore/baileys Docs — Connection &amp; Pairing" />
+<meta property="og:description" content="The v3 connection lifecycle: Noise handshake, the explicit pairing state machine, QR and pairing-code challenges, pre-key upload, reconnect backoff, and shutdown semantics." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/connection" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
 <h1 class="page">Connection &amp; Pairing</h1>
-<p class="muted">Two ways in: scan a QR code, or use an 8-character pairing code — both fully supported.</p>
-
-<h2>Option 1 — QR in the terminal</h2>
-<pre><code><span class="tok-k">const</span> sock = makeWASocket({
-  auth: state,
-  printQRInTerminal: <span class="tok-k">true</span>
-})</code></pre>
-<p>Scan it from WhatsApp on the phone: <b>Settings → Linked devices → Link a device</b>.</p>
-
-<h2>Option 2 — Pairing code</h2>
-<pre><code><span class="tok-k">const</span> sock = makeWASocket({ auth: state })
-
-<span class="tok-k">if</span> (!sock.authState.creds.registered) {
-  <span class="tok-c">// international format without '+', e.g. US: 12125550123</span>
-  <span class="tok-k">const</span> code = <span class="tok-k">await</span> sock.requestPairingCode(<span class="tok-s">'12125550123'</span>)
-  console.log(<span class="tok-s">'Pairing code:'</span>, code)
-}</code></pre>
-<p>Enter the code on the phone via <b>Link a device → Link with phone number instead</b>. The pairing key derivation matches WhatsApp's protocol (PBKDF2) — verified in this codebase.</p>
-
-<h2>Handling connection state</h2>
-<pre><code>sock.ev.on(<span class="tok-s">'connection.update'</span>, (update) =&gt; {
-  <span class="tok-k">const</span> { connection, lastDisconnect, qr } = update
-  <span class="tok-k">if</span> (qr) { <span class="tok-c">/* render your own QR if you prefer */</span> }
-  <span class="tok-k">if</span> (connection === <span class="tok-s">'open'</span>) console.log(<span class="tok-s">'Connected as'</span>, sock.user?.id)
-  <span class="tok-k">if</span> (connection === <span class="tok-s">'close'</span>) { <span class="tok-c">/* decide: reconnect / stop */</span> }
-})</code></pre>
-
-<h2>Safe reconnects</h2>
-<p>Since v1.0.5, use AunuAntiBan's <code>classifyDisconnect()</code> to decide what to do — don't guess from raw codes:</p>
-<pre><code><span class="tok-k">import</span> { classifyDisconnect } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
-
-sock.ev.on(<span class="tok-s">'connection.update'</span>, ({ connection, lastDisconnect }) =&gt; {
-  <span class="tok-k">if</span> (connection !== <span class="tok-s">'close'</span>) <span class="tok-k">return</span>
-  <span class="tok-k">const</span> info = classifyDisconnect(lastDisconnect?.error)
-  <span class="tok-c">// info: { category, action: 'stop' | 'restart' | 'reconnect' | 'backoff', detail }</span>
-  <span class="tok-k">if</span> (info.action === <span class="tok-s">'reconnect'</span>) start()
-  <span class="tok-k">else if</span> (info.action === <span class="tok-s">'backoff'</span>) setTimeout(start, 15000)
-  <span class="tok-k">else</span> console.log(<span class="tok-s">'Stopping:'</span>, info.detail) <span class="tok-c">// e.g. logged out → pair again</span>
-})</code></pre>
-
-<h2>Socket end handlers (v1.0.3+)</h2>
-<pre><code>sock.registerSocketEndHandler(() =&gt; {
-  console.log(<span class="tok-s">'Socket ended — clean up resources here'</span>)
-})</code></pre>
-<p>And for full teardown when closing a socket, the event emitter now has a real <code>sock.ev.destroy()</code> (v1.0.4).</p>
-
-<h2>Ending a session: <code>end()</code> vs <code>logout()</code></h2>
+<p class="muted">One explicit state machine from transport-open to registered — no hidden states.</p>
+<h2>Lifecycle at a glance</h2>
+<ol>
+<li><code>createClient(options)</code> builds the client in the <code>idle</code> state. Nothing connects yet.</li>
+<li><code>connect()</code> opens the transport, runs the Noise XX handshake (with certificate-chain verification), and enters the pairing flow.</li>
+<li>If the credentials are already registered, the machine lands in <code>registered</code> and the session port opens for services.</li>
+<li>If not, the machine waits in <code>awaiting-scan</code> (QR) or <code>awaiting-code</code> (pairing code), selected by the <code>pairingMode</code> option.</li>
+<li>On registration the credentials are normalized, snapshotted and saved to the credential store <i>before</i> the <code>creds</code> event fires and before the machine enters <code>registered</code>.</li>
+<li>A one-time pre-key replenishment pass runs on registration: if the server-side count is low, a fresh bundle is generated and uploaded. The outcome is reported on the <code>prekeys.upload</code> event — it never throws.</li>
+</ol>
+<h2>Pairing states</h2>
+<p>The pairing machine (<code>PairingMachine</code>, <a href="/session">Session &amp; Pairing Kernel</a>) has exactly ten states:</p>
 <table>
-<tr><th>Call</th><th>Effect</th></tr>
-<tr><td><code>await sock.end()</code></td><td>Closes the connection and tears the socket down. The session stays valid — reconnect later with the same auth state and you are paired again</td></tr>
-<tr><td><code>await sock.logout(msg?)</code></td><td><b>Invalidates the session server-side</b>: sends the <code>remove-companion-device</code> IQ so WhatsApp unlinks this companion device, then ends the socket. The socket always ends, even if that IQ throws (2.1.0). Afterwards the stored creds are dead — delete the auth folder before pairing again. Surfaces as a <code>connection.update</code> close with <code>DisconnectReason.loggedOut</code></td></tr>
+<tr><th>State</th><th>Meaning</th></tr>
+<tr><td><code>idle</code></td><td>Constructed; no connect attempt yet</td></tr>
+<tr><td><code>connecting</code></td><td>Transport connect in progress</td></tr>
+<tr><td><code>handshake</code></td><td>Noise XX handshake in progress</td></tr>
+<tr><td><code>awaiting-scan</code></td><td>Waiting for a QR scan challenge to complete</td></tr>
+<tr><td><code>awaiting-code</code></td><td>Waiting for a pairing-code challenge to complete</td></tr>
+<tr><td><code>validating</code></td><td>Server-issued credentials are being validated and stored</td></tr>
+<tr><td><code>registered</code></td><td>Session is open; services may send</td></tr>
+<tr><td><code>failed</code></td><td>Attempt budget exhausted or a fatal pairing failure occurred</td></tr>
+<tr><td><code>recovering</code></td><td>A reconnect attempt is being prepared after a transport loss</td></tr>
+<tr><td><code>closed</code></td><td>Terminal: <code>end()</code> / <code>dispose()</code> completed</td></tr>
 </table>
-<p>Use <code>end()</code> for shutdowns and reconnect cycles; use <code>logout()</code> only when the number should be unlinked for good (account migration, decommissioning a bot).</p>
-
-<div class="warn"><b>Never reconnect in a tight loop.</b> Aggressive reconnects are the easiest way to get an account restricted. Combine backoff with <a href="/antiban">AunuAntiBan</a>.</div>
-  <nav class="pager"><a href="/getting-started">← Getting Started</a><a href="/messages">Sending Messages →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+<p>Every transition is driven by one of the fourteen machine events (<code>begin</code>, <code>transport-open</code>, <code>handshake-done</code>, <code>scan-completed</code>, <code>code-accepted</code>, <code>validation-ok</code>, <code>transport-lost</code>, <code>attempt-failed</code>, <code>attempts-exhausted</code>, <code>retry</code>, <code>reset</code>, <code>challenge-reissued</code>, <code>handshake-done-code</code>, <code>close</code>) and is observable on the client's <code>pairingState</code> event. An illegal transition is a structured <code>session/illegal-transition</code> error, never a silent no-op.</p>
+<h2>Challenges: QR and pairing code</h2>
+<p>Challenges surface on the client event bus:</p>
+<table>
+<tr><th>Event</th><th>Payload</th><th>Notes</th></tr>
+<tr><td><code>qr</code></td><td><code>{ value: string; expiresAt?: number }</code></td><td>The QR challenge value to render for scanning</td></tr>
+<tr><td><code>pairingCode</code></td><td><code>{ code: string }</code></td><td>The pairing code to type into the phone</td></tr>
+</table>
+<p>The challenge plumbing itself is an internal pairing port: a verified wire adapter calls <code>client.supplyChallenge(challenge)</code> when the server issues or re-issues a challenge, and <code>client.completePairing(rawCreds)</code> with the server-issued credentials to finish. Both are only valid in the matching machine states and fail with structured <code>session/*</code> errors otherwise. Application code normally only listens to the events above.</p>
+<h2>Attempt budget and reset</h2>
+<p>Pairing attempts are budgeted. When the budget is exhausted the machine enters <code>failed</code> and stays there — it does not loop forever. <code>client.resetPairing()</code> is the explicit way out: valid only in <code>failed</code>, it clears the attempt budget and the reconnect timer so a fresh <code>connect()</code> starts a new window.</p>
+<h2>Reconnects</h2>
+<p>With <code>reconnect.enabled</code> set, a transport loss moves the machine through <code>recovering</code> and re-runs the connect flow with exponential backoff (<code>ClientReconnectOptions.backoff</code>, see <a href="/transport">Transport</a> for <code>ReconnectTimer</code> semantics). A loss that arrives while the machine is in a state where reconnect makes no sense is reported on the <code>close</code> event with <code>unexpected</code> set.</p>
+<h2>Signed pre-key rotation</h2>
+<p>The signed pre-key rotates on the period set by <code>signedPreKeyRotationMs</code> (default 24 hours; <code>0</code> disables). <code>client.rotateSignedPreKey()</code> rotates immediately and, when the session is open, uploads the replacement bundle. Rotation failures are reported on <code>prekeys.upload</code>; the method never throws.</p>
+<h2>Shutdown</h2>
+<table>
+<tr><th>Method</th><th>Semantics</th></tr>
+<tr><td><code>end()</code></td><td>Idempotent close: rejects pending queries, stops timers, closes the transport, moves the machine to <code>closed</code>. The drain is bounded by <code>flushTimeoutMs</code> (default 5000 ms, sanitized into 0..30000 ms); receipted messages are never silently dropped by the flush</td></tr>
+<tr><td><code>dispose()</code></td><td><code>end()</code> plus disposal of the client event bus; afterwards, subscribing raises <code>bus/disposed</code></td></tr>
+</table><div class="warn">Sending through the session port before the machine reaches <code>registered</code> is a structured <code>SessionError</code> — never a silent drop. Services check the port state instead of queueing into the void.</div>
+<nav class="pager"><a href="/getting-started">← Getting Started</a><a href="/client">The Client Facade →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

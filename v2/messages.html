@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Sending Messages — AunuBaileys Docs</title><meta name="description" content="Send text, images, stickers, sticker packs, photo/video albums, polls, and AI-labelled messages with AunuBaileys sendMessage."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/messages"><meta property="og:title" content="AunuBaileys Docs — Sending Messages"><meta property="og:description" content="Send text, images, stickers, sticker packs, photo/video albums, polls, and AI-labelled messages with AunuBaileys sendMessage."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/messages"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Sending Messages</h1>
+<p class="muted">Everything goes through one door: <code>sock.sendMessage(jid, content, options?)</code>. Private JID: <code>12125550123@s.whatsapp.net</code> · group: <code>120363xxx@g.us</code> · newsletter: <code>120363xxx@newsletter</code>.</p>
+
+<h2>Text, images, documents</h2>
+<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, { text: <span class="tok-s">'Hello!'</span> })
+<span class="tok-k">await</span> sock.sendMessage(jid, {
+  image: { url: <span class="tok-s">'https://example.com/image.jpg'</span> },
+  caption: <span class="tok-s">'An image caption'</span>
+})
+<span class="tok-k">await</span> sock.sendMessage(jid, {
+  document: { url: <span class="tok-s">'https://example.com/file.pdf'</span> },
+  mimetype: <span class="tok-s">'application/pdf'</span>,
+  fileName: <span class="tok-s">'file.pdf'</span>
+})
+<span class="tok-c">// Reply / quote a message:</span>
+<span class="tok-k">await</span> sock.sendMessage(jid, { text: <span class="tok-s">'On it!'</span> }, { quoted: m })
+<span class="tok-c">// Reaction:</span>
+<span class="tok-k">await</span> sock.sendMessage(jid, { react: { text: <span class="tok-s">'🖤'</span>, key: m.key } })</code></pre>
+
+<h2>StickerPack — AunuBaileys exclusive (v1.0.2+)</h2>
+<p>Send a complete sticker pack — a cover plus up to 60 stickers — in a single call, using the <code>stickerPack</code> content form:</p>
+<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, {
+  stickerPack: {
+    name: <span class="tok-s">'AunuCore Pack'</span>,
+    publisher: <span class="tok-s">'AunuCore'</span>,
+    cover: { url: <span class="tok-s">'https://example.com/cover.webp'</span> },
+    stickers: [
+      { data: { url: <span class="tok-s">'https://example.com/s1.webp'</span> }, emojis: [<span class="tok-s">'🖤'</span>, <span class="tok-s">'🔥'</span>] },
+      { data: { url: <span class="tok-s">'https://example.com/s2.webp'</span> }, emojis: [<span class="tok-s">'😂'</span>] }
+    ]
+  }
+})</code></pre>
+<p>A flat form is also accepted: <code>{ stickers: [...], cover, name, publisher, description }</code> directly at the top level of the content.</p>
+
+<h2>Photo / video albums (v1.0.2+)</h2>
+<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, {
+  album: [
+    { image: { url: <span class="tok-s">'https://example.com/1.jpg'</span> }, caption: <span class="tok-s">'First'</span> },
+    { image: { url: <span class="tok-s">'https://example.com/2.jpg'</span> } },
+    { video: { url: <span class="tok-s">'https://example.com/3.mp4'</span> } }
+  ]
+})</code></pre>
+
+<h2>AI label (v1.0.2+)</h2>
+<p>Mark bot replies with the AI label — private chats only:</p>
+<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, { text: <span class="tok-s">'An AI-generated answer'</span>, ai: <span class="tok-k">true</span> })</code></pre>
+
+<h2>Polls / quizzes</h2>
+<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, {
+  poll: {
+    name: <span class="tok-s">'Next feature?'</span>,
+    values: [<span class="tok-s">'Music'</span>, <span class="tok-s">'Games'</span>, <span class="tok-s">'Tools'</span>],
+    selectableCount: 1
+  }
+})</code></pre>
+<p>Since v1.0.3 the codebase also carries quiz poll types for newsletters, poll result snapshots, and poll updates.</p>
+
+<h2>Newsletters / channels</h2>
+<p>Media sent to channels uses the dedicated newsletter upload paths (fixed in v1.0.2 — previously the root cause of failed channel media). Normalize a channel JID with the helper:</p>
+<pre><code><span class="tok-k">const</span> handler = sock.aunuHandler <span class="tok-c">// attached to every socket (v1.0.3+)</span>
+<span class="tok-k">const</span> channelJid = handler.newsletterId(jid)</code></pre>
+  <nav class="pager"><a href="/connection">← Connection & Pairing</a><a href="/builders">Builders & Interactive →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

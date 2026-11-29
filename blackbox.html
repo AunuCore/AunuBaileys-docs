@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>BlackBox Diagnostics — @aunucore/baileys Docs</title>
+<meta name="description" content="The BlackBoxRecorder: a bounded, absolutely-redacted flight recorder for client and service events and stanza shapes — 2,000 entries / 32 MiB ring, zero payload values." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/blackbox" />
+<meta property="og:title" content="@aunucore/baileys Docs — BlackBox Diagnostics" />
+<meta property="og:description" content="The BlackBoxRecorder: a bounded, absolutely-redacted flight recorder for client and service events and stanza shapes — 2,000 entries / 32 MiB ring, zero payload values." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/blackbox" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">BlackBox Diagnostics</h1>
+<p class="muted">A flight recorder for your session: shapes and metadata only — never payload values, never secrets.</p>
+<p>When a session misbehaves in production, the useful question is "what happened, in what order" — and the dangerous answer is a log full of message bodies and key material. <code>BlackBoxRecorder</code> (subpath <code>@aunucore/baileys/diagnostics</code>, also exported from the root) records event <i>shapes</i>: field paths and type descriptors, with sensitive fields replaced by the redaction marker. It never stores a payload value.</p>
+<h2>Bounds</h2>
+<table>
+<tr><th>Bound</th><th>Value</th><th>Notes</th></tr>
+<tr><td><code>BLACKBOX_MAX_ENTRIES</code></td><td>2000</td><td>Ring capacity in entries; oldest entries are evicted first</td></tr>
+<tr><td><code>BLACKBOX_MAX_BYTES</code></td><td>32 MiB (33,554,432)</td><td>Ring capacity in estimated bytes. Byte estimates are shape estimates, not exact serialized sizes</td></tr>
+<tr><td><code>BLACKBOX_REDACTED</code></td><td><code>'[redacted]'</code></td><td>The marker that replaces sensitive field shapes</td></tr>
+</table>
+<p>Both capacities can be lowered per recorder (<code>BlackBoxOptions.maxEntries</code> / <code>maxBytes</code>); values above the budget caps are clamped to them. An entry that is oversized for the byte budget is refused (and counted as dropped), not truncated into the ring.</p>
+<h2>What gets redacted</h2>
+<p>Redaction is by field-name fragment, matched case-insensitively on the normalized name, so compound names are caught as well: any field whose name marks it as key material, a secret, a token or message-bearing content has its shape replaced by <code>[redacted]</code>, and whole payloads of message-bearing events are replaced wholesale. Each entry lists the field paths it redacted (<code>redactedFields</code>), so a reader can see <i>that</i> something was hidden without seeing it. There is no option to disable redaction.</p>
+<h2>Entries</h2>
+<p>A <code>BlackBoxEntry</code> carries: <code>seq</code> (monotonic sequence number from 1), <code>timestamp</code>, <code>category</code> (one of <code>'client' | 'pairing' | 'session' | 'service' | 'stanza' | 'generic'</code>), <code>event</code>, <code>shape</code> (field path → type descriptor or the redaction marker — never a value), <code>redactedFields</code>, <code>byteEstimate</code>, and — only for entries recorded through <code>recordStanza()</code> — a <code>stanza</code> summary (<code>{ tag, childCount, byteLength }</code>).</p>
+<h2>Methods</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>attachClientEvents</code></td><td><code>attachClientEvents(bus: TypedBus&lt;ClientEventMap&gt;, options?): () =&gt; void</code></td><td>Record a chosen set of client events (named in <code>BlackBoxAttachOptions.events</code>); returns the unsubscribe function</td></tr>
+<tr><td><code>attachServiceEvents</code></td><td><code>attachServiceEvents(bus: TypedBus&lt;ServiceEventMap&gt;, options?): () =&gt; void</code></td><td>Record a chosen set of service events; returns the unsubscribe function</td></tr>
+<tr><td><code>record</code></td><td><code>record(category: BlackBoxCategory, event: string, payload?: unknown): BlackBoxEntry | undefined</code></td><td>Record one event shape manually; undefined when the entry was refused (oversized, or after dispose)</td></tr>
+<tr><td><code>recordStanza</code></td><td><code>recordStanza(node: unknown): BlackBoxEntry | undefined</code></td><td>Record a stanza's summary shape (tag, child count, byte length). A malformed node fails with <code>diagnostics/bad-stanza</code></td></tr>
+<tr><td><code>entries</code></td><td><code>entries(): BlackBoxEntry[]</code></td><td>The ring's current entries, oldest first</td></tr>
+<tr><td><code>snapshot</code></td><td><code>snapshot(): BlackBoxSnapshot</code></td><td>Entries plus stats in one object</td></tr>
+<tr><td><code>stats</code></td><td><code>stats(): BlackBoxStats</code></td><td>Counters: current entries, lifetime recorded / evicted / dropped, lifetime redacted-field count, estimated bytes, and the configured caps</td></tr>
+<tr><td><code>clear</code></td><td><code>clear(): void</code></td><td>Empty the ring (lifetime counters keep running)</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Dispose the recorder; later record attempts are refused and counted as dropped (<code>diagnostics/disposed</code> semantics for subscribers)</td></tr>
+</table><div class="note">Flushing the ring to a persistent sink is a host integration: read <code>snapshot()</code> and write it wherever your operations keep diagnostics. The recorder itself performs no I/O.</div>
+<nav class="pager"><a href="/unsupported">← Not-Yet-Implemented Surfaces</a><a href="/prewarm">Prewarm →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Content Types Overview &amp; Rules — @aunucore/baileys Docs</title>
+<meta name="description" content="The ContentInput union (34 shapes), the shared generate/relay builder, addressing rules, biz-node and messageSecret requirements, nesting caps, and how malformed content fails." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/content-types" />
+<meta property="og:title" content="@aunucore/baileys Docs — Content Types Overview &amp; Rules" />
+<meta property="og:description" content="The ContentInput union (34 shapes), the shared generate/relay builder, addressing rules, biz-node and messageSecret requirements, nesting caps, and how malformed content fails." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/content-types" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Content Types Overview &amp; Rules</h1>
+<p class="muted">One union, one builder for generate and relay, and written rules for every shape.</p>
+<h2>The ContentInput union</h2>
+<p>Everything you can send is a value of the <code>ContentInput</code> union: an object with exactly one shape key. <code>contentKindOf(content)</code> returns that key and rejects malformed unions structurally (<code>content/invalid-content</code>). The 34 keys:</p>
+<p><code>text</code> · <code>extendedText</code> · <code>image</code> · <code>video</code> · <code>audio</code> · <code>sticker</code> · <code>document</code> · <code>event</code> · <code>pollCreation</code> · <code>pollVote</code> · <code>pollResult</code> · <code>album</code> · <code>contacts</code> · <code>location</code> · <code>reaction</code> · <code>buttonReply</code> · <code>listReply</code> · <code>groupInvite</code> · <code>pin</code> · <code>product</code> · <code>aiRichResponse</code> · <code>sharePhoneNumber</code> · <code>requestPhoneNumber</code> · <code>forward</code> · <code>delete</code> · <code>disappearingSetting</code> · <code>limitSharing</code> · <code>stickerAudio</code> · <code>stickerPack</code> · <code>interactive</code> · <code>buttons</code> · <code>list</code> · <code>a2ui</code> · <code>senderKeyDistribution</code></p>
+<h2>The builder functions</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>buildMessageProto</code></td><td><code>buildMessageProto(content: ContentInput, options?: MessageBuildOptions): Uint8Array</code></td><td>Encode one content value to its message protobuf bytes, with full shape validation</td></tr>
+<tr><td><code>parseMessageProto</code></td><td><code>parseMessageProto(bytes: Uint8Array): ParsedMessage</code></td><td>Decode message protobuf bytes back to a parsed content value (the inverse of the builder)</td></tr>
+<tr><td><code>buildSenderKeyDistributionProto</code></td><td><code>buildSenderKeyDistributionProto(input: SenderKeyDistributionInput): Uint8Array</code></td><td>Build the group sender-key distribution message (field 2) sent before the first group ciphertext</td></tr>
+<tr><td><code>contentKindOf</code></td><td><code>contentKindOf(content: ContentInput): string</code></td><td>The single shape key of a content value; malformed unions are rejected structurally</td></tr>
+<tr><td><code>buildOutgoing</code></td><td><code>buildOutgoing(content, options): BuildOutgoingResult</code></td><td>The shared generate/relay builder: produces the proto plus the relay requirements (<code>requiresBiz</code>, secret stamping) for a send</td></tr>
+<tr><td><code>relayOutgoing</code></td><td><code>relayOutgoing(...)</code></td><td>The relay entry point of the same shared builder — generate and relay are one function, so both paths stamp and wrap identically</td></tr>
+<tr><td><code>assertAddressable</code></td><td><code>assertAddressable(...)</code></td><td>Assert that a content kind may be sent to an address under the addressing rules; holds PN-only kinds with a structured error</td></tr>
+</table>
+<h2>Relay requirements: the &lt;biz&gt; node and messageSecret</h2>
+<p>Four kinds are <b>biz-required</b> (<code>BIZ_REQUIRED_KINDS</code>): <code>interactive</code>, <code>a2ui</code>, <code>buttons</code>, <code>list</code>. For these, the relay stanza must always carry a <code>&lt;biz&gt;</code> node and the message must be stamped with a <code>messageSecret</code> by the shared builder. This is not cosmetic: an interactive message relayed without the <code>&lt;biz&gt;</code> node is accepted by the server but <b>never rendered</b> by the recipient. Setting <code>secureMetaServiceLabel</code> on any send forces the same two requirements onto any kind. Poll creation is stamped too when the caller supplies a secret (the PollManager keeps the stamp equal to the poll encryption key).</p>
+<h2>Addressing rules</h2>
+<p>Some kinds do not render when addressed to a LID. The PN-only set (<code>PN_ONLY_CONTENT_KINDS</code>) is: <code>interactive</code>, <code>a2ui</code>, <code>rich-tag-card</code>, <code>album</code>. Sending one of these to a LID address:</p>
+<ul>
+<li>rewrites to the PN form when the peer's PN is known (<code>rule: 'pn-only-content'</code>),</li>
+<li>otherwise <b>holds the send</b> with a structured error (<code>content/address-held</code>) — unless the caller explicitly sets <code>allowLidWhenPnUnknown</code>, the recorded exception, in which case the decision is returned with the send, never applied silently.</li>
+</ul>
+<p>All other kinds follow the chat's addressing mode (PN or LID). See <a href="/identity">Identity &amp; LID Addressing</a>.</p>
+<h2>Validation and failure behaviour</h2>
+<ul>
+<li>Every shape validates its input before encoding: wrong types, empty required strings, missing nested objects and empty required arrays fail with a structured <code>content/invalid-*</code> error naming the shape — nothing is silently dropped or coerced. (In the interactive encoder, a present-but-misshapen field — a string <code>buttons</code>, a numeric <code>headerTitle</code>, an empty <code>buttons</code>/<code>cards</code> array — fails with <code>content/invalid-interactive</code> instead of being encoded as if absent.)</li>
+<li>Content nesting is capped at 32 levels (<code>MAX_CONTENT_DEPTH</code>) on both build and parse; deeper input — including cyclic host input — fails with <code>content/depth-exceeded</code>, never a raw stack-overflow <code>RangeError</code>.</li>
+<li>Parsing truncated or malformed bytes fails with <code>session/bad-protobuf</code> or <code>content/empty-message</code> / <code>content/unknown-shape</code> — never a crash.</li>
+<li>Host-supplied arrays are accepted at any size and processed linearly; the library invents no count caps the protocol does not have.</li>
+<li>Every shape has a golden test vector (fixed input → exact encoded bytes) that passes build → parse round-trip tests.</li>
+</ul>
+<h2>The shape pages</h2>
+<ul>
+<li><a href="/content-media">Media Shapes</a> — image, video, audio, sticker, document, album, sound stickers, sticker packs.</li>
+<li><a href="/content-structured">Structured Shapes</a> — text, extended text, events, polls, contacts, locations.</li>
+<li><a href="/content-rich">Rich &amp; Interactive Shapes</a> — interactive + carousel, legacy buttons and lists, a2ui widgets, AI rich responses, products.</li>
+<li><a href="/content-operations">Replies, Wrappers &amp; Operations</a> — reactions, replies, invites, pins, forwards, deletes, chat operations, and the cross-shape modifiers (view-once, AI label, meta service label).</li>
+</ul>
+
+<nav class="pager"><a href="/events">← Events Reference</a><a href="/content-media">Content: Media Shapes →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

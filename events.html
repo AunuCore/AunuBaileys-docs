@@ -1,95 +1,173 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>Handling Events — AunuBaileys Docs</title><meta name="description" content="Every event on the AunuBaileys socket: the complete BaileysEventMap with payloads, the messages.upsert notify/append distinction, receipts, presence, and buffered event processing."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/events"><meta property="og:title" content="AunuBaileys Docs — Handling Events"><meta property="og:description" content="Every event on the AunuBaileys socket: the complete BaileysEventMap with payloads, the messages.upsert notify/append distinction, receipts, presence, and buffered event processing."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/events"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
-<h1 class="page">Handling Events</h1>
-<p class="muted">The socket is an event emitter (<code>sock.ev</code>). This is the complete event map of the package — every event name below exists in the <code>BaileysEventMap</code> type, with the payload it actually carries.</p>
-
-<h2>Connection &amp; credentials</h2>
+</script>
+<title>Events Reference — @aunucore/baileys Docs</title>
+<meta name="description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the 13 declared events that are documented debt." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/events" />
+<meta property="og:title" content="@aunucore/baileys Docs — Events Reference" />
+<meta property="og:description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the 13 declared events that are documented debt." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/events" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Events Reference</h1>
+<p class="muted">Every event name in the library, its payload, and whether it is actually emitted.</p>
+<p>Events travel on <code>TypedBus</code> instances. There are four event maps: the shared <b>service event map</b> (39 names, exported as <code>SERVICE_EVENT_NAMES</code>), the <b>client event map</b> (8 names, on <code>client.events</code>), the <b>messages service map</b> (7 names, on the MessagesService's own bus) and the <b>call map</b> (1 name). Service-event payloads are loosely structured: the principal fields are documented per event.</p>
+<h2>Service events — emitted (26)</h2>
 <table>
-<tr><th>Event</th><th>Payload</th><th>Notes</th></tr>
-<tr><td><code>connection.update</code></td><td><code>Partial&lt;ConnectionState&gt;</code></td><td><code>{ connection, lastDisconnect, qr, isNewLogin, receivedPendingNotifications }</code> — see <a href="/connection">Connection &amp; Pairing</a></td></tr>
-<tr><td><code>creds.update</code></td><td><code>Partial&lt;AuthenticationCreds&gt;</code></td><td>Always wire this to <code>saveCreds</code> from your auth state, or the session won't survive restarts</td></tr>
+<tr><th>Event</th><th>Payload (principal fields)</th><th>When it is emitted</th></tr>
+<tr><td><code>connection.update</code></td><td><code>{ connection?: string; isOnline?: boolean; reason?: string }</code></td><td>Forwarded by the ClientEventBridge from the client lifecycle</td></tr>
+<tr><td><code>creds.update</code></td><td><code>{ changed?: string[] }</code></td><td>Forwarded by the ClientEventBridge when credentials change</td></tr>
+<tr><td><code>chats.update</code></td><td><code>{ chats: unknown[] }</code></td><td>Chat records changed (inbound chat sync / app-state patches)</td></tr>
+<tr><td><code>chats.delete</code></td><td><code>{ ids: string[] }</code></td><td>Chats were deleted</td></tr>
+<tr><td><code>lid-mapping.update</code></td><td><code>{ mappings?: { lid: string; pn: string }[] }</code></td><td>LID↔PN mappings were learned (including from <code>participant_alt</code> on inbound stanzas)</td></tr>
+<tr><td><code>presence.update</code></td><td><code>{ id: string; presences: Record&lt;string, unknown&gt; }</code></td><td>Presence changed for a chat or participant</td></tr>
+<tr><td><code>contacts.upsert</code></td><td><code>{ contacts: unknown[] }</code></td><td>Contacts were added (a single SET patch announces adds and changes together as an upsert)</td></tr>
+<tr><td><code>messages.upsert</code></td><td><code>{ messages: unknown[]; type?: string }</code></td><td>Messages were received and stored</td></tr>
+<tr><td><code>messages.delete</code></td><td><code>{ keys: unknown[] }</code></td><td>Messages were deleted</td></tr>
+<tr><td><code>messages.reaction</code></td><td><code>{ reactions: unknown[] }</code></td><td>Reactions were received</td></tr>
+<tr><td><code>messages.decrypt-failure</code></td><td><code>{ messageId?: string; reason?: string }</code></td><td>An inbound message could not be decrypted</td></tr>
+<tr><td><code>message-receipt.update</code></td><td><code>{ receipts: unknown[] }</code></td><td>Delivery/read receipts arrived (inbound message status changes also surface here)</td></tr>
+<tr><td><code>groups.upsert</code></td><td><code>{ groups: unknown[] }</code></td><td>Groups were added or fully refreshed</td></tr>
+<tr><td><code>groups.update</code></td><td><code>{ groups: unknown[] }</code></td><td>Group records changed</td></tr>
+<tr><td><code>group-participants.update</code></td><td><code>{ id: string; participants?: string[]; action?: string }</code></td><td>Group participants were added, removed, promoted or demoted</td></tr>
+<tr><td><code>group.join-request</code></td><td><code>{ id: string; participant?: string; action?: string }</code></td><td>A group join request changed</td></tr>
+<tr><td><code>group.member-tag.update</code></td><td><code>{ id: string; participant?: string }</code></td><td>A group member tag changed</td></tr>
+<tr><td><code>blocklist.set</code></td><td><code>{ blocklist: string[] }</code></td><td>The full blocklist was received</td></tr>
+<tr><td><code>blocklist.update</code></td><td><code>{ blocklist: string[]; action?: string }</code></td><td>The blocklist changed</td></tr>
+<tr><td><code>call</code></td><td><code>{ from: string; callId: string; video?: boolean; status?: string }</code></td><td>An inbound call stanza was observed (CallsService)</td></tr>
+<tr><td><code>newsletter.reaction</code></td><td><code>{ jid: string; messageId?: string; reaction?: string }</code></td><td>A newsletter reaction was observed</td></tr>
+<tr><td><code>newsletter.view</code></td><td><code>{ jid: string; count?: number }</code></td><td>A newsletter view count was observed</td></tr>
+<tr><td><code>newsletter-participants.update</code></td><td><code>{ jid: string; action?: string }</code></td><td>Newsletter participants changed</td></tr>
+<tr><td><code>newsletter-settings.update</code></td><td><code>{ jid: string; settings?: Record&lt;string, unknown&gt; }</code></td><td>Newsletter settings changed (image bytes are replaced by a marker — never carried in the payload)</td></tr>
+<tr><td><code>newsletter.status</code></td><td><code>{ jid: string; status?: string }</code></td><td>Newsletter status changed</td></tr>
+<tr><td><code>settings.update</code></td><td><code>{ category?: string; value?: string; coverPhoto?: string }</code></td><td>An account setting changed (privacy categories, cover photo, …)</td></tr>
 </table>
-
-<h2>Messages</h2>
+<h2>Service events — declared, not yet emitted (13)</h2>
+<p>These names are part of the 39-name map so hosts can subscribe ahead of time, but no code path emits them yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire.</p>
 <table>
-<tr><th>Event</th><th>Payload</th><th>Notes</th></tr>
-<tr><td><code>messages.upsert</code></td><td><code>{ messages: WAMessage[], type, requestId? }</code></td><td><code>type: 'notify'</code> = new incoming messages in real time. <code>type: 'append'</code> = history/offline catch-up — most bots should react to <code>notify</code> only, or they'll reply to old messages after a reconnect</td></tr>
-<tr><td><code>messages.update</code></td><td><code>WAMessageUpdate[]</code></td><td>Status changes (sent → delivered → read), edits, and poll updates (<code>update.pollUpdates</code>)</td></tr>
-<tr><td><code>messages.delete</code></td><td><code>{ keys } | { jid, all: true }</code></td><td>Messages deleted for everyone, or a whole chat cleared</td></tr>
-<tr><td><code>messages.reaction</code></td><td><code>{ key, reaction }[]</code></td><td>Reactions added/removed (empty <code>reaction.text</code> = removed)</td></tr>
-<tr><td><code>message-receipt.update</code></td><td><code>MessageUserReceiptUpdate[]</code></td><td>Per-user receipts in groups: who read/played what, and when</td></tr>
-<tr><td><code>messages.media-update</code></td><td><code>{ key, media?, error? }[]</code></td><td>Result of a media re-upload request (<code>requestPlaceholderResend</code>) — the new direct path for media that failed to download</td></tr>
-<tr><td><code>messages.decrypt-failure</code></td><td><code>{ remoteJid, author, address, isGroup, failures, healed, errorClass, messageId, timestamp }</code></td><td>New in 1.0.35 — fires when a message fails to decrypt, with the consecutive failure count and whether it tripped the session/sender-key reset. Since 1.0.46 the payload also carries <code>errorClass</code> (<code>'session'</code>/<code>'other'</code>), and session-layer failures reset the E2E session immediately instead of waiting for 3 strikes. The per-address decrypt error log is throttled to one line per minute, so use this event for alerting instead of parsing logs</td></tr>
-<tr><td><code>messages.meta-ai</code></td><td><code>{ key: WAMessageKey, text, remoteJid }</code></td><td>A decrypted Meta AI (msmsg) reply, surfaced alongside <code>messages.upsert</code> — the plaintext is delivered here directly instead of as a normal message body. See <a href="/receiving-internals">Receiving Internals</a></td></tr>
+<tr><th>Event</th><th>Payload (principal fields)</th><th>Why it is not emitted yet</th></tr>
+<tr><td><code>messaging-history.set</code></td><td><code>{ chats?: unknown[]; messages?: unknown[]; isLatest?: boolean }</code></td><td>No real history-sync path exists yet; the history config options are not wired to any pipeline</td></tr>
+<tr><td><code>messaging-history.status</code></td><td><code>{ progress?: number; status?: string }</code></td><td>Same reason as <code>messaging-history.set</code></td></tr>
+<tr><td><code>chats.upsert</code></td><td><code>{ chats: unknown[] }</code></td><td>No recorded chat store/fetch surface exists to announce additions separately from updates</td></tr>
+<tr><td><code>contacts.update</code></td><td><code>{ contacts: unknown[] }</code></td><td>One SET patch covers adds and changes; changes are announced as <code>contacts.upsert</code></td></tr>
+<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>Inbound status changes map to <code>message-receipt.update</code>; the message-edit path has no recorded shape</td></tr>
+<tr><td><code>messages.media-update</code></td><td><code>{ updates: unknown[] }</code></td><td>No recorded shape</td></tr>
+<tr><td><code>messages.meta-ai</code></td><td><code>{ payload?: unknown }</code></td><td>No recorded shape</td></tr>
+<tr><td><code>labels.edit</code></td><td><code>{ label: unknown }</code></td><td>No label method or shape is recorded</td></tr>
+<tr><td><code>labels.association</code></td><td><code>{ association: unknown; type?: string }</code></td><td>No label method or shape is recorded</td></tr>
+<tr><td><code>message-capping.update</code></td><td><code>{ cap?: number }</code></td><td>No recorded field or shape</td></tr>
+<tr><td><code>chats.lock</code></td><td><code>{ id: string; locked?: boolean }</code></td><td>No recorded field or shape</td></tr>
+<tr><td><code>interop</code></td><td><code>{ type: string; payload?: unknown }</code></td><td>By design outside the session layer</td></tr>
+<tr><td><code>session.watchdog</code></td><td><code>{ state: string; detail?: string }</code></td><td>Integration debt: the <code>Transport</code> contract has no watchdog event surface; the one transport watchdog (keepalive dead-peer detection) surfaces only as an ordinary close, and emitting an event from a close would fabricate semantics</td></tr>
 </table>
-
-<h2>Chats, contacts, presence</h2>
+<h2>Client events (8)</h2>
+<p>On <code>client.events</code> — see <a href="/client">The Client Facade</a> for the full table: <code>connection</code>, <code>pairingState</code>, <code>qr</code>, <code>pairingCode</code>, <code>creds</code>, <code>close</code>, <code>prekeys.upload</code>, <code>prewarm</code>. The <code>ClientEventBridge</code> forwards the two lifecycle facts that have service-map names (<code>connection.update</code>, <code>creds.update</code>) onto the service bus.</p>
+<h2>Messages service events (7)</h2>
+<p>These live on the MessagesService's own bus (<code>MessagesEventMap</code>), not in the 39-name service map:</p>
 <table>
-<tr><th>Event</th><th>Payload</th><th>Notes</th></tr>
-<tr><td><code>messaging-history.set</code></td><td><code>{ chats, contacts, messages, isLatest?, progress?, syncType? }</code></td><td>The big history sync after pairing — reverse-chronologically sorted. <code>progress</code> reports sync percentage</td></tr>
-<tr><td><code>messaging-history.status</code></td><td><code>{ syncType, status: 'complete' | 'paused', explicit }</code></td><td>History-sync milestone per sync phase. <code>explicit</code> is <code>true</code> when the server reported progress 100, <code>false</code> when completion was inferred because chunks stopped arriving — see <a href="/app-state-history">App State &amp; History Sync</a></td></tr>
-<tr><td><code>chats.lock</code></td><td><code>{ id, locked }</code></td><td>A chat's lock state changed (locked chats require the app lock to open)</td></tr>
-<tr><td><code>lid-mapping.update</code></td><td><code>LIDMapping</code> — <code>{ pn, lid }</code></td><td>A phone-number ↔ LID pairing was learned. The same pair feeds <code>sock.aunuLid</code> and the Signal repository's mapping store — see <a href="/lid-identity">LID &amp; Identity</a></td></tr>
-<tr><td><code>chats.upsert</code> / <code>chats.update</code> / <code>chats.delete</code></td><td><code>Chat[]</code> / <code>ChatUpdate[]</code> / <code>string[]</code></td><td>New chats, changed chats (name, unread count, archive state…), deleted chat JIDs</td></tr>
-<tr><td><code>chats.phoneNumberShare</code></td><td><code>{ lid, jid }</code></td><td>A contact shared their phone number for a LID</td></tr>
-<tr><td><code>contacts.upsert</code> / <code>contacts.update</code></td><td><code>Contact[]</code> / <code>Partial&lt;Contact&gt;[]</code></td><td>Address-book and profile changes</td></tr>
-<tr><td><code>presence.update</code></td><td><code>{ id, presences: { [participant]: PresenceData } }</code></td><td>Only fires after <code>sock.presenceSubscribe(jid)</code>. <code>lastKnownPresence</code> is one of <code>available | unavailable | composing | recording | paused</code></td></tr>
-<tr><td><code>blocklist.set</code> / <code>blocklist.update</code></td><td><code>{ blocklist } | { blocklist, type: 'add' | 'remove' }</code></td><td>The account's blocklist changed</td></tr>
-<tr><td><code>labels.edit</code> / <code>labels.association</code></td><td><code>Label</code> / <code>{ label, type: 'add' | 'remove' }</code></td><td>WhatsApp Business label changes</td></tr>
+<tr><th>Event</th><th>Payload</th><th>When</th></tr>
+<tr><td><code>messages.upsert</code></td><td><code>{ message: StoredMessage }</code></td><td>A message was stored (inbound after decrypt → commit, or outbound after send)</td></tr>
+<tr><td><code>messages.decrypt-failure</code></td><td><code>{ chatId: string; id: string; code: string }</code></td><td>An inbound message failed decryption; carries the structured error code</td></tr>
+<tr><td><code>messages.dead-letter</code></td><td><code>{ entry: DeadLetterEntry }</code></td><td>A send exhausted its attempts and was dead-lettered (observable, never silent)</td></tr>
+<tr><td><code>messages.receipt-failed</code></td><td><code>{ chatId: string; id: string; code: string }</code></td><td>Sending a receipt failed</td></tr>
+<tr><td><code>messages.lock-watchdog</code></td><td><code>{ chatId: string; waitedMs: number }</code></td><td>A per-chat lock wait exceeded its bound; processing continues (the holder is never killed)</td></tr>
+<tr><td><code>messages.distribution-failed</code></td><td><code>{ chatId: string; member: string; code: string }</code></td><td>A retry-receipt re-send of the sender-key distribution failed (inbound path; outbound failures throw to the send caller instead)</td></tr>
+<tr><td><code>messages.retry-not-found</code></td><td><code>{ chatId: string; messageId: string; reason: 'not-in-store' | 'retry-limit' }</code></td><td>A 1:1 retry receipt could not be answered: the message is not in the store, or the per-message re-send budget (5) is exhausted</td></tr>
 </table>
-
-<h2>Groups &amp; newsletters</h2>
+<h2>Call events (1)</h2>
 <table>
-<tr><th>Event</th><th>Payload</th><th>Notes</th></tr>
-<tr><td><code>groups.upsert</code> / <code>groups.update</code></td><td><code>GroupMetadata[]</code> / <code>Partial&lt;GroupMetadata&gt;[]</code></td><td>Joined a group / group metadata changed</td></tr>
-<tr><td><code>group-participants.update</code></td><td><code>{ id, author, participants, action }</code></td><td><code>action</code>: <code>add | remove | promote | demote | modify</code>. The backbone of welcome/goodbye bots — see <a href="/recipes">Recipes</a></td></tr>
-<tr><td><code>group.join-request</code></td><td><code>{ id, author, participant, action, method }</code></td><td>Join requests when approval mode is on (<code>action: 'created' | 'revoked' | …</code>)</td></tr>
-<tr><td><code>group.member-tag.update</code></td><td><code>{ groupId, participant, participantAlt?, label, messageTimestamp? }</code></td><td>A member tag (label) was applied to or changed for one group participant</td></tr>
-<tr><td><code>newsletter.view</code> / <code>newsletter-participants.update</code> / <code>newsletter-settings.update</code> / <code>newsletter.reaction</code></td><td>newsletter payloads</td><td>Channel views, subscriber changes, settings changes, and reactions to channel posts</td></tr>
-<tr><td><code>newsletter.status</code></td><td><code>{ id, messageId, serverId?, timestamp?, isSender, viewsCount?, responsesCount?, reactionCounts?, content, … }</code></td><td>A server-pushed <code>&lt;status&gt;</code> stanza for a channel post: decoded content (or a raw fallback), view/response counts and reaction tallies — see <a href="/newsletters">Newsletters</a></td></tr>
-<tr><td><code>call</code></td><td><code>WACallEvent[]</code></td><td>Incoming call offers/updates — reject with <code>sock.rejectCall(callId, callFrom)</code></td></tr>
-</table>
-
-<h2>Account &amp; platform signals</h2>
-<table>
-<tr><th>Event</th><th>Payload</th><th>Notes</th></tr>
-<tr><td><code>message-capping.update</code></td><td><code>NewChatMessageCapInfo</code> — <code>{ total_quota?, used_quota?, cycle_start_timestamp?, cycle_end_timestamp?, ote_status?, mv_status?, capping_status? }</code></td><td>The account's new-chat message cap changed. Fetch the current value on demand with <code>sock.fetchNewChatMessageCap()</code></td></tr>
-<tr><td><code>settings.update</code></td><td><code>{ setting, value }</code> (discriminated by <code>setting</code>)</td><td>Account settings synced from the phone: <code>unarchiveChats</code>, <code>locale</code>, <code>timeFormat</code>, <code>disableLinkPreviews</code>, <code>statusPrivacy</code>, and more</td></tr>
-<tr><td><code>interop</code></td><td><code>{ type: 'message', messages }</code> | <code>{ type: 'message.sent', jid, id }</code></td><td><b>Not in the typed <code>BaileysEventMap</code></b> — emitted by the interop layer for cross-platform (BirdyChat/Haiket) traffic. See <a href="/interop">Interop Messaging</a></td></tr>
-<tr><td><code>session.watchdog</code></td><td><code>{ quietForMs, lastInboundAt, at }</code></td><td><b>Not in the typed map either</b> — fired by the opt-in session watchdog when a connected session goes quiet too long; the same detail is mirrored into <code>connection.update</code> as <code>{ sessionWatchdog }</code>. See <a href="/session-health">Session Health &amp; Guards</a></td></tr>
-</table>
-
-<h2>Reading an incoming message properly</h2>
-<pre><code>sock.ev.on(<span class="tok-s">'messages.upsert'</span>, <span class="tok-k">async</span> ({ messages, type }) =&gt; {
-  <span class="tok-k">if</span> (type !== <span class="tok-s">'notify'</span>) <span class="tok-k">return</span> <span class="tok-c">// skip history catch-up</span>
-  <span class="tok-k">for</span> (<span class="tok-k">const</span> m <span class="tok-k">of</span> messages) {
-    <span class="tok-k">if</span> (!m.message) <span class="tok-k">continue</span>          <span class="tok-c">// key-only updates happen</span>
-    <span class="tok-k">if</span> (m.key.fromMe) <span class="tok-k">continue</span>        <span class="tok-c">// don't loop on yourself</span>
-    <span class="tok-k">const</span> jid = m.key.remoteJid
-    <span class="tok-k">const</span> isGroup = jid.endsWith(<span class="tok-s">'@g.us'</span>)
-    <span class="tok-k">const</span> sender = isGroup ? m.key.participant : jid
-    <span class="tok-k">const</span> text =
-      m.message.conversation ||
-      m.message.extendedTextMessage?.text ||
-      m.message.imageMessage?.caption ||
-      m.message.videoMessage?.caption || <span class="tok-s">''</span>
-    console.log(sender, <span class="tok-s">': '</span>, text)
-  }
-})</code></pre>
-
-<p><b>Verified-name certificates are best-effort (2.0.4).</b> Business senders can attach a verified-name certificate to a message; it surfaces as <code>m.verifiedBizName</code> after decryption. A malformed or detail-less certificate no longer costs you the message: since 2.0.4 the certificate is decoded inside its own guard, a bad one is ignored, and the message itself still decrypts and is delivered (just without <code>verifiedBizName</code>). Before this fix, one bad certificate discarded an otherwise decryptable message and put the sender into a retry/NACK loop.</p>
-
-<h2>Buffered processing (don't lose events)</h2>
-<p>The event emitter buffers events while your async handler is busy, if you use its processing helper — this exists so bursts (like the initial history sync) don't interleave half-written store updates:</p>
-<pre><code><span class="tok-k">const</span> off = sock.ev.process(<span class="tok-k">async</span> (events) =&gt; {
-  <span class="tok-k">if</span> (events[<span class="tok-s">'connection.update'</span>]) { <span class="tok-c">/* ... */</span> }
-  <span class="tok-k">if</span> (events[<span class="tok-s">'messages.upsert'</span>]) { <span class="tok-c">/* ... */</span> }
-})
-<span class="tok-c">// call off() to stop processing</span></code></pre>
-<p>And when you tear a socket down completely, call <code>sock.ev.destroy()</code> (a real destroy since v1.0.4) so no listeners leak into your next reconnect attempt.</p>
-
-<p><b>Background syncs are failure-isolated (2.0.4).</b> The socket's internal dirty-bit handlers — the notifications that trigger group, community and account-settings resyncs — run behind their own error guards. If one of those syncs fails (for example because the socket closed mid-sync), the failure is logged and the process keeps running; it can no longer escape as an unhandled rejection that takes the whole bot down.</p>
-
-<div class="note"><b>Rule of thumb:</b> if your bot "replies to old messages" or "answers twice after reconnecting", it's almost always an <code>append</code> upsert being treated as <code>notify</code>, or two sockets alive at once. Filter the type, and destroy the old emitter.</div>
-  <nav class="pager"><a href="/store">← Store & Sessions</a><a href="/socket-config">Socket Configuration →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+<tr><th>Event</th><th>Payload</th><th>When</th></tr>
+<tr><td><code>call.rejected</code></td><td><code>CallRejectedEvent</code> — <code>{ from: string; callId: string; video: boolean; replied: boolean }</code> (see <a href="/calls">Calls</a>)</td><td>The AntiTeleGuard rejected an inbound call</td></tr>
+</table><div class="note">Bus semantics: handlers are isolated — a throwing handler is reported to the bus error hook, not propagated into the emitter. Subscribing on a disposed bus raises <code>bus/disposed</code>. See <a href="/bus-store">Typed Bus &amp; Bounded Store</a>.</div>
+<nav class="pager"><a href="/messages">← Sending & Receiving Messages</a><a href="/content-types">Content Types Overview & Rules →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

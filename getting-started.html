@@ -1,62 +1,168 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>Getting Started — AunuBaileys Docs</title><meta name="description" content="Install @aunucore/baileys, the Node.js 20+ requirement, and your first WhatsApp bot in minutes."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/getting-started"><meta property="og:title" content="AunuBaileys Docs — Getting Started"><meta property="og:description" content="Install @aunucore/baileys, the Node.js 20+ requirement, and your first WhatsApp bot in minutes."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/getting-started"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+</script>
+<title>Getting Started — @aunucore/baileys Docs</title>
+<meta name="description" content="Install @aunucore/baileys v3, compose a client with createClient, attach services, and send your first message." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/getting-started" />
+<meta property="og:title" content="@aunucore/baileys Docs — Getting Started" />
+<meta property="og:description" content="Install @aunucore/baileys v3, compose a client with createClient, attach services, and send your first message." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/getting-started" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
 <h1 class="page">Getting Started</h1>
-<p class="muted">From zero to a connected bot in a few minutes.</p>
-
+<p class="muted">From zero to a composed, connected client in a few minutes.</p>
 <h2>Requirements</h2>
 <table>
 <tr><th>Requirement</th><th>Details</th></tr>
 <tr><td>Node.js</td><td><b>&gt;= 20.0.0</b> (enforced by the package via <code>engines</code>)</td></tr>
-<tr><td>A WhatsApp number</td><td>An active number to pair as the bot (multi-device)</td></tr>
-<tr><td>Module system</td><td>The package is <code>type: module</code> — use <code>import</code> (ESM)</td></tr>
+<tr><td>A WhatsApp number</td><td>An active number to pair as the bot account (multi-device)</td></tr>
+<tr><td>Module system</td><td>Both ESM (<code>import</code>) and CommonJS (<code>require</code>) builds ship, with full type declarations for each</td></tr>
+<tr><td>Dependencies</td><td>Two runtime dependencies install automatically: <code>ws</code> (WebSocket) and the Signal protocol engine used behind the provider interface</td></tr>
 </table>
-
 <h2>Install</h2>
-<div class="install"><code id="cmd-install2">npm i @aunucore/baileys</code><button class="copy-btn" data-copy="#cmd-install2">Copy</button></div>
-<p>Core dependencies (<code>ws</code>, <code>pino</code>, <code>libsignal</code>, <code>protobufjs</code>, and more) install automatically. Optional peers: <code>sharp</code>, <code>jimp</code>, <code>link-preview-js</code>, <code>audio-decode</code> — install only what your features need (e.g. image processing).</p>
+<div class="install"><code id="cmd-install">npm i @aunucore/baileys</code><button class="copy-btn" data-copy="#cmd-install">Copy</button></div>
+<h2>The composition model</h2>
+<p>v3 has no global socket factory and no hidden singletons. You compose three pieces explicitly:</p>
+<ol>
+<li><b>A client</b> — <code>createClient(options)</code> owns the transport, the Noise handshake, the pairing state machine and the credentials. It exposes a <code>SessionPort</code> (<code>client.session</code>) once connected.</li>
+<li><b>Services</b> — each domain service (messages, groups, chats, …) is constructed with the session port and an event bus, then started. A <code>ServiceHost</code> can own the lifecycle of all of them at once.</li>
+<li><b>Event buses</b> — <code>TypedBus</code> instances carry typed events: the client's own lifecycle events, the messages service's events, and the shared service event map.</li>
+</ol>
+<h2>Your first client</h2>
+<pre><code>import { createClient } from '@aunucore/baileys'
 
-<h2>Your first bot</h2>
-<pre><code><span class="tok-k">import</span> makeWASocket, {
-  useMultiFileAuthState,
-  makeInMemoryStore,
-  DisconnectReason
-} <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
-<span class="tok-k">import</span> { Boom } <span class="tok-k">from</span> <span class="tok-s">'@hapi/boom'</span>
+const client = createClient({
+  url: 'wss://&lt;your-endpoint&gt;', // the WebSocket endpoint to connect to
+  reconnect: { enabled: true }
+})
 
-<span class="tok-k">const</span> store = makeInMemoryStore({})
+client.events.on('connection', ({ state }) =&gt; {
+  console.log('connection state:', state)
+})
+client.events.on('qr', ({ value }) =&gt; {
+  console.log('pairing QR value:', value)
+})
 
-<span class="tok-k">async function</span> <span class="tok-f">start</span>() {
-  <span class="tok-k">const</span> { state, saveCreds } = <span class="tok-k">await</span> useMultiFileAuthState(<span class="tok-s">'auth'</span>)
-  <span class="tok-k">const</span> sock = makeWASocket({
-    auth: state,
-    printQRInTerminal: <span class="tok-k">true</span> <span class="tok-c">// or use a pairing code — see Connection</span>
-  })
-  store.bind(sock.ev)
-  sock.ev.on(<span class="tok-s">'creds.update'</span>, saveCreds)
+await client.connect()
+// When the account is already registered (for example after a
+// migration), the session lands directly in the `registered` state.
+console.log('pairing state:', client.session.state())</code></pre>
+<h2>Attach the messages service and send</h2>
+<pre><code>import { createClient, TypedBus, ServiceHost } from '@aunucore/baileys'
+import { MessagesService, MemoryMessageStore } from '@aunucore/baileys/services'
 
-  sock.ev.on(<span class="tok-s">'connection.update'</span>, ({ connection, lastDisconnect }) =&gt; {
-    <span class="tok-k">if</span> (connection === <span class="tok-s">'close'</span>) {
-      <span class="tok-k">const</span> loggedOut = (lastDisconnect?.error <span class="tok-k">instanceof</span> Boom)
-        &amp;&amp; lastDisconnect.error.output.statusCode === DisconnectReason.loggedOut
-      <span class="tok-k">if</span> (!loggedOut) start() <span class="tok-c">// reconnect</span>
-    }
-  })
+const client = createClient({ url: 'wss://&lt;your-endpoint&gt;' })
+await client.connect()
 
-  sock.ev.on(<span class="tok-s">'messages.upsert'</span>, <span class="tok-k">async</span> ({ messages }) =&gt; {
-    <span class="tok-k">const</span> m = messages[0]
-    <span class="tok-k">if</span> (m.key.fromMe) <span class="tok-k">return</span>
-    <span class="tok-k">await</span> sock.sendMessage(m.key.remoteJid, { text: <span class="tok-s">'Hello from AunuBaileys 🖤'</span> })
-  })
-}
-start()</code></pre>
+const host = new ServiceHost()
+const messages = new MessagesService(client.session, new TypedBus(), {
+  store: new MemoryMessageStore()
+})
+host.register(messages)
+await host.startAll()
 
-<div class="note"><b>The <code>auth/</code> folder is your session.</b> Never delete or share it — it holds the linked device's credentials. In AunuBaileys, session files are written <i>atomically</i> (since v1.0.2), so a crashed process can't leave a half-written credential file behind.</div>
+const sent = await messages.send('6281234567890@s.whatsapp.net', { text: 'Hello from v3' })
+console.log('sent message id:', sent.id)
 
+await host.disposeAll()
+await client.end()</code></pre><div class="note">Services are also exported from the package root under the <code>services</code> namespace (<code>services.MessagesService</code>), and each kernel layer has its own subpath — see the <a href="/api-reference">Exports Index</a> for the full map.</div>
 <h2>Next steps</h2>
-<div class="cards">
-  <div class="card"><h3>📱 Connection &amp; Pairing</h3><p>QR, custom pairing codes, and the right reconnect pattern.</p><p style="margin-top:8px"><a href="/connection">Open →</a></p></div>
-  <div class="card"><h3>✉️ Sending Messages</h3><p>Text, media, stickers, StickerPack, albums, and the AI label.</p><p style="margin-top:8px"><a href="/messages">Open →</a></p></div>
-  <div class="card"><h3>🛡️ AunuAntiBan</h3><p>Turn on account protection before running a bot seriously.</p><p style="margin-top:8px"><a href="/antiban">Open →</a></p></div>
+<ul>
+<li><a href="/connection">Connection &amp; Pairing</a> — the full lifecycle, challenges, reconnects and shutdown semantics.</li>
+<li><a href="/messages">Sending &amp; Receiving Messages</a> — sends, receipts, retries, dead letters and the message store.</li>
+<li><a href="/content-types">Content Types</a> — every message shape you can send, with generate and relay rules.</li>
+<li><a href="/migration">Migration Guide</a> — bring an existing 2.x auth state over without re-pairing.</li>
+</ul>
+
+<nav class="pager"><a href="/">← WhatsApp Web API Documentation for Bots</a><a href="/connection">Connection & Pairing →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
 </div>
-  <nav class="pager"><a href="/">← Overview</a><a href="/connection">Connection & Pairing →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

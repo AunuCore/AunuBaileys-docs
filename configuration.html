@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Client Options — @aunucore/baileys Docs</title>
+<meta name="description" content="Every ClientOptions field accepted by createClient, plus ClientReconnectOptions and the ClientPayloadOptions that shape the login payload — with defaults and sanitization rules." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/configuration" />
+<meta property="og:title" content="@aunucore/baileys Docs — Client Options" />
+<meta property="og:description" content="Every ClientOptions field accepted by createClient, plus ClientReconnectOptions and the ClientPayloadOptions that shape the login payload — with defaults and sanitization rules." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/configuration" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Client Options</h1>
+<p class="muted">Everything &lt;code&gt;createClient&lt;/code&gt; accepts — no hidden options, no silent coercion.</p>
+<p>All fields except <code>url</code> are optional. Numeric options are sanitized at the boundary: non-finite or out-of-range values are clamped or degraded to the documented default — the exact rule is stated per field. Timer values are always clamped to the 32-bit timer range (2,147,483,647 ms) so a huge value can never overflow into a ~1 ms timer.</p>
+<h2>ClientOptions</h2>
+<table>
+<tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+<tr><td><code>url</code></td><td><code>string</code></td><td>— (required)</td><td>WebSocket endpoint URL. An empty or missing value fails fast with <code>config/bad-client-options</code></td></tr>
+<tr><td><code>credsStore</code></td><td><code>CredsStore</code></td><td>in-memory <code>MemoryCredsStore</code></td><td>Credential store the client loads from and saves to</td></tr>
+<tr><td><code>initialCreds</code></td><td><code>RawCredentials</code></td><td>none</td><td>Seed credentials; when present they win over the store contents. Normalized through the single boundary, like all key material</td></tr>
+<tr><td><code>signalProvider</code></td><td><code>SignalProvider</code></td><td><code>EngineSignalProvider</code></td><td>The Signal engine behind the provider interface</td></tr>
+<tr><td><code>transportFactory</code></td><td><code>(url: string) =&gt; Transport</code></td><td>default WebSocket transport factory</td><td>Builds the transport for a URL. A custom factory owns its own keepalive</td></tr>
+<tr><td><code>routingInfo</code></td><td><code>Uint8Array</code></td><td>none</td><td>Routing info bytes for the stream intro</td></tr>
+<tr><td><code>payloadOptions</code></td><td><code>ClientPayloadOptions</code></td><td>defaults below</td><td>Fields of the client payload sent at login — see the payload table</td></tr>
+<tr><td><code>pairingMode</code></td><td><code>'scan' | 'code'</code></td><td>'scan'</td><td>Which challenge channel to enter after the handshake when unregistered</td></tr>
+<tr><td><code>connectTimeoutMs</code></td><td><code>number</code></td><td>30000 (handshake default)</td><td>Connect / handshake timeout in ms</td></tr>
+<tr><td><code>keepAliveIntervalMs</code></td><td><code>number</code></td><td>25000</td><td>Protocol ping interval handed to the default transport factory; sanitized to a positive finite value (clamped to at most 1 hour)</td></tr>
+<tr><td><code>signedPreKeyRotationMs</code></td><td><code>number</code></td><td>24 h</td><td>Signed pre-key rotation period. <code>0</code> disables rotation; positive values are clamped to the 32-bit timer range</td></tr>
+<tr><td><code>prewarmDelayMs</code></td><td><code>number</code></td><td>0</td><td>Delay before a scheduled prewarm job starts its connect attempt. Invalid or negative values degrade to 0; positive values are clamped to the 32-bit timer range. The delay is what makes a not-yet-started job replaceable</td></tr>
+<tr><td><code>flushTimeoutMs</code></td><td><code>number</code></td><td>5000</td><td>Drain bound for <code>end()</code>, sanitized into the 0..30000 ms range</td></tr>
+<tr><td><code>reconnect</code></td><td><code>ClientReconnectOptions</code></td><td>disabled unless enabled</td><td><code>{ enabled?: boolean; backoff?: BackoffOptions }</code> — see <a href="/transport">Transport</a> for backoff semantics</td></tr>
+<tr><td><code>certRootPublicKey</code></td><td><code>Uint8Array</code></td><td>the pinned wire root</td><td>Certificate root override for offline rigs</td></tr>
+<tr><td><code>certRootSerial</code></td><td><code>number</code></td><td>the pinned root serial</td><td>Certificate root serial override, companion to <code>certRootPublicKey</code></td></tr>
+<tr><td><code>certNowSeconds</code></td><td><code>number</code></td><td>current time</td><td>Clock override (seconds) for certificate validity checks — for deterministic tests and rigs</td></tr>
+</table>
+<h2>ClientPayloadOptions</h2>
+<p><code>composeClientPayload(options)</code> builds the login payload from these fields. The composer never invents identity claims: a field that the caller did not state is omitted from the payload, not filled with a plausible-looking value.</p>
+<table>
+<tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+<tr><td><code>passive</code></td><td><code>boolean</code></td><td>false</td><td>Sent as the payload's <code>passive</code> field</td></tr>
+<tr><td><code>appVersion</code></td><td><code>AppVersionData</code></td><td>omitted</td><td>Pinned application version, supplied by the caller. There is no built-in default: an invented version string would be a wire claim the library cannot back, so omitting it omits the field</td></tr>
+<tr><td><code>platform</code></td><td><code>number</code></td><td>omitted</td><td><code>userAgent.platform</code> — only ever sent when the caller states it explicitly</td></tr>
+<tr><td><code>mcc</code></td><td><code>string</code></td><td>omitted</td><td><code>userAgent.mcc</code> — explicit only</td></tr>
+<tr><td><code>mnc</code></td><td><code>string</code></td><td>omitted</td><td><code>userAgent.mnc</code> — explicit only</td></tr>
+<tr><td><code>osVersion</code></td><td><code>string</code></td><td>omitted</td><td><code>userAgent.osVersion</code> — explicit only</td></tr>
+<tr><td><code>manufacturer</code></td><td><code>string</code></td><td>omitted</td><td><code>userAgent.manufacturer</code> — explicit only</td></tr>
+<tr><td><code>device</code></td><td><code>string</code></td><td>omitted</td><td><code>userAgent.device</code> — explicit only</td></tr>
+<tr><td><code>osBuildNumber</code></td><td><code>string</code></td><td>omitted</td><td><code>userAgent.osBuildNumber</code> — explicit only</td></tr>
+<tr><td><code>webSubPlatform</code></td><td><code>number</code></td><td>omitted</td><td><code>webInfo.webSubPlatform</code> — explicit only</td></tr>
+</table><div class="note">One payload subfield remains a documented debt: the certificate <code>issuerSerial</code> inside the full ClientPayload composition has no verified wire shape yet and is not fabricated. See <a href="/limitations">Honest Limitations &amp; Debts</a>.</div>
+<nav class="pager"><a href="/client">← The Client Facade</a><a href="/service-config">Service Configuration →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

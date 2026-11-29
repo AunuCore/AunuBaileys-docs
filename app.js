@@ -1,4 +1,4 @@
-// AunuBaileys Docs — UX helpers + REAL-TIME version data from the npm registry.
+// @aunucore/baileys Docs (v3) — UX helpers + REAL-TIME version data from the npm registry.
 // Every version shown on the site (chip, downloads, footer, version table) is
 // fetched live from registry.npmjs.org on each page load; the static HTML
 // values are only a fallback if the registry can't be reached.

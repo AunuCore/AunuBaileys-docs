@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Content: Media Shapes — @aunucore/baileys Docs</title>
+<meta name="description" content="Media content shapes in @aunucore/baileys v3: image, video (incl. video notes), audio/voice notes, stickers, documents, albums, sound stickers and sticker packs — proto fields and generate rules." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/content-media" />
+<meta property="og:title" content="@aunucore/baileys Docs — Content: Media Shapes" />
+<meta property="og:description" content="Media content shapes in @aunucore/baileys v3: image, video (incl. video notes), audio/voice notes, stickers, documents, albums, sound stickers and sticker packs — proto fields and generate rules." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/content-media" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Content: Media Shapes</h1>
+<p class="muted">Media shapes carry already-uploaded media references — upload itself lives in the Media Pipeline.</p>
+<p>Media content values reference media that was uploaded through the <a href="/media">Media Pipeline</a> (URL, direct path, hashes, media key). All media shapes accept the standard <code>contextInfo</code> (quotes and mentions) unless noted, follow the chat's addressing mode, and need neither a <code>&lt;biz&gt;</code> node nor a <code>messageSecret</code> stamp.</p>
+<table>
+<tr><th>Content key</th><th>Proto shape (message field)</th><th>Generate rules &amp; notes</th></tr>
+<tr><td><code>image</code></td><td>Image message (field 3): url 1, mimetype 2, caption 3, fileSha256 4, fileLength 5, height 6, width 7, mediaKey 8, fileEncSha256 9, directPath 11, mediaKeyTimestamp 12, jpegThumbnail 16, contextInfo 17, viewOnce 25</td><td>url and mimetype are required non-empty strings; fileSha256 must be exactly 32 bytes; numbers are sanitized non-negative. Golden vector <code>image-basic</code></td></tr>
+<tr><td><code>video</code></td><td>Video message (field 9): url 1, mimetype 2, fileSha256 3, fileLength 4, seconds 5, mediaKey 6, caption 7, gifPlayback 8, height 9, width 10, fileEncSha256 11, directPath 13, mediaKeyTimestamp 14, jpegThumbnail 16, contextInfo 17, viewOnce 20. Video-note variant on field 66</td><td>Same rules as image; <code>ptv: true</code> selects the video-note field (66). Golden vectors <code>video-basic</code>, <code>video-ptv-basic</code></td></tr>
+<tr><td><code>audio</code></td><td>Audio message (field 8): url 1, mimetype 2, fileSha256 3, fileLength 4, seconds 5, ptt 6, mediaKey 7, fileEncSha256 8, directPath 9, mediaKeyTimestamp 10, contextInfo 17, waveform 19</td><td><code>ptt</code> marks a voice note; waveform bytes are optional. Golden vector <code>audio-basic</code></td></tr>
+<tr><td><code>sticker</code></td><td>Sticker message (field 26): url 1, fileSha256 2, fileEncSha256 3, mediaKey 4, mimetype 5, height 6, width 7, directPath 8, fileLength 9, mediaKeyTimestamp 10, isAnimated 13, contextInfo 17, isAvatar 19, emojis 25</td><td>Core media fields required, as for image. Golden vector <code>sticker-basic</code></td></tr>
+<tr><td><code>document</code></td><td>Document message (field 7): url 1, mimetype 2, title 3, fileSha256 4, fileLength 5, pageCount 6, mediaKey 7, fileName 8, fileEncSha256 9, directPath 10, mediaKeyTimestamp 11, jpegThumbnail 16, contextInfo 17, caption 20</td><td>fileName and mimetype must be validated non-empty strings. Golden vector <code>document-basic</code></td></tr>
+<tr><td><code>album</code></td><td>Album message (field 83): expectedImageCount 2, expectedVideoCount 3, contextInfo 17</td><td>Counts are explicit or derived from <code>items</code> (image/video items only; other shapes are rejected); with neither counts nor items the shape is rejected. The album header is one send; the child items are separate messages. Note: <code>album</code> is in the PN-only addressing set. Golden vector <code>album-basic</code></td></tr>
+<tr><td><code>stickerAudio</code></td><td>Sticker message (field 26) with a nested audio message on the sticker's field 26: audio (url 1, mimetype 2, fileSha256 3, fileLength 4, seconds 5, ptt 6, mediaKey 7, fileEncSha256 8, directPath 9, mediaKeyTimestamp 10); the sticker is marked isAnimated</td><td>A sound sticker: both sticker and audio must be complete media; <code>soundSha256</code> is optional but must be 64 hex chars when present (the sound hash over the audio; on the media-upload path the hash on the WebP is required). Golden vector <code>sticker-audio-basic</code></td></tr>
+<tr><td><code>stickerPack</code></td><td>Sticker pack message (field 86): stickerPackId 1, name 2, publisher 3, stickers 4 (fileName 1, isAnimated 2, emojis 3), fileLength 5, fileSha256 6, caption 10, contextInfo 11, packDescription 12</td><td>id, name and publisher are required; the stickers list must be non-empty. Golden vector <code>sticker-pack-basic</code></td></tr>
+</table><div class="note">Media shapes have a built-in view-once flag on image and video; any shape can also be wrapped by the view-once modifier — see <a href="/content-operations">Replies, Wrappers &amp; Operations</a>.</div>
+<nav class="pager"><a href="/content-types">← Content Types Overview & Rules</a><a href="/content-structured">Content: Structured Shapes →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

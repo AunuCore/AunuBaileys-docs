@@ -1,0 +1,2821 @@
+# @aunucore/baileys — complete documentation (v3.0.0)
+
+
+---
+
+# WhatsApp Web API Documentation for Bots
+
+URL: https://docsjs.aunucore.eu.cc/
+
+# @aunucore/baileys — v3 Documentation
+
+ AunuCore's third-generation WhatsApp Web protocol library, documented in full. 
+ v3.0.0 Node.js >= 20 ESM + CommonJS AGPL-3.0 
+ @aunucore/baileys v3 is an independent implementation of the WhatsApp Web protocol, written from a behavioural protocol specification. Nothing in the library is copied from another implementation: the wire facts (stanza shapes, protobuf field numbers, protocol constants) are recorded in the project's own specification documents, and every layer is original code. 
+
+## Architecture
+
+ The library is a layered kernel. Each layer only depends on the layers below it, and every failure that crosses a layer boundary is a structured error with a stable machine-readable code — never a raw TypeError . 
+
+ Layer Responsibility Docs 
+
+ L0 — Transport WebSocket transport, framing contract, reconnect backoff Transport 
+
+ L1 — Codec Binary node (stanza) encode/decode, JID handling, token tables Binary Node Codec 
+
+ L2 — Session Noise XX handshake, certificate chain, credentials, pairing state machine Session & Pairing Kernel 
+
+ L3 — Signal End-to-end encryption behind the SignalProvider interface (1:1 sessions, pre-keys, group sender keys) Signal Provider 
+
+ L4 — Identity LID-first identity map, PN/LID addressing decisions Identity & LID Addressing 
+
+ L5 — Services Typed domain services (messages, groups, chats, media, …) over a typed event bus Service Host & Composition 
+
+ Diagnostics BlackBox flight recorder: bounded, redacted session diagnostics BlackBox Diagnostics 
+
+ Migration Legacy auth-state converter — move a session without re-pairing Migration Guide 
+
+## Design invariants
+
+- Bounded everything. Every collection has a written cap and eviction rule; disposing a client, service or transport leaves zero listeners and zero timers behind.
+
+- One key-material boundary. Credentials are normalized at exactly one point when loaded; pairing is an explicit state machine; credential writes are atomic and roll back from a snapshot on failure.
+
+- Locked receive order. Inbound traffic is processed decrypt → commit → receipt. Sends that were receipted are never silently dropped by a shutdown flush; retries are bounded and dead letters are observable.
+
+- Spec-first content. Every message content type has a catalog entry and a golden test vector; the generate and relay paths are one shared function, so a message is built the same way whether it is sent fresh or relayed.
+
+- No module-level singletons. The package ships as both ESM and CommonJS; all state lives in instances you create, so the dual-package hazard cannot corrupt a session.
+
+## Where to start
+
+### New here?
+ Install the package and compose your first client in Getting Started . 
+
+### Migrating from 2.x?
+ Convert your existing auth state and keep your session — no re-pairing — with the Migration Guide . 
+
+### Looking something up?
+ The Exports Index , Events Reference and Error Codes Reference cover the complete surface. 
+
+ This documentation is complete by construction: every public export, service method, event, content type, configuration option and error code in the package is listed, and the coverage is verified mechanically against the built pages. Surfaces that are declared but not yet implemented are documented honestly on Not-Yet-Implemented Surfaces and Honest Limitations & Debts .
+
+
+---
+
+# Getting Started
+
+URL: https://docsjs.aunucore.eu.cc/getting-started
+
+# Getting Started
+
+ From zero to a composed, connected client in a few minutes. 
+
+## Requirements
+
+ Requirement Details 
+
+ Node.js >= 20.0.0 (enforced by the package via engines ) 
+
+ A WhatsApp number An active number to pair as the bot account (multi-device) 
+
+ Module system Both ESM ( import ) and CommonJS ( require ) builds ship, with full type declarations for each 
+
+ Dependencies Two runtime dependencies install automatically: ws (WebSocket) and the Signal protocol engine used behind the provider interface 
+
+## Install
+
+ npm i @aunucore/baileys Copy 
+
+## The composition model
+
+ v3 has no global socket factory and no hidden singletons. You compose three pieces explicitly: 
+
+- A client — createClient(options) owns the transport, the Noise handshake, the pairing state machine and the credentials. It exposes a SessionPort ( client.session ) once connected.
+
+- Services — each domain service (messages, groups, chats, …) is constructed with the session port and an event bus, then started. A ServiceHost can own the lifecycle of all of them at once.
+
+- Event buses — TypedBus instances carry typed events: the client's own lifecycle events, the messages service's events, and the shared service event map.
+
+## Your first client
+
+```
+import { createClient } from '@aunucore/baileys'
+
+const client = createClient({
+ url: 'wss:// ', // the WebSocket endpoint to connect to
+ reconnect: { enabled: true }
+})
+
+client.events.on('connection', ({ state }) => {
+ console.log('connection state:', state)
+})
+client.events.on('qr', ({ value }) => {
+ console.log('pairing QR value:', value)
+})
+
+await client.connect()
+// When the account is already registered (for example after a
+// migration), the session lands directly in the `registered` state.
+console.log('pairing state:', client.session.state())
+```
+
+## Attach the messages service and send
+
+```
+import { createClient, TypedBus, ServiceHost } from '@aunucore/baileys'
+import { MessagesService, MemoryMessageStore } from '@aunucore/baileys/services'
+
+const client = createClient({ url: 'wss:// ' })
+await client.connect()
+
+const host = new ServiceHost()
+const messages = new MessagesService(client.session, new TypedBus(), {
+ store: new MemoryMessageStore()
+})
+host.register(messages)
+await host.startAll()
+
+const sent = await messages.send('6281234567890@s.whatsapp.net', { text: 'Hello from v3' })
+console.log('sent message id:', sent.id)
+
+await host.disposeAll()
+await client.end()
+```
+ Services are also exported from the package root under the services namespace ( services.MessagesService ), and each kernel layer has its own subpath — see the Exports Index for the full map. 
+
+## Next steps
+
+- Connection & Pairing — the full lifecycle, challenges, reconnects and shutdown semantics.
+
+- Sending & Receiving Messages — sends, receipts, retries, dead letters and the message store.
+
+- Content Types — every message shape you can send, with generate and relay rules.
+
+- Migration Guide — bring an existing 2.x auth state over without re-pairing.
+
+
+---
+
+# Connection & Pairing
+
+URL: https://docsjs.aunucore.eu.cc/connection
+
+# Connection & Pairing
+
+ One explicit state machine from transport-open to registered — no hidden states. 
+
+## Lifecycle at a glance
+
+- createClient(options) builds the client in the idle state. Nothing connects yet.
+
+- connect() opens the transport, runs the Noise XX handshake (with certificate-chain verification), and enters the pairing flow.
+
+- If the credentials are already registered, the machine lands in registered and the session port opens for services.
+
+- If not, the machine waits in awaiting-scan (QR) or awaiting-code (pairing code), selected by the pairingMode option.
+
+- On registration the credentials are normalized, snapshotted and saved to the credential store before the creds event fires and before the machine enters registered .
+
+- A one-time pre-key replenishment pass runs on registration: if the server-side count is low, a fresh bundle is generated and uploaded. The outcome is reported on the prekeys.upload event — it never throws.
+
+## Pairing states
+
+ The pairing machine ( PairingMachine , Session & Pairing Kernel ) has exactly ten states: 
+
+ State Meaning 
+
+ idle Constructed; no connect attempt yet 
+
+ connecting Transport connect in progress 
+
+ handshake Noise XX handshake in progress 
+
+ awaiting-scan Waiting for a QR scan challenge to complete 
+
+ awaiting-code Waiting for a pairing-code challenge to complete 
+
+ validating Server-issued credentials are being validated and stored 
+
+ registered Session is open; services may send 
+
+ failed Attempt budget exhausted or a fatal pairing failure occurred 
+
+ recovering A reconnect attempt is being prepared after a transport loss 
+
+ closed Terminal: end() / dispose() completed 
+
+ Every transition is driven by one of the fourteen machine events ( begin , transport-open , handshake-done , scan-completed , code-accepted , validation-ok , transport-lost , attempt-failed , attempts-exhausted , retry , reset , challenge-reissued , handshake-done-code , close ) and is observable on the client's pairingState event. An illegal transition is a structured session/illegal-transition error, never a silent no-op. 
+
+## Challenges: QR and pairing code
+
+ Challenges surface on the client event bus: 
+
+ Event Payload Notes 
+
+ qr { value: string; expiresAt?: number } The QR challenge value to render for scanning 
+
+ pairingCode { code: string } The pairing code to type into the phone 
+
+ The challenge plumbing itself is an internal pairing port: a verified wire adapter calls client.supplyChallenge(challenge) when the server issues or re-issues a challenge, and client.completePairing(rawCreds) with the server-issued credentials to finish. Both are only valid in the matching machine states and fail with structured session/* errors otherwise. Application code normally only listens to the events above. 
+
+## Attempt budget and reset
+
+ Pairing attempts are budgeted. When the budget is exhausted the machine enters failed and stays there — it does not loop forever. client.resetPairing() is the explicit way out: valid only in failed , it clears the attempt budget and the reconnect timer so a fresh connect() starts a new window. 
+
+## Reconnects
+
+ With reconnect.enabled set, a transport loss moves the machine through recovering and re-runs the connect flow with exponential backoff ( ClientReconnectOptions.backoff , see Transport for ReconnectTimer semantics). A loss that arrives while the machine is in a state where reconnect makes no sense is reported on the close event with unexpected set. 
+
+## Signed pre-key rotation
+
+ The signed pre-key rotates on the period set by signedPreKeyRotationMs (default 24 hours; 0 disables). client.rotateSignedPreKey() rotates immediately and, when the session is open, uploads the replacement bundle. Rotation failures are reported on prekeys.upload ; the method never throws. 
+
+## Shutdown
+
+ Method Semantics 
+
+ end() Idempotent close: rejects pending queries, stops timers, closes the transport, moves the machine to closed . The drain is bounded by flushTimeoutMs (default 5000 ms, sanitized into 0..30000 ms); receipted messages are never silently dropped by the flush 
+
+ dispose() end() plus disposal of the client event bus; afterwards, subscribing raises bus/disposed 
+
+ Sending through the session port before the machine reaches registered is a structured SessionError — never a silent drop. Services check the port state instead of queueing into the void.
+
+
+---
+
+# The Client Facade
+
+URL: https://docsjs.aunucore.eu.cc/client
+
+# The Client Facade
+
+ <code>createClient</code> composes L0–L3 into one object: transport, handshake, pairing, credentials. 
+
+## Creating a client
+
+```
+import { createClient } from '@aunucore/baileys'
+
+const client = createClient({
+ url: 'wss:// ',
+ // credsStore: myStore, // default: in-memory MemoryCredsStore
+ // initialCreds: rawCreds, // seed credentials; win over the store
+ // signalProvider: myProvider, // default: EngineSignalProvider
+ reconnect: { enabled: true }
+})
+```
+
+ See Client Options for every ClientOptions field. An empty or missing url fails fast with config/bad-client-options . 
+
+## The Client interface
+
+ Method Signature Description 
+
+ events readonly events: TypedBus<ClientEventMap> The client's typed event bus (see the event map below) 
+
+ session readonly session: SessionPort The port domain services use once the session is open 
+
+ connect connect(): Promise<void> Open the transport, run the Noise handshake and the pairing flow; resolves when the flow settles (registered, or awaiting a challenge) 
+
+ prewarm prewarm(): Promise<void> Schedule the single warm-up job — see Prewarm 
+
+ supplyChallenge supplyChallenge(challenge: PairingChallenge): void Internal pairing port: a verified wire adapter calls this when the server issues or re-issues a challenge. Only valid in the matching awaiting state 
+
+ completePairing completePairing(rawCreds: RawCredentials): Promise<void> Internal pairing port: completes pairing with the server-issued credentials. Creds are normalized, snapshotted and saved before the creds event fires and before the machine enters registered 
+
+ resetPairing resetPairing(): void Explicit reset out of failed : clears the attempt budget and the reconnect timer. Only valid while failed; other states raise a structured SessionError 
+
+ rotateSignedPreKey rotateSignedPreKey(): Promise<void> Rotate the local signed pre-key now and, when the session is open, upload the replacement bundle. Never throws — failures are reported on prekeys.upload 
+
+ end end(): Promise<void> Idempotent close: rejects pending queries, stops timers, closes the transport, moves the machine to closed 
+
+ dispose dispose(): Promise<void> end() plus bus disposal 
+
+## SessionPort — the services' view
+
+ Every domain service is built on this port. Sending before registered is a structured SessionError , never a silent drop. 
+
+ Method Signature Description 
+
+ sendNode sendNode(node: BinaryNode): void Encode, encrypt and send one stanza. Throws SessionError unless the session is open 
+
+ sendNodeTracked sendNodeTracked?(node: BinaryNode): Promise<void> Like sendNode , but the promise settles with the socket write itself: resolves only when the transport confirms the frame was written, rejects when the write fails or the transport closes mid-send. Optional on the port — transports without a tracked send degrade to resolving at handoff 
+
+ query query(node: BinaryNode, timeoutMs?: number): Promise<BinaryNode> Send an iq-style stanza and await the response stanza with the matching id 
+
+ onNode onNode(tag: string, handler: (node: BinaryNode) => void): () => void Route incoming stanzas by tag; returns an unsubscribe function 
+
+ state state(): PairingState Current pairing state 
+
+ signal readonly signal: SignalProvider The session's Signal provider 
+
+ identity readonly identity: IdentityMap The session's LID/PN identity map 
+
+ creds creds(): Credentials | undefined The current validated credentials, if any have been loaded or issued 
+
+## Client events (ClientEventMap)
+
+ These eight events live on client.events . The Events Reference also lists them alongside the service events. 
+
+ Event Payload When 
+
+ connection { state: ConnectionState; reason?: string } The connection state changed ( connecting / open / reconnecting / closed ) 
+
+ pairingState { from: PairingState; to: PairingState; event: PairingEvent } Every pairing-machine transition 
+
+ qr { value: string; expiresAt?: number } A QR challenge was issued or re-issued 
+
+ pairingCode { code: string } A pairing code was issued 
+
+ creds { creds: PublicCredentialsView } Credentials were saved. Emitted only after the store write succeeded; the payload is the redacted public view — private key material and the ADV secret never appear in an event payload 
+
+ close { unexpected: boolean; code?: number; reason?: string } The transport closed 
+
+ prekeys.upload { status: 'uploaded' | 'sufficient' | 'failed'; serverCount?: number; uploaded?: number; code?: string } Outcome of a pre-key replenishment pass — never thrown, always reported here 
+
+ prewarm { status: 'scheduled' | 'started' | 'ready' | 'failed' | 'cancelled'; reason?: string; code?: string } Lifecycle of the scheduled warm-up job — see Prewarm 
+
+## PublicCredentialsView
+
+ The event-safe view of the credentials: registrationId , me ( { id, name? } ), identityKeyPublic , noiseKeyPublic , advSecretPresent and accountDetailsPresent . Public keys and presence flags only — secrets are represented by booleans, never by value.
+
+
+---
+
+# Client Options
+
+URL: https://docsjs.aunucore.eu.cc/configuration
+
+# Client Options
+
+ Everything <code>createClient</code> accepts — no hidden options, no silent coercion. 
+ All fields except url are optional. Numeric options are sanitized at the boundary: non-finite or out-of-range values are clamped or degraded to the documented default — the exact rule is stated per field. Timer values are always clamped to the 32-bit timer range (2,147,483,647 ms) so a huge value can never overflow into a ~1 ms timer. 
+
+## ClientOptions
+
+ Option Type Default Description 
+
+ url string — (required) WebSocket endpoint URL. An empty or missing value fails fast with config/bad-client-options 
+
+ credsStore CredsStore in-memory MemoryCredsStore Credential store the client loads from and saves to 
+
+ initialCreds RawCredentials none Seed credentials; when present they win over the store contents. Normalized through the single boundary, like all key material 
+
+ signalProvider SignalProvider EngineSignalProvider The Signal engine behind the provider interface 
+
+ transportFactory (url: string) => Transport default WebSocket transport factory Builds the transport for a URL. A custom factory owns its own keepalive 
+
+ routingInfo Uint8Array none Routing info bytes for the stream intro 
+
+ payloadOptions ClientPayloadOptions defaults below Fields of the client payload sent at login — see the payload table 
+
+ pairingMode 'scan' | 'code' 'scan' Which challenge channel to enter after the handshake when unregistered 
+
+ connectTimeoutMs number 30000 (handshake default) Connect / handshake timeout in ms 
+
+ keepAliveIntervalMs number 25000 Protocol ping interval handed to the default transport factory; sanitized to a positive finite value (clamped to at most 1 hour) 
+
+ signedPreKeyRotationMs number 24 h Signed pre-key rotation period. 0 disables rotation; positive values are clamped to the 32-bit timer range 
+
+ prewarmDelayMs number 0 Delay before a scheduled prewarm job starts its connect attempt. Invalid or negative values degrade to 0; positive values are clamped to the 32-bit timer range. The delay is what makes a not-yet-started job replaceable 
+
+ flushTimeoutMs number 5000 Drain bound for end() , sanitized into the 0..30000 ms range 
+
+ reconnect ClientReconnectOptions disabled unless enabled { enabled?: boolean; backoff?: BackoffOptions } — see Transport for backoff semantics 
+
+ certRootPublicKey Uint8Array the pinned wire root Certificate root override for offline rigs 
+
+ certRootSerial number the pinned root serial Certificate root serial override, companion to certRootPublicKey 
+
+ certNowSeconds number current time Clock override (seconds) for certificate validity checks — for deterministic tests and rigs 
+
+## ClientPayloadOptions
+
+ composeClientPayload(options) builds the login payload from these fields. The composer never invents identity claims: a field that the caller did not state is omitted from the payload, not filled with a plausible-looking value. 
+
+ Option Type Default Description 
+
+ passive boolean false Sent as the payload's passive field 
+
+ appVersion AppVersionData omitted Pinned application version, supplied by the caller. There is no built-in default: an invented version string would be a wire claim the library cannot back, so omitting it omits the field 
+
+ platform number omitted userAgent.platform — only ever sent when the caller states it explicitly 
+
+ mcc string omitted userAgent.mcc — explicit only 
+
+ mnc string omitted userAgent.mnc — explicit only 
+
+ osVersion string omitted userAgent.osVersion — explicit only 
+
+ manufacturer string omitted userAgent.manufacturer — explicit only 
+
+ device string omitted userAgent.device — explicit only 
+
+ osBuildNumber string omitted userAgent.osBuildNumber — explicit only 
+
+ webSubPlatform number omitted webInfo.webSubPlatform — explicit only 
+
+ One payload subfield remains a documented debt: the certificate issuerSerial inside the full ClientPayload composition has no verified wire shape yet and is not fabricated. See Honest Limitations & Debts .
+
+
+---
+
+# Service Configuration
+
+URL: https://docsjs.aunucore.eu.cc/service-config
+
+# Service Configuration
+
+ The 45-option configuration vocabulary of the service layer — and the two options v3 deliberately does not carry. 
+ ClientConfigOptions records the complete configuration surface of the service layer: 45 named options carried over from the previous generation's inventory, each with its default. Services consume the subset they own through their own option objects (for example MediaServiceOptions or MessagesServiceOptions ); the client facade's own options are ClientOptions . Every field is optional. 
+
+## The 45 options
+
+ Option Type Default Description 
+
+ websocketUrl string the production endpoint WebSocket endpoint URL 
+
+ connectTimeoutMs number 30000 TCP/WS connect timeout in ms 
+
+ defaultQueryTimeoutMs number 10000 Default iq query timeout in ms 
+
+ keepAliveIntervalMs number 25000 Keep-alive ping interval in ms 
+
+ agent unknown none Custom HTTP/WebSocket agent 
+
+ logger unknown a silent logger Structured logger 
+
+ version [number, number, number] the version pinned at release Pinned protocol version triple 
+
+ browser [string, string, string] a desktop web identity Browser identity tuple sent in the client payload 
+
+ pushName string none Display name pushed for the account 
+
+ fetchAgent unknown global fetch Fetch implementation/agent for media HTTP 
+
+ printQrInTerminal boolean false Print the pairing QR to the terminal 
+
+ emitOwnEvents boolean true Emit events for the account's own actions 
+
+ customUploadHosts { hostname: string }[] [] Extra media upload hosts tried before the server-provided ones 
+
+ retryRequestDelayMs number 250 Delay between message retry attempts in ms 
+
+ maxMsgRetryCount number 5 Maximum send retries per message 
+
+ qrTimeout number 60000 Lifetime of a pairing QR in ms 
+
+ auth unknown in-memory Auth state (credentials + key store) 
+
+ shouldSyncHistoryMessage (message: unknown) => boolean accept all Predicate deciding whether a history-sync message is processed 
+
+ historySink { write(chunk: unknown): void | Promise<void> } none Streaming sink for history-sync chunks 
+
+ transactionOpts { maxCommitRetries?: number; delayBetweenTriesMs?: number } library defaults Key-store transaction options 
+
+ markOnlineOnConnect boolean true Send an available presence on connect 
+
+ countryCode string none Default country calling code for number normalisation 
+
+ mediaCache unknown in-memory bounded cache Media cache store 
+
+ msgRetryCounterCache unknown in-memory bounded cache Retry-counter cache store 
+
+ sentMessagesCacheSize number 1000 Cap for the sent-message cache 
+
+ autoJoinChannels string[] [] Channel jids to auto-join on connect (opt-in) 
+
+ autoJoinLimit number 10 Cap on auto-joined channels per connect 
+
+ sessionWatchdog false | { intervalMs?: number } disabled Session watchdog options, or false to disable 
+
+ banSentinel false | Record<string, unknown> disabled Ban-sentinel options, or false to disable 
+
+ userDevicesCache unknown in-memory bounded cache Per-user device-list cache 
+
+ callOfferCache unknown in-memory bounded cache Incoming call offer cache 
+
+ placeholderResendCache unknown in-memory bounded cache Placeholder-resend cache 
+
+ linkPreviewImageThumbnailWidth number 192 Width of generated link-preview thumbnails in px 
+
+ syncFullHistory boolean false Sync the full history on first connect 
+
+ fireInitQueries boolean true Fire the initial props/blocklist/privacy queries on connect 
+
+ generateHighQualityLinkPreview boolean false Generate high-quality link previews 
+
+ enableAutoSessionRecreation boolean true Recreate signal sessions automatically when they go stale 
+
+ enableRecentMessageCache boolean true Keep a recent-message cache for retry handling 
+
+ shouldIgnoreJid (jid: string) => boolean ignore none Predicate for jids whose traffic should be ignored 
+
+ patchMessageBeforeSending (message: unknown) => unknown identity Hook to patch an outgoing message before it is sent 
+
+ appStateMacVerification { patch?: boolean; snapshot?: boolean } verify (true) Verify MACs on app-state sync 
+
+ options Record<string, unknown> {} Free-form transport/fetch options passed through to the HTTP layer 
+
+ getMessage (key: unknown) => Promise<unknown> none Host callback resolving a stored message by key (for retries) 
+
+ cachedGroupMetadata (jid: string) => Promise<unknown> none Host-provided group metadata cache reader 
+
+ makeSignalRepository (auth: unknown) => unknown the built-in repository Factory for the signal repository 
+
+## Deliberately excluded options
+
+ Two options from the old surface are not carried into v3. They are recorded in the exported constant EXCLUDED_CONFIG_OPTIONS with their reasons: 
+
+ Option Reason it is excluded 
+
+ mobile The mobile API mode exists in the old type surface but the runtime rejects it; v3 does not carry dead options 
+
+ forkCompatHelpers Fork-compatibility helper exports are not part of the v3 surface 
+
+ Auto-join ( autoJoinChannels ) is opt-in and capped: the library never joins channels, follows newsletters, or performs any account action the host did not explicitly configure.
+
+
+---
+
+# Sending & Receiving Messages
+
+URL: https://docsjs.aunucore.eu.cc/messages
+
+# Sending & Receiving Messages
+
+ The MessagesService: one locked pipeline in each direction, with observable failure at every step. 
+
+## Methods
+
+ Method Signature Description 
+
+ send send(chatJid: string, content: ContentInput, opts?: SendOptions): Promise<StoredMessage> Build, encrypt and send one message; resolves with the stored record. See the send pipeline below 
+
+ readMessages readMessages(chatId: string, ids: string[]): number Send read receipts for the given message ids; returns how many receipts were sent. The receipt type follows the current readreceipts privacy setting (kept current via settings.update ; until a value is known the service behaves as if it were all ) 
+
+ deadLetters deadLetters(): DeadLetterEntry[] The bounded dead-letter list: sends that exhausted their attempts, each with chat, content, error code, attempt count and timestamp 
+
+ start start(): void Subscribe the inbound stanza handlers 
+
+ dispose dispose(): void Unsubscribe everything and drop queued inbound stanzas 
+
+## SendOptions
+
+ Option Type Meaning 
+
+ messageId string Caller-chosen message id; default is a generated id (16 random bytes, upper-case hex) 
+
+ messageSecret Uint8Array The message secret stamped for biz-family content; must be exactly 32 bytes where required ( content/invalid-message-secret otherwise) 
+
+ peerBundle PeerPreKeyBundle A peer's pre-key bundle, used to establish a 1:1 session inline when none exists 
+
+ alternateAddress string The alternate (PN/LID) form of the peer address, used by the addressing rules 
+
+ allowLidWhenPnUnknown boolean Recorded exception to the PN-only rule: let a PN-only kind proceed to a LID address when the PN form is unknown (the decision is reported, not silent) 
+
+ viewOnce ViewOnceVersion Wrap the content as view-once (v1 / v2 / v2 extension) 
+
+ aiLabel boolean Mark the message as AI/bot output (the aiLabel modifier) 
+
+ secureMetaServiceLabel boolean Force the interactive-family relay requirements (biz node + messageSecret stamp) onto any content kind 
+
+ groupMembers string[] Group sends only: the member JIDs the sender-key distribution must be encrypted for, one authenticated 1:1 stanza each. A group send without members is a structured error — the distribution is never broadcast to the group in the clear 
+
+ groupPeerBundles Record<string, PeerPreKeyBundle> Pre-key bundles for group members without an established 1:1 session, keyed by peer id ( peerIdFromJid(member) ) 
+
+## MessagesServiceOptions
+
+ Option Default Meaning 
+
+ store MemoryMessageStore The message store ( MessageStore interface: upsert / get per chat) 
+
+ sleep real timer sleep Injectable sleep for retry backoff (tests pass an instant one) 
+
+ lockTimeoutMs 30000 Per-chat lock bound in ms; a waiter that exceeds it continues with a messages.lock-watchdog event — the holder is never killed 
+
+ now system clock Clock override 
+
+ readReceiptsPrivacy unset (behaves as all ) Initial cached value of the readreceipts privacy setting, when the host already knows it 
+
+## The send pipeline
+
+- Addressing. The content kind and the chat address go through the identity layer's addressing rules ( Identity & LID Addressing ): PN-only kinds addressed to a LID are rewritten to the PN form when known, and held with a structured error when not.
+
+- Build. buildOutgoing produces the message proto through the same builder the relay path uses, stamping messageSecret and marking biz-required kinds.
+
+- Per-chat lock. Sends to one chat are serialized under a per-chat lock (bounded wait, watchdog event on timeout). Different chats proceed in parallel.
+
+- Encrypt & send. 1:1 chats encrypt through the peer session; group chats encrypt with the sender key after ensuring every listed member holds the distribution (sent encrypted, per member, over 1:1 stanzas).
+
+- Delivery confirmation. Where the transport supports it, the send settles with the socket write itself ( sendNodeTracked ). Note the honest limit: a write confirmation is not a server receipt.
+
+- Retries. A failed send is retried up to 3 attempts ( MAX_SEND_ATTEMPTS ). The sender-key distribution has its own separate budget (3 attempts) so distribution trouble never consumes the message budget. A send that exhausts its attempts is dead-lettered and announced on messages.dead-letter — never silently dropped.
+
+## The receive pipeline
+
+- Per-sender queue. Inbound stanzas are serialized per sender, so a sender-key distribution is always committed before the group ciphertext that follows it is decrypted. (Without this, a group message arriving back-to-back after its distribution was lost with signal/no-sender-key .) The queue is bounded at 1,000 senders; beyond that, senders share one overflow chain — serialization coarsens, nothing is dropped.
+
+- Decrypt → commit → receipt. The order is locked: decrypt, store the message, then send the receipt. A decrypt failure emits messages.decrypt-failure with the structured code.
+
+- Dedup. Inbound duplicates are detected on a bounded dedup set (10,000 entries, keyed by chat + sender + direction + id).
+
+## Retry receipts
+
+ When a peer cannot decrypt, it answers with a retry receipt, and the service re-sends from the store: 
+
+- 1:1 chats: the original message is re-sent (view-once wrapping, message secret and AI label are preserved on the re-send). A per-message budget of 5 re-sends applies; beyond it — or when the message is not in the store — the service answers with messages.retry-not-found ( reason: 'not-in-store' | 'retry-limit' ) instead of another copy.
+
+- Group chats: the sender-key distribution is re-sent to the requesting member. The delivery record ( distributionDelivered ) is written only after the re-send resolves, so a failed re-send never marks a member as served; the next group send retries the distribution and fails loudly ( messages/no-session + dead letter) if it still cannot be delivered. A second retry receipt from the same member self-heals the record.
+
+## Bounds (all written, all enforced)
+
+ Bound Value What it caps 
+
+ Send attempts 3 Retries of one message send 
+
+ Distribution attempts 3 Retries of one sender-key distribution (separate budget) 
+
+ Retry re-sends per message 5 Answers to 1:1 retry receipts for one message 
+
+ Dedup set 10,000 Inbound duplicate-detection entries 
+
+ Dead letters 500 Retained dead-letter entries 
+
+ Distribution records 1,000 groups Groups with a delivery record (oldest evicted first; re-sending a distribution is always safe) 
+
+ Retry counters 1,000 Per-message retry bookkeeping 
+
+ Receive queues 1,000 senders Per-sender inbound serialization queues before the shared overflow chain 
+
+ Per-chat lock wait 30 s default Watchdog bound; processing continues, holder never killed 
+
+## Helpers
+
+ Method Signature Description 
+
+ generateMessageId generateMessageId(): string One message id: 16 random bytes as upper-case hex 
+
+ peerIdFromJid peerIdFromJid(jid: string): string The signal peer id for a JID (the key used for groupPeerBundles ) 
+
+ MemoryMessageStore class MemoryMessageStore implements MessageStore In-memory per-chat message store ( upsert(chatId, message) / get(chatId, id) ) 
+
+ The service's own events ( messages.upsert , messages.decrypt-failure , messages.dead-letter , messages.receipt-failed , messages.lock-watchdog , messages.distribution-failed , messages.retry-not-found ) are listed with payloads in the Events Reference .
+
+
+---
+
+# Events Reference
+
+URL: https://docsjs.aunucore.eu.cc/events
+
+# Events Reference
+
+ Every event name in the library, its payload, and whether it is actually emitted. 
+ Events travel on TypedBus instances. There are four event maps: the shared service event map (39 names, exported as SERVICE_EVENT_NAMES ), the client event map (8 names, on client.events ), the messages service map (7 names, on the MessagesService's own bus) and the call map (1 name). Service-event payloads are loosely structured: the principal fields are documented per event. 
+
+## Service events — emitted (26)
+
+ Event Payload (principal fields) When it is emitted 
+
+ connection.update { connection?: string; isOnline?: boolean; reason?: string } Forwarded by the ClientEventBridge from the client lifecycle 
+
+ creds.update { changed?: string[] } Forwarded by the ClientEventBridge when credentials change 
+
+ chats.update { chats: unknown[] } Chat records changed (inbound chat sync / app-state patches) 
+
+ chats.delete { ids: string[] } Chats were deleted 
+
+ lid-mapping.update { mappings?: { lid: string; pn: string }[] } LID↔PN mappings were learned (including from participant_alt on inbound stanzas) 
+
+ presence.update { id: string; presences: Record<string, unknown> } Presence changed for a chat or participant 
+
+ contacts.upsert { contacts: unknown[] } Contacts were added (a single SET patch announces adds and changes together as an upsert) 
+
+ messages.upsert { messages: unknown[]; type?: string } Messages were received and stored 
+
+ messages.delete { keys: unknown[] } Messages were deleted 
+
+ messages.reaction { reactions: unknown[] } Reactions were received 
+
+ messages.decrypt-failure { messageId?: string; reason?: string } An inbound message could not be decrypted 
+
+ message-receipt.update { receipts: unknown[] } Delivery/read receipts arrived (inbound message status changes also surface here) 
+
+ groups.upsert { groups: unknown[] } Groups were added or fully refreshed 
+
+ groups.update { groups: unknown[] } Group records changed 
+
+ group-participants.update { id: string; participants?: string[]; action?: string } Group participants were added, removed, promoted or demoted 
+
+ group.join-request { id: string; participant?: string; action?: string } A group join request changed 
+
+ group.member-tag.update { id: string; participant?: string } A group member tag changed 
+
+ blocklist.set { blocklist: string[] } The full blocklist was received 
+
+ blocklist.update { blocklist: string[]; action?: string } The blocklist changed 
+
+ call { from: string; callId: string; video?: boolean; status?: string } An inbound call stanza was observed (CallsService) 
+
+ newsletter.reaction { jid: string; messageId?: string; reaction?: string } A newsletter reaction was observed 
+
+ newsletter.view { jid: string; count?: number } A newsletter view count was observed 
+
+ newsletter-participants.update { jid: string; action?: string } Newsletter participants changed 
+
+ newsletter-settings.update { jid: string; settings?: Record<string, unknown> } Newsletter settings changed (image bytes are replaced by a marker — never carried in the payload) 
+
+ newsletter.status { jid: string; status?: string } Newsletter status changed 
+
+ settings.update { category?: string; value?: string; coverPhoto?: string } An account setting changed (privacy categories, cover photo, …) 
+
+## Service events — declared, not yet emitted (13)
+
+ These names are part of the 39-name map so hosts can subscribe ahead of time, but no code path emits them yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire. 
+
+ Event Payload (principal fields) Why it is not emitted yet 
+
+ messaging-history.set { chats?: unknown[]; messages?: unknown[]; isLatest?: boolean } No real history-sync path exists yet; the history config options are not wired to any pipeline 
+
+ messaging-history.status { progress?: number; status?: string } Same reason as messaging-history.set 
+
+ chats.upsert { chats: unknown[] } No recorded chat store/fetch surface exists to announce additions separately from updates 
+
+ contacts.update { contacts: unknown[] } One SET patch covers adds and changes; changes are announced as contacts.upsert 
+
+ messages.update { updates: unknown[] } Inbound status changes map to message-receipt.update ; the message-edit path has no recorded shape 
+
+ messages.media-update { updates: unknown[] } No recorded shape 
+
+ messages.meta-ai { payload?: unknown } No recorded shape 
+
+ labels.edit { label: unknown } No label method or shape is recorded 
+
+ labels.association { association: unknown; type?: string } No label method or shape is recorded 
+
+ message-capping.update { cap?: number } No recorded field or shape 
+
+ chats.lock { id: string; locked?: boolean } No recorded field or shape 
+
+ interop { type: string; payload?: unknown } By design outside the session layer 
+
+ session.watchdog { state: string; detail?: string } Integration debt: the Transport contract has no watchdog event surface; the one transport watchdog (keepalive dead-peer detection) surfaces only as an ordinary close, and emitting an event from a close would fabricate semantics 
+
+## Client events (8)
+
+ On client.events — see The Client Facade for the full table: connection , pairingState , qr , pairingCode , creds , close , prekeys.upload , prewarm . The ClientEventBridge forwards the two lifecycle facts that have service-map names ( connection.update , creds.update ) onto the service bus. 
+
+## Messages service events (7)
+
+ These live on the MessagesService's own bus ( MessagesEventMap ), not in the 39-name service map: 
+
+ Event Payload When 
+
+ messages.upsert { message: StoredMessage } A message was stored (inbound after decrypt → commit, or outbound after send) 
+
+ messages.decrypt-failure { chatId: string; id: string; code: string } An inbound message failed decryption; carries the structured error code 
+
+ messages.dead-letter { entry: DeadLetterEntry } A send exhausted its attempts and was dead-lettered (observable, never silent) 
+
+ messages.receipt-failed { chatId: string; id: string; code: string } Sending a receipt failed 
+
+ messages.lock-watchdog { chatId: string; waitedMs: number } A per-chat lock wait exceeded its bound; processing continues (the holder is never killed) 
+
+ messages.distribution-failed { chatId: string; member: string; code: string } A retry-receipt re-send of the sender-key distribution failed (inbound path; outbound failures throw to the send caller instead) 
+
+ messages.retry-not-found { chatId: string; messageId: string; reason: 'not-in-store' | 'retry-limit' } A 1:1 retry receipt could not be answered: the message is not in the store, or the per-message re-send budget (5) is exhausted 
+
+## Call events (1)
+
+ Event Payload When 
+
+ call.rejected CallRejectedEvent — { from: string; callId: string; video: boolean; replied: boolean } (see Calls ) The AntiTeleGuard rejected an inbound call 
+
+ Bus semantics: handlers are isolated — a throwing handler is reported to the bus error hook, not propagated into the emitter. Subscribing on a disposed bus raises bus/disposed . See Typed Bus & Bounded Store .
+
+
+---
+
+# Content Types Overview & Rules
+
+URL: https://docsjs.aunucore.eu.cc/content-types
+
+# Content Types Overview & Rules
+
+ One union, one builder for generate and relay, and written rules for every shape. 
+
+## The ContentInput union
+
+ Everything you can send is a value of the ContentInput union: an object with exactly one shape key. contentKindOf(content) returns that key and rejects malformed unions structurally ( content/invalid-content ). The 34 keys: 
+ text · extendedText · image · video · audio · sticker · document · event · pollCreation · pollVote · pollResult · album · contacts · location · reaction · buttonReply · listReply · groupInvite · pin · product · aiRichResponse · sharePhoneNumber · requestPhoneNumber · forward · delete · disappearingSetting · limitSharing · stickerAudio · stickerPack · interactive · buttons · list · a2ui · senderKeyDistribution 
+
+## The builder functions
+
+ Method Signature Description 
+
+ buildMessageProto buildMessageProto(content: ContentInput, options?: MessageBuildOptions): Uint8Array Encode one content value to its message protobuf bytes, with full shape validation 
+
+ parseMessageProto parseMessageProto(bytes: Uint8Array): ParsedMessage Decode message protobuf bytes back to a parsed content value (the inverse of the builder) 
+
+ buildSenderKeyDistributionProto buildSenderKeyDistributionProto(input: SenderKeyDistributionInput): Uint8Array Build the group sender-key distribution message (field 2) sent before the first group ciphertext 
+
+ contentKindOf contentKindOf(content: ContentInput): string The single shape key of a content value; malformed unions are rejected structurally 
+
+ buildOutgoing buildOutgoing(content, options): BuildOutgoingResult The shared generate/relay builder: produces the proto plus the relay requirements ( requiresBiz , secret stamping) for a send 
+
+ relayOutgoing relayOutgoing(...) The relay entry point of the same shared builder — generate and relay are one function, so both paths stamp and wrap identically 
+
+ assertAddressable assertAddressable(...) Assert that a content kind may be sent to an address under the addressing rules; holds PN-only kinds with a structured error 
+
+## Relay requirements: the <biz> node and messageSecret
+
+ Four kinds are biz-required ( BIZ_REQUIRED_KINDS ): interactive , a2ui , buttons , list . For these, the relay stanza must always carry a <biz> node and the message must be stamped with a messageSecret by the shared builder. This is not cosmetic: an interactive message relayed without the <biz> node is accepted by the server but never rendered by the recipient. Setting secureMetaServiceLabel on any send forces the same two requirements onto any kind. Poll creation is stamped too when the caller supplies a secret (the PollManager keeps the stamp equal to the poll encryption key). 
+
+## Addressing rules
+
+ Some kinds do not render when addressed to a LID. The PN-only set ( PN_ONLY_CONTENT_KINDS ) is: interactive , a2ui , rich-tag-card , album . Sending one of these to a LID address: 
+
+- rewrites to the PN form when the peer's PN is known ( rule: 'pn-only-content' ),
+
+- otherwise holds the send with a structured error ( content/address-held ) — unless the caller explicitly sets allowLidWhenPnUnknown , the recorded exception, in which case the decision is returned with the send, never applied silently.
+
+ All other kinds follow the chat's addressing mode (PN or LID). See Identity & LID Addressing . 
+
+## Validation and failure behaviour
+
+- Every shape validates its input before encoding: wrong types, empty required strings, missing nested objects and empty required arrays fail with a structured content/invalid-* error naming the shape — nothing is silently dropped or coerced. (In the interactive encoder, a present-but-misshapen field — a string buttons , a numeric headerTitle , an empty buttons / cards array — fails with content/invalid-interactive instead of being encoded as if absent.)
+
+- Content nesting is capped at 32 levels ( MAX_CONTENT_DEPTH ) on both build and parse; deeper input — including cyclic host input — fails with content/depth-exceeded , never a raw stack-overflow RangeError .
+
+- Parsing truncated or malformed bytes fails with session/bad-protobuf or content/empty-message / content/unknown-shape — never a crash.
+
+- Host-supplied arrays are accepted at any size and processed linearly; the library invents no count caps the protocol does not have.
+
+- Every shape has a golden test vector (fixed input → exact encoded bytes) that passes build → parse round-trip tests.
+
+## The shape pages
+
+- Media Shapes — image, video, audio, sticker, document, album, sound stickers, sticker packs.
+
+- Structured Shapes — text, extended text, events, polls, contacts, locations.
+
+- Rich & Interactive Shapes — interactive + carousel, legacy buttons and lists, a2ui widgets, AI rich responses, products.
+
+- Replies, Wrappers & Operations — reactions, replies, invites, pins, forwards, deletes, chat operations, and the cross-shape modifiers (view-once, AI label, meta service label).
+
+
+---
+
+# Content: Media Shapes
+
+URL: https://docsjs.aunucore.eu.cc/content-media
+
+# Content: Media Shapes
+
+ Media shapes carry already-uploaded media references — upload itself lives in the Media Pipeline. 
+ Media content values reference media that was uploaded through the Media Pipeline (URL, direct path, hashes, media key). All media shapes accept the standard contextInfo (quotes and mentions) unless noted, follow the chat's addressing mode, and need neither a <biz> node nor a messageSecret stamp. 
+
+ Content key Proto shape (message field) Generate rules & notes 
+
+ image Image message (field 3): url 1, mimetype 2, caption 3, fileSha256 4, fileLength 5, height 6, width 7, mediaKey 8, fileEncSha256 9, directPath 11, mediaKeyTimestamp 12, jpegThumbnail 16, contextInfo 17, viewOnce 25 url and mimetype are required non-empty strings; fileSha256 must be exactly 32 bytes; numbers are sanitized non-negative. Golden vector image-basic 
+
+ video Video message (field 9): url 1, mimetype 2, fileSha256 3, fileLength 4, seconds 5, mediaKey 6, caption 7, gifPlayback 8, height 9, width 10, fileEncSha256 11, directPath 13, mediaKeyTimestamp 14, jpegThumbnail 16, contextInfo 17, viewOnce 20. Video-note variant on field 66 Same rules as image; ptv: true selects the video-note field (66). Golden vectors video-basic , video-ptv-basic 
+
+ audio Audio message (field 8): url 1, mimetype 2, fileSha256 3, fileLength 4, seconds 5, ptt 6, mediaKey 7, fileEncSha256 8, directPath 9, mediaKeyTimestamp 10, contextInfo 17, waveform 19 ptt marks a voice note; waveform bytes are optional. Golden vector audio-basic 
+
+ sticker Sticker message (field 26): url 1, fileSha256 2, fileEncSha256 3, mediaKey 4, mimetype 5, height 6, width 7, directPath 8, fileLength 9, mediaKeyTimestamp 10, isAnimated 13, contextInfo 17, isAvatar 19, emojis 25 Core media fields required, as for image. Golden vector sticker-basic 
+
+ document Document message (field 7): url 1, mimetype 2, title 3, fileSha256 4, fileLength 5, pageCount 6, mediaKey 7, fileName 8, fileEncSha256 9, directPath 10, mediaKeyTimestamp 11, jpegThumbnail 16, contextInfo 17, caption 20 fileName and mimetype must be validated non-empty strings. Golden vector document-basic 
+
+ album Album message (field 83): expectedImageCount 2, expectedVideoCount 3, contextInfo 17 Counts are explicit or derived from items (image/video items only; other shapes are rejected); with neither counts nor items the shape is rejected. The album header is one send; the child items are separate messages. Note: album is in the PN-only addressing set. Golden vector album-basic 
+
+ stickerAudio Sticker message (field 26) with a nested audio message on the sticker's field 26: audio (url 1, mimetype 2, fileSha256 3, fileLength 4, seconds 5, ptt 6, mediaKey 7, fileEncSha256 8, directPath 9, mediaKeyTimestamp 10); the sticker is marked isAnimated A sound sticker: both sticker and audio must be complete media; soundSha256 is optional but must be 64 hex chars when present (the sound hash over the audio; on the media-upload path the hash on the WebP is required). Golden vector sticker-audio-basic 
+
+ stickerPack Sticker pack message (field 86): stickerPackId 1, name 2, publisher 3, stickers 4 (fileName 1, isAnimated 2, emojis 3), fileLength 5, fileSha256 6, caption 10, contextInfo 11, packDescription 12 id, name and publisher are required; the stickers list must be non-empty. Golden vector sticker-pack-basic 
+
+ Media shapes have a built-in view-once flag on image and video; any shape can also be wrapped by the view-once modifier — see Replies, Wrappers & Operations .
+
+
+---
+
+# Content: Structured Shapes
+
+URL: https://docsjs.aunucore.eu.cc/content-structured
+
+# Content: Structured Shapes
+
+ Text, events, polls, contacts and locations. 
+ Content key Proto shape (message field) Generate rules & notes 
+
+ text Conversation text: the message's text field carries the UTF-8 string as-is; no contextInfo unless quoting The text must be a non-empty string; empty text is rejected with a structured error before encoding. No silent trimming or normalization. The most stable shape on every client. Golden vector text-conversation-basic 
+
+ extendedText Extended text message with contextInfo: quoted message id, quoted participant, the quoted message's proto stub, and the mentions list The quoted message must have a complete key (id, chat, sender) that passes shape validation; non-string senders and empty ids are rejected structurally. Mentions must be an array of strings — a non-string element is rejected, not left to explode at encode time. This is the standard quote carrier; forwarding marks are only set when the original really was forwarded. Golden vector text-extended-quoted-basic 
+
+ event Event message (field 75): contextInfo 1, isCanceled 2, name 3, description 4, location 5 (a location message), joinLink 6, startTime 7, endTime 8, extraGuestsAllowed 9 name is required and startTime must be a number; the nested location uses wire-format double coordinates. Event response aggregation is a separate surface from this shape. Golden vector event-basic 
+
+ pollCreation Poll creation message V3 (field 64): encKey 1, name 2, options 3 (optionName 1, optionHash 2 = hex SHA-256 of the option name), selectableOptionsCount 4, contextInfo 5 name is required; the options list must be non-empty with non-empty strings (an empty list is rejected with content/invalid-poll-options ); selectableCount must be 1..number of options; encKey, when present, is 32 bytes. Relay: stamped with messageSecret when the caller supplies a secret — PollManager keeps the stamp equal to the encKey. Golden vector poll-creation-basic 
+
+ pollVote Poll update message (field 50): pollCreationMessageKey 1 (a message key), vote 2 (encrypted value: encPayload 1, encIv 2), senderTimestampMs 4 The poll key must be complete; encPayload and encIv must be non-empty bytes. Votes are encrypted per the poll rules — see Polls for the vote encryption/decryption helpers. Golden vector poll-vote-basic 
+
+ pollResult Poll result snapshot message (field 88): name 1, pollVotes 2 (optionName 1, optionVoteCount 2), contextInfo 3 name is required; votes are an array of { optionName, non-negative count }. Golden vector poll-result-basic 
+
+ contacts One card: contact message (field 4): displayName 1, vcard 16, contextInfo 17. Several cards: contact array message (field 13): displayName 1, contacts 2, contextInfo 17 The list must be non-empty; every card needs a non-empty displayName and vcard string. Exactly one card uses the single form, more use the array form. Golden vectors contacts-basic , contact-single-basic 
+
+ location Location message (field 5): degreesLatitude 1 (double), degreesLongitude 2 (double), name 3, address 4, accuracyInMeters 7, contextInfo 17. Live variant: live location message (field 18): lat 1, lon 2, accuracy 3, caption 6, contextInfo 17 Coordinates must be finite and within Earth range; live: true selects the live variant. Golden vectors location-basic , location-live-basic
+
+
+---
+
+# Content: Rich & Interactive Shapes
+
+URL: https://docsjs.aunucore.eu.cc/content-rich
+
+# Content: Rich & Interactive Shapes
+
+ The shapes with rendering rules: biz node always, messageSecret always, PN addressing always. Rendering rules that are proven, not theoretical. An interactive-family message relayed without a <biz> node is accepted by the server but never rendered by the recipient. The same family addressed to a LID ( @lid ) is echoed by the server but never shown to the recipient. v3 therefore (1) builds these shapes only through the shared builder that stamps messageSecret and marks the biz requirement, and (2) holds or rewrites LID-addressed sends under the PN-only rule — see Content Types Overview . 
+ Content key Proto shape (message field) Generate rules & notes 
+
+ interactive Interactive message (native flow): body, footer and structured action parameters inside the interactive envelope. Carousel variant: the carousel field (7) carries the card list (messageVersion 2, carouselCardType 3); each card is the same interactive shape Button and card structures are fully shape-validated before encoding: the buttons list must be an array, every entry a non-null object, and an empty card (no body and no action) is rejected structurally ( content/invalid-interactive ). A present-but-misshapen field fails instead of being dropped. Relay: <biz> node always , messageSecret stamped by the shared builder. Addressing: PN form required . Golden vectors interactive-card-biz-basic (proves biz node + stamp on the relay result, not only on generate) and interactive-carousel-basic 
+
+ buttons Legacy buttons message (field 42): contentText 6, footerText 7, contextInfo 8, buttons 9 (buttonId 1, buttonText 2 (displayText 1), type 3 (=1)), headerType 10 (=2) contentText is required; buttons must be a non-empty array of { buttonId, displayText }. Relay: <biz> required (interactive family), messageSecret required. Addressing: PN required. Golden vector buttons-basic 
+
+ list Legacy list message (field 36): title 1, description 2, buttonText 3, listType 4 (=1), sections 5 (title 1, rows 2 (title 1, description 2, rowId 3)), footerText 7, contextInfo 8 title and buttonText are required; sections must be non-empty and every section must have non-empty rows. Relay: <biz> required, messageSecret required. Addressing: PN required. Golden vector list-basic 
+
+ a2ui Interactive message (field 45) with the widget block on the interactive shape's field 8 (uuid 1, data 2, type 3, fallback 4); optional intro text on body 2 data must be a non-empty JSON string; an empty card is rejected. Relay: <biz> required, messageSecret required (shared builder). Addressing: PN required (inherits the interactive rules). Golden vector a2ui-basic 
+
+ aiRichResponse AI rich response message (field 97): messageType 1 (=1 STANDARD), submessages 2 (sub: messageType 1 (=2 TEXT), messageText 3), contextInfo 4 text must be non-empty; this v3 surface carries exactly one text submessage. No biz node and no stamp for the shape itself; the AI label is a separate modifier. Golden vector ai-rich-basic 
+
+ product Product message (field 30): product 1 (snapshot: productImage 1, productId 2, title 3, description 4, currencyCode 5, priceAmount1000 6, retailerId 7, url 8), businessOwnerJid 2, body 5, footer 6, contextInfo 17 productId and title must be non-empty; the price is sanitized non-negative. No owner is injected when the caller supplies none, and no footer is invented. The catalog itself lives in the Business service , outside this shape. Golden vector product-basic 
+
+ Replies to interactive-family messages are their own shapes — buttonReply and listReply on Replies, Wrappers & Operations . Whether the legacy reply shapes still render fully on current clients is a recorded verification debt; the shapes themselves are exact.
+
+
+---
+
+# Content: Replies, Wrappers & Operations
+
+URL: https://docsjs.aunucore.eu.cc/content-operations
+
+# Content: Replies, Wrappers & Operations
+
+ Small shapes with exact rules — and the three cross-shape modifiers. 
+ Content key Proto shape (message field) Generate rules & notes 
+
+ reaction Reaction message (field 46): key 1 (message key), text 2, senderTimestampMs 4 The target key must be complete (chat + id); the reaction text must be non-empty. A reaction is not a full store message. Golden vector reaction-basic 
+
+ buttonReply Template button reply message (field 29): selectedId 1, selectedDisplayText 2, contextInfo 3 selectedButtonId must be non-empty. A reply to a legacy buttons message. Golden vector button-reply-basic 
+
+ listReply List reply message (field 39): title 1, listType 2 (=1), singleSelectReply 3 (selectedRowId 1), contextInfo 4, description 5 selectedRowId must be non-empty. A reply to a legacy list message. Golden vector list-reply-basic 
+
+ groupInvite Group invite message (field 28): groupJid 1, inviteCode 2, inviteExpiration 3, groupName 4, jpegThumbnail 5, caption 6, contextInfo 7 groupJid and inviteCode must be non-empty. Golden vector group-invite-basic 
+
+ pin Pin message (field 63): key 1 (message key), type 2 (1 = pin, 2 = unpin), senderTimestampMs 3 type must be pin or unpin; the target key must be complete. Golden vector pin-basic 
+
+ sharePhoneNumber Protocol message (field 12) with type 11 (share phone number) The shape value is the marker true ; no other payload. Shares your own number. Golden vector share-phone-basic 
+
+ requestPhoneNumber Request phone number message (field 54): contextInfo 1 (empty on this v3 surface) The shape value is the marker true . Asks the peer for their number. Golden vector request-phone-basic 
+
+ forward Wrapper: the inner shape as-is, with its contextInfo stamped isForwarded (field 22) and forwardingScore (field 21); plain text forwards through the extended-text shape content is required; the score is optional and non-negative. The forwarding marks are carried as-is, never fabricated. Relay requirements follow the inner shape. Parsing unwraps and returns the inner shape plus the forwarded mark. Golden vector forward-basic 
+
+ delete Protocol message (field 12): key 1 (message key), type 2 (=0 REVOKE) The target key must be complete and shape-validated. Golden vector delete-basic 
+
+ disappearingSetting Protocol message (field 12): type 2 (=3 ephemeral setting), ephemeralExpiration 4 (seconds), ephemeralSettingTimestamp 5 expirationSeconds must be non-negative. Sets the chat's disappearing-message duration. Golden vector disappearing-setting-basic 
+
+ limitSharing Protocol message (field 12): type 2 (=27), limitSharing 24 (sharingLimited 1, trigger 2, initiatedByMe 4) sharingLimited must be a boolean. Golden vector limit-sharing-basic 
+
+ senderKeyDistribution Distribution message (field 2): groupId 1, distribution 2 Built by buildSenderKeyDistributionProto and sent (encrypted per member over 1:1 stanzas) before the first group ciphertext — it is a pipeline companion shape, not a chat content shape. Golden vector distribution-basic 
+
+## Cross-shape modifiers
+
+ Modifiers are not shapes of their own; the shared builder applies them, and each has its own golden vectors. 
+
+### View-once wrapper
+
+ A future-proof wrapper: the inner message sits on the wrapper's field 1. Variants: V1 on message field 37, V2 on field 55, V2 extension on field 59. Image and video shapes also carry a built-in view-once flag. Parsing unwraps and reports viewOnce on the result. Set it via the viewOnce send option or the shape's own flag. Golden vectors viewonce-v2-basic , viewonce-v2ext-basic . A 1:1 retry re-send preserves the view-once wrapping of the original. 
+
+### AI label (aiLabel)
+
+ The presence of a bot-metadata submessage (field 7) on messageContextInfo (message field 35) marks the message as AI/bot output; parsing reports aiLabel: true . Set via the aiLabel send option. Golden vector ai-label-basic . 
+
+### Secure meta service label (secureMetaServiceLabel)
+
+ Not a proto field: this label forces the interactive-family relay requirements onto any shape — a <biz> node on the stanza and a messageSecret stamp by the shared builder. Set via the secureMetaServiceLabel send option; retry re-sends preserve it. Golden vector secure-meta-label-basic .
+
+
+---
+
+# Groups
+
+URL: https://docsjs.aunucore.eu.cc/groups
+
+# Groups
+
+ Group administration over the recorded group stanza shapes, with per-participant outcomes instead of all-or-nothing failures. 
+## Methods
+
+ Method Signature Description 
+
+ getGroupMetadata getGroupMetadata(jid: string): Promise<GroupMetadata> Fetch and parse a group's metadata ( GroupMetadata : id, subject, participants with admin flags, settings) 
+
+ createGroup createGroup(subject: string, participants: string[]): Promise<GroupMetadata> Create a group with the given subject and initial participants 
+
+ leaveGroup leaveGroup(jid: string): Promise<void> Leave a group 
+
+ updateSubject updateSubject(jid: string, subject: string): Promise<void> Change a group's subject 
+
+ updateDescription updateDescription(jid: string, description?: string): Promise<void> Change (or clear) a group's description 
+
+ participantsUpdate participantsUpdate(jid: string, participants: string[], action: ParticipantAction): Promise<ParticipantOutcome[]> Add, remove, promote or demote participants. Returns one ParticipantOutcome per participant — a server rejection for one participant (for example a 403) is reported in its outcome, and the group-participants.update event carries the requested participant list 
+
+ inviteCode inviteCode(jid: string): Promise<string> Get the group's current invite code 
+
+ revokeInviteCode revokeInviteCode(jid: string): Promise<string> Revoke the invite code and return the new one 
+
+ acceptInvite acceptInvite(code: string): Promise<string> Join a group by invite code; resolves with the group jid 
+
+ acceptInviteWithStatus acceptInviteWithStatus(code: string): Promise<{ jid: string; status: number }> Join by invite code, returning the group jid and the server status 
+
+ getInviteInfo getInviteInfo(code: string): Promise<GroupMetadata> Fetch the metadata of the group an invite code points to, without joining 
+
+ settingUpdate settingUpdate(jid: string, setting: {...}): Promise<void> Update a group setting (announcement-only / member-edit permissions shape) 
+
+ toggleEphemeral toggleEphemeral(jid: string, durationSeconds: number): Promise<void> Toggle disappearing messages for the group with the given duration (0 disables) 
+
+ joinApprovalMode joinApprovalMode(jid: string, on: boolean): Promise<void> Turn join approval on or off 
+
+ memberAddMode memberAddMode(jid: string, mode: 'admin' | 'all_member'): Promise<void> Set who may add members: admins only, or all members 
+
+ fetchAllParticipating fetchAllParticipating(): Promise<Record<string, GroupMetadata>> Fetch metadata for every group the account participates in, keyed by group jid 
+
+ start start(): void Subscribe the inbound group-notification handlers 
+
+ dispose dispose(): void Unsubscribe everything 
+
+## Helpers
+
+ Method Signature Description 
+
+ parseGroupNode parseGroupNode(node: BinaryNode): GroupMetadata Parse a group stanza into GroupMetadata (exported for hosts that route group stanzas themselves) 
+
+ Group sends (encryption, sender-key distribution, member handling) live in the MessagesService ; group metadata types are GroupMetadata , GroupParticipant , ParticipantAction and ParticipantOutcome .
+
+
+---
+
+# Chats
+
+URL: https://docsjs.aunucore.eu.cc/chats
+
+# Chats
+
+ Every chat modification is one app-state patch against the chat's index — atomic, ordered per collection, and MAC-verified. 
+## Methods
+
+ Method Signature Description 
+
+ chatModify chatModify(jid: string, mod: ChatModification): Promise<void> Apply one chat modification as a single app-state patch. ChatModification fields: archive , pin , mute (end timestamp in seconds, or null to unmute), markRead , delete , clear , star: { messageId, fromMe?, starred } 
+
+ archiveChat archiveChat(jid: string, archived: boolean): Promise<void> Archive or unarchive a chat 
+
+ pinChat pinChat(jid: string, pinned: boolean): Promise<void> Pin or unpin a chat 
+
+ muteChat muteChat(jid: string, muteEndTimestampSeconds: number | null): Promise<void> Mute until a timestamp (seconds), or unmute with null 
+
+ markChatRead markChatRead(jid: string, read?: boolean): Promise<void> Mark a chat read (or unread) 
+
+ deleteChat deleteChat(jid: string): Promise<void> Delete a chat 
+
+ clearChat clearChat(jid: string): Promise<void> Clear a chat's messages 
+
+ starMessage starMessage(jid: string, messageId: string, starred: boolean, fromMe?: boolean): Promise<void> Star or unstar one message 
+
+ addToFavorites addToFavorites(jids: string[]): Promise<void> Add chats to favorites: one patch against the favorites index of the regular_low collection (apiVersion 5), a SET mutation listing the chat ids 
+
+ removeFromFavorites removeFromFavorites(jids: string[]): Promise<void> Remove chats from favorites (the REMOVE mutation of the same patch shape) 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service 
+
+## Not available: direct-chat theme
+ Three methods exist on the service but always throw, because no wire shape for them is recorded: setDirectChatWallpaper(jid, imageBytes?) , resetDirectChatWallpaper(jid) and setDirectChatColorScheme(jid, scheme) — all Promise<never> . Per-chat wallpaper and colour-scheme (the direct-chat theme feature) are a documented debt: the library does not fabricate a shape for them. See Honest Limitations & Debts . 
+## Helpers
+
+ Method Signature Description 
+
+ encodeIndex static encodeIndex(index: string[]): Uint8Array Encode a patch index (exposed for tests and hosts that need the encoded index bytes) 
+
+ ChatsService is built on the AppStatePatcher : it can be constructed with a shared patcher instance, and all patches to one collection run in order.
+
+
+---
+
+# Contacts & Blocklist
+
+URL: https://docsjs.aunucore.eu.cc/contacts
+
+# Contacts & Blocklist
+
+ Contact lookups, blocklist management and address-book edits. 
+## Methods
+
+ Method Signature Description 
+
+ fetchStatus fetchStatus(jid: string): Promise<ContactStatus> Fetch a contact's status (about text) 
+
+ onWhatsApp onWhatsApp(numbers: string[]): Promise<OnWhatsAppResult[]> Check which phone numbers are registered, resolving each to its jid where it exists 
+
+ profilePictureUrl profilePictureUrl(jid: string, type?: 'preview' | 'image'): Promise<string | undefined> Get a profile picture URL (preview or full image); undefined when the contact has none or it is not visible 
+
+ fetchBlocklist fetchBlocklist(): Promise<string[]> Fetch the full blocklist; also announced on the service bus as blocklist.set 
+
+ updateBlockStatus updateBlockStatus(jid: string, action: 'block' | 'unblock'): Promise<void> Block or unblock a jid. Note: no LID↔PN resolution is performed first — pass the exact jid to block 
+
+ addOrEditContact addOrEditContact(jid: string, contact: {...}): Promise<void> Add or edit a contact in the address book (an app-state patch) 
+
+ removeContact removeContact(jid: string): Promise<void> Remove a contact from the address book 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service
+
+
+---
+
+# Presence & Privacy
+
+URL: https://docsjs.aunucore.eu.cc/presence-privacy
+
+# Presence & Privacy
+
+ Presence, chat states, and every privacy category. 
+## PresenceService
+
+ Method Signature Description 
+
+ sendPresenceUpdate sendPresenceUpdate(type: PresenceType, jid?: string): Promise<void> Send a presence update. PresenceType is 'available' | 'unavailable' | 'composing' | 'recording' | 'paused' — the last three are chat states and take the chat jid 
+
+ presenceSubscribe presenceSubscribe(jid: string): Promise<void> Subscribe to a jid's presence; updates arrive as presence.update events 
+
+ start start(): void Subscribe the inbound presence and chat-state stanza handlers (inbound presence and chat states surface as presence.update ) 
+
+ dispose dispose(): void Unsubscribe everything 
+
+## PrivacyService
+ Categories ( PrivacyCategory ): readreceipts , last , online , profile , status , groupadd , calladd , messages . 
+ Method Signature Description 
+
+ fetchPrivacySettings fetchPrivacySettings(): Promise<Record<string, string>> Fetch all privacy settings as a category → value record 
+
+ setPrivacy setPrivacy(category: PrivacyCategory, value: string): Promise<void> Set one privacy category 
+
+ setReadReceiptsPrivacy setReadReceiptsPrivacy(value: string): Promise<void> Set the readreceipts category (the MessagesService tracks this value for its receipt behaviour) 
+
+ setLastSeenPrivacy setLastSeenPrivacy(value: string): Promise<void> Set the last (last-seen) category 
+
+ setOnlinePrivacy setOnlinePrivacy(value: string): Promise<void> Set the online category 
+
+ setProfilePicturePrivacy setProfilePicturePrivacy(value: string): Promise<void> Set the profile (profile picture) category 
+
+ setStatusPrivacy setStatusPrivacy(value: string): Promise<void> Set the status category 
+
+ setGroupsAddPrivacy setGroupsAddPrivacy(value: string): Promise<void> Set the groupadd (who can add me to groups) category 
+
+ setCallPrivacy setCallPrivacy(value: string): Promise<void> Set the calladd (call privacy) category 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service 
+
+## Not available on PrivacyService
+ These methods exist but always throw service/unsupported ( Promise<never> ), because no Mex query id or payload shape is recorded for them: fetchMexPrivacySettings , setMexPrivacySetting , updateMexPrivacyContactList , getMexPrivacyContactList , updateTextStatus , getTextStatusList , updateUserStatus . See Not-Yet-Implemented Surfaces .
+
+
+---
+
+# Newsletters
+
+URL: https://docsjs.aunucore.eu.cc/newsletters
+
+# Newsletters
+
+ Newsletter (channel) administration and interaction. 
+## Methods
+
+ Method Signature Description 
+
+ getNewsletterMetadata getNewsletterMetadata(jid: string): Promise<NewsletterMetadata> Fetch a newsletter's metadata 
+
+ createNewsletter createNewsletter(name: string, description?: string): Promise<NewsletterMetadata> Create a newsletter 
+
+ deleteNewsletter deleteNewsletter(jid: string): Promise<void> Delete a newsletter 
+
+ updateNewsletterName updateNewsletterName(jid: string, name: string): Promise<void> Rename a newsletter 
+
+ updateNewsletterDescription updateNewsletterDescription(jid: string, description: string): Promise<void> Change a newsletter's description 
+
+ updateNewsletterPicture updateNewsletterPicture(jid: string, imageBytes: Uint8Array): Promise<void> Set a newsletter's picture from image bytes 
+
+ removeNewsletterPicture removeNewsletterPicture(jid: string): Promise<void> Remove a newsletter's picture 
+
+ followNewsletter followNewsletter(jid: string): Promise<void> Follow a newsletter 
+
+ unfollowNewsletter unfollowNewsletter(jid: string): Promise<void> Unfollow a newsletter 
+
+ muteNewsletter muteNewsletter(jid: string): Promise<void> Mute a newsletter 
+
+ unmuteNewsletter unmuteNewsletter(jid: string): Promise<void> Unmute a newsletter 
+
+ reactToMessage reactToMessage(jid: string, messageId: string, reaction?: string): Promise<void> React to a newsletter message (omit the reaction to remove it) 
+
+ fetchMessages fetchMessages(jid: string, count: number): Promise<NewsletterMessageRef[]> Fetch recent newsletter messages 
+
+ getSubscribers getSubscribers(jid: string): Promise<{...}> Get a newsletter's subscriber count information 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service 
+
+## Helpers
+
+ Method Signature Description 
+
+ parseNewsletterMetadata parseNewsletterMetadata(node: BinaryNode): NewsletterMetadata Parse a newsletter metadata stanza (exported for hosts that route stanzas themselves) 
+
+ Inbound newsletter facts (reactions, views, participant and settings changes, status) arrive on the service bus — see the Events Reference . Newsletter picture bytes are never carried in event payloads; a marker is emitted instead.
+
+
+---
+
+# Business & Catalog
+
+URL: https://docsjs.aunucore.eu.cc/business
+
+# Business & Catalog
+
+ Business catalog operations for the account's own catalog. 
+## Methods
+
+ Method Signature Description 
+
+ getCatalog getCatalog(jid: string, limit?: number, cursor?: string): Promise<{...}> Fetch a business catalog page (products plus a continuation cursor) 
+
+ getCollections getCollections(jid: string, limit?: number): Promise<{...}> Fetch a business's catalog collections 
+
+ createProduct createProduct(product: ProductInput): Promise<CatalogProduct> Create a catalog product 
+
+ updateProduct updateProduct(productId: string, product: ProductInput): Promise<CatalogProduct> Update a catalog product 
+
+ deleteProduct deleteProduct(productIds: string[]): Promise<{...}> Delete catalog products 
+
+ getOrderDetails getOrderDetails(orderId: string, token?: string): Promise<OrderDetails> Fetch an order's details 
+
+ updateCoverPhoto updateCoverPhoto(jid: string, directPath: string): Promise<void> Set the account cover photo from an uploaded media direct path. Honest note: the direct path is also used as the photo id — see Limitations 
+
+ removeCoverPhoto removeCoverPhoto(jid: string, photoId: string): Promise<void> Remove the account cover photo 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service 
+
+ Sending a catalog product as a message is the product content shape — see Rich & Interactive Shapes . Types: CatalogProduct , CatalogCollection , ProductInput , OrderDetails .
+
+
+---
+
+# Calls & Anti-Tele Guard
+
+URL: https://docsjs.aunucore.eu.cc/calls
+
+# Calls & Anti-Tele Guard
+
+ Inbound call signalling, rejection, and an automatic guard against unsolicited calls. 
+## CallsService
+ The service subscribes to inbound call stanzas and surfaces each child element (offer, accept, reject, terminate, …) as the generic call service event — one call-state transition per child, carrying its recorded call-id. Children without a call-id, and stanzas without a caller, are not events. 
+ Method Signature Description 
+
+ buildRejectNode buildRejectNode(fromJid: string, callId: string): BinaryNode Build the reject stanza for a call offer (without sending it) 
+
+ rejectCall rejectCall(fromJid: string, callId: string): Promise<void> Reject an inbound call offer 
+
+ start start(): void Subscribe the inbound call-stanza handler 
+
+ dispose dispose(): void Unsubscribe 
+
+## AntiTeleGuard
+ A guard service (built on CallsService) that automatically rejects unsolicited inbound calls — the classic "tele" spam-call pattern — and optionally answers the caller with one text message. Every rejection is announced on its own bus as call.rejected with a CallRejectedEvent payload: { from: string; callId: string; video: boolean; replied: boolean } . 
+### AntiTeleGuardOptions
+
+ Option Default Meaning 
+
+ enabled true Master switch 
+
+ rejectVideo true Also reject video calls (voice calls are always rejected when enabled) 
+
+ autoReplyText none Text sent once per caller (subject to cooldown) after a rejection 
+
+ cooldownMs sanitized positive value Per-caller cooldown window for the auto-reply 
+
+ now system clock Clock override 
+
+ sendText host-supplied The host's text-send function used for the auto-reply 
+
+ Method Signature Description 
+
+ trackedCallers get trackedCallers(): number How many callers are currently inside a cooldown window (test-visible) 
+
+ start start(): void Subscribe the guard to inbound call stanzas 
+
+ dispose dispose(): void Unsubscribe and clear cooldown state 
+
+ The guard only ever acts on inbound call offers, and only rejects — it never places calls. The call event remains available for hosts that want their own policy instead.
+
+
+---
+
+# Media Pipeline
+
+URL: https://docsjs.aunucore.eu.cc/media
+
+# Media Pipeline
+
+ Uploads and downloads with written bounds: size, time, hosts and attempts. 
+## Methods
+
+ Method Signature Description 
+
+ refreshMediaConn refreshMediaConn(force?: boolean): Promise<MediaConnInfo> Fetch (or reuse) the media connection info: upload hosts with their per-host content-length limits, auth, and TTL 
+
+ uploadMedia uploadMedia(bytes: Uint8Array, options: {...}): Promise<UploadResult> Encrypt and upload media bytes; resolves with UploadResult (directPath, url, mediaKey, fileSha256, fileEncSha256) — the fields the media content shapes carry 
+
+ downloadMedia downloadMedia(request: DownloadRequest): Promise<Uint8Array> Download and decrypt media from a DownloadRequest (url or directPath + mediaKey + mediaType), verifying the MAC 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service 
+
+## MediaServiceOptions
+
+ Option Default Meaning 
+
+ fetch global fetch Fetch implementation ( MediaFetch ) — injectable for hosts and tests 
+
+ now system clock Clock override 
+
+ maxDownloadBytes 256 MiB Max downloaded media bytes; the server-advertised per-host limit applies when smaller 
+
+ timeoutMs 120000 Bound on each media HTTP fetch in ms — it covers the whole fetch including body reads, not just time-to-headers. A fetch that exceeds it fails with service/media-timeout 
+
+ customUploadHosts [] Extra upload hosts tried before the server-provided ones; invalid entries are ignored 
+
+## Upload behaviour
+ - Host failover is bounded. One uploadMedia call makes at most 8 attempts in total, across the initial hosts and every refreshed host list combined; when the budget is spent it fails with service/upload-failed . A media-conn refresh is skipped once the budget is spent, so a server that rotates hostnames on every refresh cannot keep the call alive forever.
+- Encryption happens before upload; the returned hashes and media key are the ones the content shapes must carry.
+
+## Download behaviour
+ - Streaming with a hard cap. When the fetch provides a body stream, the download reads it in bounded chunks; a hostile or broken response cannot grow the process without limit. Fetches without a body fall back to a buffered read with a post-hoc length check. Exceeding the cap fails with service/media-too-large .
+- URL safety. Downloads require https and an allowed host — the downloader is not an SSRF oracle.
+- Integrity. The media MAC is verified after decryption; a mismatch fails with service/media-mac-mismatch , a decryption failure with service/media-decrypt-failed .
+ The media content shapes themselves (image, video, audio, sticker, document, …) are documented on Media Shapes .
+
+
+---
+
+# App-State Sync
+
+URL: https://docsjs.aunucore.eu.cc/app-state
+
+# App-State Sync
+
+ Encrypted state patches with LT-hash bookkeeping — the mechanism behind chats, contacts and settings. 
+ Account state (chat modifications, contact edits, privacy and settings) is synchronized as encrypted patches against named collections. AppStatePatcher owns the patch mechanics; the domain services build on it. 
+
+## Methods
+
+ Method Signature Description 
+
+ buildPatchNode buildPatchNode(spec: AppStatePatchSpec): BinaryNode Build the full patch iq node for a spec without sending it . Pure with respect to local state: building consumes no version and folds no hash — only a successful applyPatch advances the collection. The node is a preview: send it through applyPatch , not by hand, or its version will be reused by the next patch. Throws service/requires-app-state-keys when no keys are available 
+
+ applyPatch applyPatch(spec: AppStatePatchSpec): Promise<void> Build and send one patch; resolves only after the server answers. Patches to the same collection run in order — two concurrent patches never compute from the same base version — and the local state commits only after the server accepts, so a failed patch never poisons the collection state 
+
+ collectionState collectionState(collection: string): AppStateCollectionState | undefined Read-only snapshot of a collection's local LT state (version + 128-byte LT-hash + index/value-MAC map), or undefined when never patched 
+
+ resyncCollection resyncCollection(collection: string, snapshot: AppStateCollectionState): void Replace a collection's local LT state with a snapshot the server is known to hold (for example after a snapshot fetch) — the recovery path when the local version is suspected to have diverged. The snapshot is copied in; later patches build on it 
+
+ hasKeys get hasKeys(): boolean True when key material is available and patches can be sent 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service 
+
+## AppStatePatchSpec
+
+ Field Meaning 
+
+ collection Collection (patch) name, e.g. regular_low 
+
+ index Index parts; JSON-encoded verbatim into the patch index 
+
+ apiVersion The collection's API version 
+
+ operation PatchOperation : 'SET' or 'REMOVE' (wire values 0 and 1) 
+
+ actionField The SyncActionValue field number carrying the action (recorded wire facts are exported as SYNC_ACTION_FIELD : star 2, contact 3, mute 4, pin 5, archive 17, markRead 20, clearChat 21, deleteChat 22, favorites 56) 
+
+ actionInner Encoded inner action message bytes 
+
+ timestampMs Action timestamp in ms; defaults to now 
+
+## Key material — AppStateKeysProvider
+
+ The host supplies keys through an AppStateKeysProvider : keys() returns the AppStateKeyMaterial ( keyId , indexKey , valueEncryptionKey , valueMacKey , snapshotMacKey , patchMacKey ), and the optional state(collection) returns persisted LT state for a collection (a fresh zero state is used when absent). 
+ The cipher key is exactly 32 bytes. valueEncryptionKey feeds an AES-256-CBC cipher, so requireKeys rejects any length other than 32 up front with service/requires-app-state-keys — a 16- or 24-byte key never reaches the cipher as a raw platform RangeError . MAC keys are length-flexible (HMAC accepts any length) and are deliberately not gated. The v3 credentials format does not itself carry app-state keys: hosts hold them (or receive them via the migration converter's output) and supply them through the keys provider. See the Migration Guide .
+
+
+---
+
+# Polls
+
+URL: https://docsjs.aunucore.eu.cc/polls
+
+# Polls
+
+ Poll bookkeeping on top of the poll content shapes: creation, vote ingestion and tallying. 
+## Methods
+
+ Method Signature Description 
+
+ createPoll createPoll(chatId: string, name: string, options: string[], opts?: {...}): Promise<...> Create a poll for a chat: generates the poll record (and its encryption key) that the pollCreation content shape is built from 
+
+ registerPoll registerPoll(poll: StoredPoll-ish): void Register a poll created elsewhere (for example received) so votes against it can be ingested 
+
+ getPoll getPoll(pollId: string): StoredPoll | undefined Look up a stored poll 
+
+ ingestDecodedVote ingestDecodedVote(input: {...}): void Ingest an already-decoded vote into the poll's tally 
+
+ getResults getResults(pollId: string): PollResults | undefined Current results for a poll (per-option counts and voters) 
+
+ decryptVote decryptVote(enc: {...}): ... Decrypt an encrypted poll vote (payload + IV against the poll's key) 
+
+ encryptVote encryptVote(selectedHashes: string[], pollId: string, voterJid: string, pollCreatorJid: string, encKey: Uint8Array): {...} Encrypt a vote selection for sending as a pollVote content shape 
+
+ Vote encryption binds the poll creation message: the poll's messageSecret stamp is kept equal to its encryption key, and decryption failures surface as structured messages/poll-* errors ( poll-not-found , poll-secret-missing , poll-creator-missing , poll-decrypt-failed ). The wire shapes are on Structured Shapes .
+
+
+---
+
+# Notifications
+
+URL: https://docsjs.aunucore.eu.cc/notifications
+
+# Notifications
+
+ The inbound notification router: group and account-sync notifications, parsed and acknowledged. 
+ NotificationsService has no outbound API of its own — its job is inbound. Once started it subscribes to notification stanzas on the session port, parses them (group notifications and account-sync notifications among them), forwards the facts onto the service bus as the events they correspond to (group updates, settings updates and friends — see the Events Reference ), reports app-state collections that a sync mark declares dirty, and sends the protocol acknowledgement for each notification it handled. 
+
+## NotificationsOptions
+
+ Option Meaning 
+
+ onAppStateDirty Called with the collection name when an app-state sync mark reports it dirty — the host's cue to resync that collection through the AppStatePatcher 
+
+ Method Signature Description 
+
+ start start(): void Subscribe the notification handler 
+
+ dispose dispose(): void Unsubscribe 
+
+ A malformed notification never crashes the router: parsing is guarded stanza-by-stanza, and unparseable notifications are dropped after acknowledgement rather than propagated as exceptions.
+
+
+---
+
+# Service Host & Composition
+
+URL: https://docsjs.aunucore.eu.cc/services
+
+# Service Host & Composition
+
+ Explicit composition: services are constructed, registered, started — and their faults are collected, never hidden. 
+
+## The DomainService contract
+
+ Every service implements the same two-phase contract: 
+
+```
+interface DomainService {
+ readonly name: string
+ start(): void | Promise 
+ dispose(): void | Promise 
+}
+```
+
+## ServiceHost
+
+ Method Signature Description 
+
+ register register(service: DomainService): void Register a service. Registering the same service twice fails with config/duplicate-service 
+
+ startAll startAll(): Promise<ServiceFault[]> Start every registered service. A service whose start throws does not stop the others: the failure is collected and returned as a ServiceFault ( { service, phase: 'start', error } ) 
+
+ disposeAll disposeAll(): Promise<ServiceFault[]> Dispose every started service, with the same fault-collection semantics ( phase: 'dispose' ). A start that resolves after disposal began is never recorded as running 
+
+ start start(): void | Promise<void> The host itself is a DomainService-shaped lifecycle participant 
+
+ dispose dispose(): void | Promise<void> Dispose the host 
+
+## IqClient — the stanza query helper
+
+ Most services are built on IqClient , which wraps the session port's query with the recorded iq conventions: 
+
+ Method Signature Description 
+
+ queryIq queryIq(request: IqRequest): Promise<BinaryNode> Send one iq request and await its result; error stanzas are converted to structured errors ( iq/error with the parsed StanzaErrorInfo , iq/invalid-response for malformed results) 
+
+ assertIqOk assertIqOk(node): void Assert an iq result carries no error child 
+
+ requireIqResult requireIqResult(node): BinaryNode Extract the result payload of an iq response, failing structurally when absent 
+
+ stanzaErrorOf stanzaErrorOf(node): StanzaErrorInfo | undefined Parse the error information out of a stanza, when present 
+
+ Node-reading helpers exported alongside: attrOf , childOf , childText , childrenNamed , childrenOf , textOf , plus the sanitizers sanitizeInt and sanitizeLimit , the unsupportedError factory behind every service/unsupported , and the address constants SERVER_JID and GROUP_SERVER_JID . 
+
+## MexTransportService
+
+ Method Signature Description 
+
+ executeMexQuery executeMexQuery<T = unknown>(variables: Record<string, unknown>, queryId: string, dataPath: string): Promise<T> Run one Mex (GraphQL-style) query through the recorded transport shape and return the payload at data[dataPath] . GraphQL errors, a non-JSON body and a missing data path are structured errors from the shared helper — never fabricated results 
+
+ start start(): void Start the service 
+
+ dispose dispose(): void Dispose the service 
+
+## Interop helpers (implemented part of the interop family)
+
+ Method Signature Description 
+
+ isInteropJid isInteropJid(value: unknown): boolean True when the value matches the recorded interop JID string form 
+
+ parseInteropJid parseInteropJid(value: unknown): ParsedInteropJid | undefined Parse the recorded interop JID string form into { integrator, user, server, device? } (integrator and device are uint16 on the wire). Returns undefined for a plain JID, a missing integrator prefix, or an out-of-range integrator/device. A JID whose wire form carries no server gets the recorded default server ( INTEROP_DEFAULT_SERVER ) 
+
+ createInteropHelpers createInteropHelpers(): InteropHelpers Build the interop helper surface as one object 
+
+## ClientEventBridge
+
+ ClientEventBridge connects the client's lifecycle bus to the service bus: it forwards the client facts that have service-map names ( connection.update , creds.update ). Disposing the bridge removes exactly its own subscriptions — three listeners, zero left behind. 
+
+## The services namespace
+
+ All services are exported from the package root under the services namespace and from the @aunucore/baileys/services module path used in these docs' examples. Nothing is a module-level singleton: two clients in one process each own their services, stores and buses.
+
+
+---
+
+# Not-Yet-Implemented Surfaces
+
+URL: https://docsjs.aunucore.eu.cc/unsupported
+
+# Not-Yet-Implemented Surfaces
+
+ 103 declared methods that throw <code>service/unsupported</code> — explicitly, with reasons, never as silent stubs. 
+ These surfaces are part of the recorded API inventory, but the protocol facts needed to implement them (a stanza shape, a Mex query id, a payload layout) are not recorded . Rather than fabricate wire behaviour, v3 ships them as explicit errors: every method below throws a KernelError with code service/unsupported and a per-family reason (with per-method overrides where the family reason is not specific enough) the moment it is called. Nothing pretends to work. 
+ Build all five families at once with createUnsupportedServices() , or one at a time with the per-family factories. The re-audit behind this list checked every originally-listed method one by one against the recorded facts; three methods graduated to real implementations (the interop JID helpers and the generic Mex query) and are documented on Service Host & Composition . 
+
+## Communities (23)
+ Factory: createCommunityUnsupported() Reason: No community stanza shape (namespace, child tags, response layout) is recorded in the available protocol facts; the recorded shapes belong to the group surface only and are not assumed to transfer to community/linked-parent operations. communityMetadata · communityCreate · communityCreateGroup · communityLinkGroup · communityUnlinkGroup · communityFetchLinkedGroups · communityFetchAllParticipating · communityParticipantsUpdate · communityAcceptInvite · communityAcceptInviteV4 · communityGetInviteInfo · communityInviteCode · communityRevokeInvite · communityRevokeInviteV4 · communityLeave · communitySettingUpdate · communityToggleEphemeral · communityUpdateSubject · communityUpdateDescription · communityRequestParticipantsList · communityRequestParticipantsUpdate · communityJoinApprovalMode · communityMemberAddMode 
+## GraphQL / AI / payments queries (17)
+ Factory: createGraphQlUnsupported() Reason: No GraphQL/Mex query id, variables shape or data path for any of these operations is recorded in the available protocol facts. genAiImagineGenerate · imagineEdit · imagineEditVideo · aiHomeFetchUserCreatedPersonas · aiStudioMemoryQuery · aiStudioMemoryDeleteAll · metaAiMemoryQuery · metaAiUnifiedMemoryQuery · metaAiMemoryDeleteAll · metaAiMemoryOptOutStatus · listEvents · updateEvent · updateEventRsvp · getPaymentKey · getPixBankList · paymentHealthChecks · getEligibility 
+## Interop (server-side operations) (23)
+ Factory: createInteropUnsupported() Reason: No Mex query id or payload shape is recorded for these operations (the inventory names an interop query-id constant and two integrator constants, but records no values). The two pure parsing helpers of this family ARE implemented — see Interop helpers . Per-method reasons: initInterop and resetInteropSession additionally lack any interop session surface in this layer; sendInteropMessage additionally requires an established interop session and a recorded message stanza shape. fetchIntegrators · acceptInteropTOS · optInIntegrators · optOutIntegrators · resolveInteropUser · resolveInteropUsers · getReachabilitySettings · setReachabilitySettings · blockInteropUser · unblockInteropUser · reportInteropSpam · trustInteropContact · initInterop · resetInteropSession · createInteropGroup · leaveInteropGroup · addParticipantsToInteropGroup · queryInteropGroupInfo · queryInteropPrivacySettings · updateInteropPrivacySetting · updateInteropPrivacySettingWithContactList · getInteropGroupAddPrivacy · sendInteropMessage 
+## Managed accounts & payment passkeys (20)
+ Factory: createManagedAccountUnsupported() Reason: No Mex query id or payload shape is recorded for these operations. The payment passkey methods additionally require a platform credential ceremony this layer does not have. managedAccountQuery · managedAccountInitiateLinking · managedAccountValidateLinking · managedAccountAcceptLinking · managedAccountCompleteLinking · managedAccountRevokeLinking · managedAccountSyncActivities · managedAccountUpdatePin · managedAccountGetSponsorAgeVerification · paymentsPasskeyHasCredential · paymentsPasskeyEnrollChallenge · paymentsPasskeyEnrollVerify · paymentsPasskeyRegisterFinish · paymentsPasskeyAuthChallenge · paymentsPasskeyToggleOn · paymentsPasskeyToggleOff · paymentsPasskeyToggleChallenge · paymentsPasskeyToggleCleanup · paymentsPasskeyCleanup · paymentsIsAccountRecoverable 
+## Registration, passwords & passkeys (20)
+ Factory: createRegistrationUnsupported() Reason: No Mex query id or payload shape is recorded; password/passkey flows belong to the pairing layer, and the www nonce/token exchange is a web HTTP surface outside this layer. Per-method reasons: the account passkey methods require a platform credential ceremony handled by the pairing layer; the www methods are a web HTTP surface with unrecorded shapes; getWaMeLink has no recorded link URL form; userCountryCodeGet has no recorded calling-code table. hasPassword · setPassword · checkPassword · deletePassword · passkeyExists · passkeyListExists · passkeyRequestChallenge · passkeyVerifyChallenge · passkeyDelete · regPasskeyStart · regPasskeyFinish · regPasskeyEnable · regPasskeyDisable · regPasskeyClear · regPasskeyUpdateEncryptionStatus · wwwGetNonce · wwwExchangeNonce · wwwCreateAccessToken · getWaMeLink · userCountryCodeGet 
+
+## Also in this category
+
+- Seven PrivacyService Mex/text-status methods ( fetchMexPrivacySettings , setMexPrivacySetting , updateMexPrivacyContactList , getMexPrivacyContactList , updateTextStatus , getTextStatusList , updateUserStatus ) throw the same way.
+
+- Three ChatsService direct-chat theme methods ( setDirectChatWallpaper , resetDirectChatWallpaper , setDirectChatColorScheme ) throw because no wire shape is recorded.
+
+- Calling any SignalProvider method on an UnconnectedSignalProvider fails with signal/not-connected — the placeholder provider used before an engine is wired.
+
+
+---
+
+# BlackBox Diagnostics
+
+URL: https://docsjs.aunucore.eu.cc/blackbox
+
+# BlackBox Diagnostics
+
+ A flight recorder for your session: shapes and metadata only — never payload values, never secrets. 
+ When a session misbehaves in production, the useful question is "what happened, in what order" — and the dangerous answer is a log full of message bodies and key material. BlackBoxRecorder (subpath @aunucore/baileys/diagnostics , also exported from the root) records event shapes : field paths and type descriptors, with sensitive fields replaced by the redaction marker. It never stores a payload value. 
+
+## Bounds
+
+ Bound Value Notes 
+
+ BLACKBOX_MAX_ENTRIES 2000 Ring capacity in entries; oldest entries are evicted first 
+
+ BLACKBOX_MAX_BYTES 32 MiB (33,554,432) Ring capacity in estimated bytes. Byte estimates are shape estimates, not exact serialized sizes 
+
+ BLACKBOX_REDACTED '[redacted]' The marker that replaces sensitive field shapes 
+
+ Both capacities can be lowered per recorder ( BlackBoxOptions.maxEntries / maxBytes ); values above the budget caps are clamped to them. An entry that is oversized for the byte budget is refused (and counted as dropped), not truncated into the ring. 
+
+## What gets redacted
+
+ Redaction is by field-name fragment, matched case-insensitively on the normalized name, so compound names are caught as well: any field whose name marks it as key material, a secret, a token or message-bearing content has its shape replaced by [redacted] , and whole payloads of message-bearing events are replaced wholesale. Each entry lists the field paths it redacted ( redactedFields ), so a reader can see that something was hidden without seeing it. There is no option to disable redaction. 
+
+## Entries
+
+ A BlackBoxEntry carries: seq (monotonic sequence number from 1), timestamp , category (one of 'client' | 'pairing' | 'session' | 'service' | 'stanza' | 'generic' ), event , shape (field path → type descriptor or the redaction marker — never a value), redactedFields , byteEstimate , and — only for entries recorded through recordStanza() — a stanza summary ( { tag, childCount, byteLength } ). 
+
+## Methods
+
+ Method Signature Description 
+
+ attachClientEvents attachClientEvents(bus: TypedBus<ClientEventMap>, options?): () => void Record a chosen set of client events (named in BlackBoxAttachOptions.events ); returns the unsubscribe function 
+
+ attachServiceEvents attachServiceEvents(bus: TypedBus<ServiceEventMap>, options?): () => void Record a chosen set of service events; returns the unsubscribe function 
+
+ record record(category: BlackBoxCategory, event: string, payload?: unknown): BlackBoxEntry | undefined Record one event shape manually; undefined when the entry was refused (oversized, or after dispose) 
+
+ recordStanza recordStanza(node: unknown): BlackBoxEntry | undefined Record a stanza's summary shape (tag, child count, byte length). A malformed node fails with diagnostics/bad-stanza 
+
+ entries entries(): BlackBoxEntry[] The ring's current entries, oldest first 
+
+ snapshot snapshot(): BlackBoxSnapshot Entries plus stats in one object 
+
+ stats stats(): BlackBoxStats Counters: current entries, lifetime recorded / evicted / dropped, lifetime redacted-field count, estimated bytes, and the configured caps 
+
+ clear clear(): void Empty the ring (lifetime counters keep running) 
+
+ dispose dispose(): void Dispose the recorder; later record attempts are refused and counted as dropped ( diagnostics/disposed semantics for subscribers) 
+
+ Flushing the ring to a persistent sink is a host integration: read snapshot() and write it wherever your operations keep diagnostics. The recorder itself performs no I/O.
+
+
+---
+
+# Prewarm
+
+URL: https://docsjs.aunucore.eu.cc/prewarm
+
+# Prewarm
+
+ Pay the connect cost before you need it: one scheduled warm-up job, fully observable. 
+ client.prewarm() schedules the client's single warm-up job. After prewarmDelayMs (default 0), the job runs one ordinary connect attempt — the same transport build, handshake, pairing-machine transitions and attempt budget as connect() — so a later connect() or first send reuses the warmed session instead of paying the full connect cost. 
+
+## Semantics
+
+- Exactly one job is active at a time. Calling prewarm() again while a job is still scheduled replaces it — the old job is cancelled observably on the prewarm event ( reason: 'replaced' ). The scheduling delay is what makes a not-yet-started job replaceable.
+
+- Calling prewarm() while a job is running returns the in-flight job; calling it while the session is already open resolves at once.
+
+- A connect() call supersedes a not-yet-started job ( reason: 'superseded-by-connect' ) and starts immediately.
+
+- Ending the client cancels a pending job ( reason: 'client-ended' ).
+
+- The returned promise resolves when the job settles (ready, failed or cancelled) and never rejects for an attempt failure — outcomes are reported on the event. It rejects only with session/client-closed when the client has already ended, exactly like connect() .
+
+- A failed warm-up does not consume anything extra: the attempt is an ordinary connect attempt, so its failure handling (attempt budget, reconnect scheduling) is unchanged.
+
+## The prewarm event
+
+ Status Meaning 
+
+ scheduled The job was scheduled and is waiting out prewarmDelayMs 
+
+ started The job's connect attempt began 
+
+ ready The attempt settled with the session warmed 
+
+ failed The attempt failed; the event carries the structured error code of the attempt 
+
+ cancelled The job was cancelled before starting; reason is 'replaced' , 'superseded-by-connect' or 'client-ended' 
+
+```
+const client = createClient({ url, prewarmDelayMs: 250 })
+client.events.on('prewarm', (e) => console.log('prewarm:', e.status, e.reason ?? ''))
+await client.prewarm() // resolves when the job settles
+await client.connect() // reuses the warmed session
+```
+
+
+---
+
+# Identity & LID Addressing
+
+URL: https://docsjs.aunucore.eu.cc/identity
+
+# Identity & LID Addressing
+
+ LID-first identity: every peer has two names, and some content only renders under one of them. 
+ WhatsApp addresses peers in two forms: the phone-number form (PN, @s.whatsapp.net ) and the privacy-preserving LID form ( @lid ). The identity layer keeps the link between the two and decides, per send, which form a given content kind may use. 
+
+## IdentityMap
+
+ Method Signature Description 
+
+ link link(pnJid: string, lidJid: string): void Record a PN↔LID link. The first argument must be the phone-number form and the second the LID form — anything else fails with identity/invalid-link . Links are learned from traffic (for example participant_alt on inbound stanzas) and announced on lid-mapping.update 
+
+ lidFor lidFor(pnJid: string): string | undefined The LID form of a PN address, when linked 
+
+ pnFor pnFor(lidJid: string): string | undefined The PN form of a LID address, when linked 
+
+ clear clear(): void Drop every link 
+
+## classifyAddress
+
+ classifyAddress(jid) classifies an address by its server part into an AddressKind : 'user-pn' , 'user-lid' , 'group' , 'broadcast' , 'newsletter' or 'other' . 
+
+## resolveOutboundAddress
+
+ resolveOutboundAddress(input: OutboundAddressInput) applies the addressing rules to one outbound send and returns an OutboundAddressDecision ( { address, rewritten, rule, held? } ): 
+
+- For ordinary kinds, the address passes through unchanged.
+
+- For a PN-only kind addressed to a LID: when the alternate (PN) form is known, the decision rewrites to it ( rule: 'pn-only-content' , rewritten: true ); when it is not, the decision holds the send ( rule: 'pn-only-content-unresolved' , held: true ) unless the caller explicitly allowed LID delivery ( allowLidWhenPnUnknown ), in which case the decision says so — the exception is reported in the decision, never applied silently.
+
+ The PN-only set ( PN_ONLY_CONTENT_KINDS ) is interactive , a2ui , rich-tag-card and album : kinds proven not to render when addressed to a LID. The set is extended only with a catalog entry — see Content Types Overview . Malformed input fails with identity/invalid-outbound-input . 
+ The MessagesService runs every send through these rules (via assertAddressable and the alternateAddress / allowLidWhenPnUnknown send options), so the policy holds even when the caller addresses a chat by its LID form.
+
+
+---
+
+# Migration Guide
+
+URL: https://docsjs.aunucore.eu.cc/migration
+
+# Migration Guide
+
+ Convert a legacy auth-state directory to v3 — a healthy session moves without re-pairing. 
+ The converter in @aunucore/baileys/migration reads the predecessor's multi-file auth-state directory format, validates it, and returns a structured result. It is a pure function over the source directory: it writes nothing to any store. Writing to the v3 stores is a separate, explicit step ( applyMigration ). 
+
+## 1. The source format it reads
+
+ One legacy auth-state directory contains: 
+
+- creds.json — one JSON credential object: the signing identity key pair, the static noise key pair, the signed pre-key, the registration id, the ADV secret, the me info, account details, pinned peer identities, and process metadata fields. Key pairs are shaped { public, private } ; each side may be a base64 string or a JSON-serialized Buffer object ( { type: 'Buffer', data: [...] } ) — both are accepted.
+
+- One JSON file per store entity:
+
+ pre-key-{id}.json — one-time pre-keys.
+
+- session-{identifier}.json — per-peer encryption session records; the identifier is the JID with : replaced by - and . by _ .
+
+- sender-key-{groupId}__{sender}.json — group sender-key states.
+
+- app-state-sync-key-{keyId}.json — app-state sync keys (keyId is base64url in the file name).
+
+- app-state-sync-version-{collection}.json — app-state versions per collection.
+
+- lid-mapping-{pn}.json — phone-number ↔ LID mappings.
+
+## 2. Usage
+
+```
+import { convertLegacyAuthState, applyMigration } from '@aunucore/baileys/migration'
+
+const result = await convertLegacyAuthState('/path/to/legacy-auth-state')
+
+// Read the per-component report BEFORE applying anything.
+for (const entry of result.report) {
+ console.log(entry.component, entry.status, entry.detail)
+}
+
+const summary = await applyMigration(result, {
+ credsStore, // your v3 CredsStore
+ signalStore, // your v3 SignalStore
+ identityMap // optional: the client's IdentityMap, for LID PN mappings
+})
+```
+
+ After applyMigration , create the v3 client with that credsStore and a signal provider using the same signalStore . Because the me info moves too, the connected client reaches the registered state directly — without re-pairing . 
+
+### What applyMigration writes
+
+ Converted content Target 
+
+ Credentials CredsStore.save() 
+
+ Identity key pair + registration id SignalStore.saveIdentity() / saveRegistrationId() 
+
+ One-time pre-keys SignalStore.savePreKey() 
+
+ Signed pre-key SignalStore.saveSignedPreKey() 
+
+ Per-peer sessions SignalStore.saveSession() (addresses in name / name.device form) 
+
+ Pinned peer identities SignalStore.savePeerIdentity() 
+
+ Group sender-key states SignalStore.saveSenderKeyState() (keys own:{group} / peer:{group}:{sender} ) 
+
+ LID↔PN mappings IdentityMap.link() — only when the caller passes an identity map 
+
+ App-state sync keys + versions Not written to any store — see the loss matrix 
+
+ All credential key material enters v3 through the single v3 credential-normalization point; the converter has no second normalization path. The v3 store collection bounds apply: a component that exceeds a bound is rejected per component and recorded in the report, never silently truncated. 
+
+## 3. The per-component report
+
+ Every component ends with exactly one status in result.report : 
+
+ Status Meaning 
+
+ moved Moved and ready to be loaded by the v3 stores 
+
+ rejected Unusable shape; the reason is written in the report. A per-entity rejection (for example one corrupt pre-key file) does not fail the rest of the conversion 
+
+ lost-accepted Did not move — and that is a declared decision in the loss matrix below, not a silent loss 
+
+ A failure in creds.json itself is fatal and throws a structured migration/* error: 
+
+ Code Meaning Recovery 
+
+ migration/source-not-found The source directory does not exist / is not a directory Check the path 
+
+ migration/corrupt-creds creds.json is unreadable / not valid JSON Restore a healthy copy, or re-pair (section 5) 
+
+ migration/bad-creds A required field is missing, has the wrong type, or key material fails v3 normalization Fix the field named in the error message, or re-pair 
+
+ migration/not-registered The legacy creds are marked unregistered Re-pair in v3 (section 5) 
+
+ migration/bad-source / migration/bad-targets A caller argument is wrong Fix the call 
+
+## 4. The loss matrix
+
+ Session component Moves intact? Converter notes 
+
+ Creds: signing identity keys Yes Through the v3 key-material normalization gate 
+
+ Creds: static noise keys Yes Same gate 
+
+ Creds: registration id, me info, ADV secret, account details Yes Account details move byte-exact as v3's opaque account blob 
+
+ Pre-keys and the signed pre-key Yes As normalized key data; individual corrupt files are rejected per component 
+
+ Per-peer encryption sessions (PN) Yes Records move verbatim as v3 store-serialized data 
+
+ Per-peer encryption sessions (LID) and LID↔PN mappings Yes, when stored Mappings are applied to the client's identity map when the caller passes one; when not stored, mappings are rebuilt from traffic 
+
+ Group sessions (group sender keys) Yes, when stored and the record shape maps Records whose shape does not map to a v3 sender-key state are rejected per component; group keys re-distribute naturally on the next group message 
+
+ App state and sync markers Partially Keys and versions move as converted data ( appStateSyncKeys , appStateSyncVersions ): the current v3 SignalStore contract has no storage slot for them, so applyMigration cannot store them — the caller keeps them or supplies them to the app-state keys provider. History-sync progress markers are reset; history sync may trigger once more — that is not account data loss 
+
+ Process caches: media cache, group metadata cache, dedup, retry queues No — and not needed Reported lost-accepted ; caches rebuild at runtime, unfinished legacy retry queues are not moved 
+
+ An in-flight pairing challenge (including the pairing ephemeral key pair in creds) No Reported lost-accepted ; an unfinished pairing is completed on the old line or restarted in v3 
+
+ Active app-state key pointer, pre-key id counters, device/platform metadata in creds No Reported lost-accepted ; no counterpart in the v3 creds schema, and not needed to continue the session 
+
+ Corrupt or partial creds in the old store Not guaranteed The converter rejects with a structured per-field error; re-pairing is the recovery path (section 5) 
+
+ Matrix conclusion: a healthy session moves without re-pairing. Re-pairing is only for corrupt/partial creds and unfinished pairings — both are stated explicitly in the report or the error, never discovered silently by the user. 
+
+## 5. Recovery path: re-pairing for corrupt creds
+
+ When conversion throws migration/corrupt-creds , migration/bad-creds or migration/not-registered : 
+
+- Do not force a partial result: the converter writes no half-credentials to any store — rejection happens before any application.
+
+- If a healthy copy of the legacy auth state exists (a last-known-good backup), run the converter on that copy.
+
+- If no healthy copy exists, re-pair in v3: create a client with an empty v3 CredsStore, connect, and complete the pairing challenge (scan / pairing code) like a fresh registration. The old session cannot be rescued without its key material, and v3 does not fabricate replacement material.
+
+- After a successful re-pair, discard the corrupt legacy auth-state directory so it is not confused with the new v3 state.
+
+## 6. Security notes and limits
+
+- The converter only reads the source directory; it never modifies, moves or deletes source files.
+
+- Entity files are capped at 1 MiB per file during conversion; larger files are rejected per component.
+
+- Do not run two clients (the old line and v3) on the same session at the same time after migrating: stop the old client first, convert, apply, then run v3.
+
+- The migration test fixtures contain test-only random keys — not real credentials.
+
+## Exported API
+
+ Method Signature Description 
+
+ convertLegacyAuthState convertLegacyAuthState(sourceDir: string): Promise<MigrationResult> Read and validate a legacy auth-state directory; returns the converted data plus the per-component report 
+
+ applyMigration applyMigration(result: MigrationResult, targets: MigrationTargets): Promise<MigrationApplySummary> Write a conversion result into the caller's v3 stores (and identity map, when supplied) 
+
+ Types: MigrationResult , MigrationTargets , MigrationApplySummary , MigrationComponentReport , MigrationComponentStatus ( 'moved' | 'rejected' | 'lost-accepted' ), MigratedSession , MigratedPeerIdentity , MigratedSenderKey , MigratedAppStateSyncKey , MigratedAppStateSyncVersion , MigratedLidMapping . One honest caveat: migrated session records move verbatim as opaque store data — byte-compatibility with the v3 engine's session deserializer is not separately proven, and session identifier decoding is best-effort. See Limitations .
+
+
+---
+
+# Signal Provider (L3)
+
+URL: https://docsjs.aunucore.eu.cc/signal
+
+# Signal Provider (L3)
+
+ End-to-end encryption behind one replaceable contract. 
+ All Signal-protocol work sits behind the SignalProvider interface. The bundled EngineSignalProvider implements it on a Signal protocol engine dependency (see the package NOTICE for licensing); the engine has no group API, so sender-key (group) cryptography is implemented in-tree against the same store contract. Hosts may substitute their own provider — the client and services only ever see this interface. 
+
+## SignalProvider
+
+ Method Signature Description 
+
+ identityKeyPair identityKeyPair(): Promise<{ publicKey: Uint8Array; privateKey: Uint8Array }> This device's identity key pair 
+
+ registrationId registrationId(): Promise<number> This device's registration id 
+
+ generatePreKeys generatePreKeys(startId: number, count: number): Promise<PreKeyRecord[]> Mint one-time pre-keys; ids are validated against the 31-bit key-id range before minting 
+
+ generateSignedPreKey generateSignedPreKey(keyId: number): Promise<SignedPreKeyRecord> Mint a signed pre-key 
+
+ ownPreKeyBundle ownPreKeyBundle(): Promise<OwnPreKeyBundle> Assemble this device's publishable bundle. Allocation never re-issues a consumed one-time pre-key id: a one-time high-water mark advances past every minted batch (including batches minted before a restart, absorbed from the store) 
+
+ processPeerBundle processPeerBundle(bundle: PeerPreKeyBundle): Promise<void> Validate and consume a peer's published bundle to establish a session 
+
+ encryptForPeer encryptForPeer(peerId: string, plaintext: Uint8Array): Promise<{ kind: CiphertextKind; body: Uint8Array }> Encrypt to one peer. Ciphertext kinds: 'pkmsg' (pre-key message), 'msg' (established session), 'skmsg' (sender-key message) 
+
+ decryptFromPeer decryptFromPeer(peerId: string, kind: CiphertextKind, body: Uint8Array): Promise<Uint8Array> Decrypt from one peer; a successful pre-key decrypt consumes the one-time pre-key 
+
+ createGroupSession createGroupSession(groupId: string): Promise<{ distribution: Uint8Array; keyId: number }> Create this device's sender-key session for a group and return its distribution message 
+
+ processGroupDistribution processGroupDistribution(groupId: string, senderId: string, distribution: Uint8Array): Promise<void> Install a member's sender-key distribution 
+
+ encryptForGroup encryptForGroup(groupId: string, plaintext: Uint8Array): Promise<{ keyId: number; body: Uint8Array }> Encrypt to the group with this device's sender key 
+
+ decryptFromGroup decryptFromGroup(groupId: string, senderId: string, keyId: number, body: Uint8Array): Promise<Uint8Array> Decrypt a group message from a member 
+
+ Provider operations that can race are serialized per key space inside the engine provider: concurrent pre-key mints cannot collide on a key id, and group encrypt/decrypt cannot interleave into a torn sender-key state. 
+
+## UnconnectedSignalProvider
+
+ The placeholder provider used when no engine is wired: every operation fails with signal/not-connected . It exists so a client can be constructed and inspected before a real provider is attached — cryptographic operations fail loudly, never silently. 
+
+## SignalStore
+
+ The persistence contract behind the provider. InMemorySignalStore is the bundled implementation; production hosts implement the same interface over durable storage. 
+
+ Method Signature Description 
+
+ loadIdentity / saveIdentity loadIdentity(): Promise<StoredIdentityKeyPair | undefined>; saveIdentity(pair) This device's identity key pair 
+
+ loadRegistrationId / saveRegistrationId loadRegistrationId(): Promise<number | undefined>; saveRegistrationId(id) This device's registration id 
+
+ loadPreKey / savePreKey / removePreKey / preKeyIds One-time pre-key records by id A consumed pre-key is removed after a successful pre-key decrypt 
+
+ loadSignedPreKey / saveSignedPreKey Signed pre-key records by id 
+
+ loadSession / saveSession Per-peer session records by peer id 
+
+ loadPeerIdentity / savePeerIdentity Pinned peer identity public keys by peer id Trust-on-first-use pinning: a changed peer identity is a signal/identity-changed -class failure at the provider layer, never a silent re-pin 
+
+ loadSenderKeyState / saveSenderKeyState Sender-key states by <code>own:{group}</code> / <code>peer:{group}:{sender}</code> key A state carries its key id, iteration, chain key, signing keys, skipped message keys and an immutable snapshot of its distribution message 
+
+ InMemorySignalStore is bounded per kind with capacity eviction. Evictions are observable: pass InMemorySignalStoreOptions.onEvict to be notified per eviction (a SignalStoreEviction with kind — 'preKey' | 'signedPreKey' | 'session' | 'peerIdentity' | 'senderKey' — and key ); the store also keeps per-kind eviction counts ( SignalStoreEvictionKind ). A throwing hook is swallowed: eviction bookkeeping never breaks a save. 
+
+## parsePeerId
+
+ parsePeerId(peerId) splits a canonical peer id ( name or name.device ) into its parts; peer ids are the single addressing form used across the provider and store layers.
+
+
+---
+
+# Session & Pairing (L2)
+
+URL: https://docsjs.aunucore.eu.cc/session
+
+# Session & Pairing (L2)
+
+ Handshake, credentials and the pairing state machine. 
+
+## Credentials
+
+ A Credentials record carries identityKey and noiseKey (key pairs), registrationId , optional me ( { id, name? } ), optional advSecretKey and the opaque accountDetails blob. All key material enters through one normalization point: normalizeKeyMaterial(input, expectedLength, label) accepts bytes or base64 and fails with a descriptive session/bad-key-material on anything else — never a silent coercion. normalizeCredentials(raw) normalizes a whole raw record; snapshotCredentials(creds) produces the deep-copied snapshot used for rollback. 
+ CredsStore is the persistence contract ( load() / save() ); MemoryCredsStore is the bundled in-memory implementation. Saves are atomic from the caller's perspective, and a failed save surfaces as session/creds-save-failed . 
+
+## Noise handshake
+
+ Method Signature Description 
+
+ NoiseInitiator / NoiseResponder The two handshake roles over the Noise XX pattern, built on node:crypto primitives Initiator drives the client side; the responder exists for the offline test rig and interop checks 
+
+ TransportCipher Post-handshake frame cipher with counter IVs Counter misuse fails with session/bad-counter ; wrong key/IV lengths fail with session/bad-cipher-key / session/bad-cipher-iv 
+
+ FrameReassembler Reassembles length-prefixed frames from arbitrary chunk boundaries Frames are capped at MAX_FRAME_SIZE (10 MiB); an oversize announced length fails fast instead of wedging the stream 
+
+ frameMessage frameMessage(payload): the 3-byte big-endian length-prefixed frame Framing is a separate step from transport send — see the Transport page 
+
+ buildStreamIntro buildStreamIntro(routingInfo?): the stream header bytes Routing info is size-capped ( session/bad-routing-info ) 
+
+ verifyCertChain verifyCertChain(chain, rootPublicKey, rootSerial): boolean Verifies the server certificate chain against the pinned root ( PINNED_CERT_ROOT , STREAM_HEADER ) 
+
+## PairingMachine — 10 states, 14 events
+
+ Pairing is an explicit state machine ( PairingMachine , driven by the client through the SessionPort ). States ( PAIRING_STATES ): idle , connecting , handshake , awaiting-scan , awaiting-code , validating , registered , failed , recovering , closed . Events ( PAIRING_EVENTS ): begin , transport-open , handshake-done , scan-completed , code-accepted , validation-ok , transport-lost , attempt-failed , attempts-exhausted , retry , reset , challenge-reissued , handshake-done-code , close . The full transition table is exported as PAIRING_TRANSITIONS ; an event that is not allowed in the current state fails with session/illegal-transition . The attempt budget is enforced by the machine: exhausting it lands in failed ( session/attempts-exhausted ) until resetPairing() . 
+
+## Crypto helpers
+
+ aesGcmEncrypt / aesGcmDecrypt , counterIv , ed25519Sign / ed25519Verify , generateEd25519KeyPair , generateX25519KeyPair , hkdfSha256 (invalid output lengths fail with session/bad-hkdf-length ), sha256 , x25519SharedSecret . 
+
+## Wire proto helpers
+
+ The session layer's own protobuf read/write helpers: ProtoWriter , readProtoFields , and the certificate / handshake / client-payload codecs — encodeCertChain / decodeCertChain , encodeCertificateDetails / decodeCertificateDetails , encodeClientHello , encodeClientFinish , encodeServerHello , encodeHandshakeMessage / decodeHandshakeMessage , encodeClientPayload / decodeClientPayload (plus the CertChain , HandshakeMessage , ClientPayloadData and related data types). The client-payload composer ( composeClientPayload ) is covered on the Client page.
+
+
+---
+
+# Binary Codec (L1)
+
+URL: https://docsjs.aunucore.eu.cc/codec
+
+# Binary Codec (L1)
+
+ Stanzas to bytes and back — with hard limits at every step. 
+ The codec converts BinaryNode trees ( { tag, attrs, content? } ) to and from the wire's binary XML form. It is exported from the root ( encodeNode , decodeNode , BinaryNode ) and in full from @aunucore/baileys/codec . 
+
+## Limits
+
+ Constant Value Failure when exceeded 
+
+ MAX_NODE_DEPTH 512 codec/depth-exceeded 
+
+ MAX_DECOMPRESSED_SIZE 128 MiB (134,217,728 bytes) codec/decompressed-too-large 
+
+ Every structural problem is a CodecError with a specific code — truncated input ( codec/unexpected-eof ), unknown tags ( codec/unknown-tag ), bad tokens, trailing bytes after a complete node ( codec/trailing-bytes ), oversized lists and strings — see the Error Codes Reference . The decoder never guesses: malformed input fails, it is not repaired. 
+
+## JID helpers
+
+ Method Signature Description 
+
+ parseJid parseJid(jid: string): ParsedJid | undefined Split a JID into user, server, device and agent parts 
+
+ formatJid formatJid(parts): string Reassemble a JID from its parts 
+
+ isJid isJid(value): boolean Shape check 
+
+ JID_DOMAIN / serverForDomainType The domain-type ↔ server mapping used by the codec's JID encoding Out-of-range domain types fail with codec/invalid-domain-type ; bad device components with codec/invalid-jid-device 
+
+## Token dictionaries
+
+ SINGLE_TOKENS , DOUBLE_TOKENS , TOKEN_LOOKUP and TAG are the codec's token tables — protocol constants, exported for tooling and tests. Treat them as read-only.
+
+
+---
+
+# Transport (L0)
+
+URL: https://docsjs.aunucore.eu.cc/transport
+
+# Transport (L0)
+
+ One socket, explicit states, no orphan timers. 
+
+## The Transport contract
+
+ A Transport has a state ( TransportState : 'idle' | 'connecting' | 'open' | 'closing' | 'closed' ) and: 
+
+ Method Signature Description 
+
+ connect connect(): Promise<void> Open the connection; resolves once the transport can send. A connect that exceeds the connect timeout fails with transport/connect-timeout 
+
+ send send(data: Uint8Array): void Send one message; throws transport/not-open unless open. Cannot observe an asynchronous write failure — see sendTracked 
+
+ sendTracked sendTracked(data: Uint8Array): Promise<void> Send and settle with the write itself: resolves only when the socket confirms the write, rejects with transport/send-failed on write failure. Callers that commit state on a successful send must use this form — it is the mechanism behind delivery confirmation (a write confirmation, honestly not a server receipt) 
+
+ close close(): Promise<void> Close; idempotent, resolves when fully closed 
+
+ dispose dispose(): void Release every timer and listener this transport owns; idempotent 
+
+ onData / onClose / onError Subscribe to inbound bytes, closes (<code>TransportCloseInfo</code> — <code>{ code?, reason?, unexpected }</code>) and errors; each returns an unsubscribe function 
+
+## WsTransport
+
+ The bundled WebSocket transport. WsTransportOptions : 
+
+ Option Default Meaning 
+
+ url — (required) Endpoint URL 
+
+ headers — Extra handshake headers 
+
+ connectTimeoutMs 30 s Abort a connect attempt that has not opened within this budget. Values above the platform timer maximum (2,147,483,647 ms) are clamped to it — an unclamped value would overflow to ~1 ms and abort connects immediately 
+
+ keepAliveMs 0 (disabled) Protocol-level ping interval; also clamped to the timer maximum (and, at the client layer, to 1 hour) 
+
+ reconnect — A BackoffOptions object enables deterministic-backoff reconnect on unexpected closes; false /absent disables it 
+
+## Backoff & ReconnectTimer
+
+ backoffDelay(attempt, options?) is a pure function: delay = min(cap, base × factor^attempt) — deterministic, no jitter, so the schedule can be asserted exactly in tests and reasoned about in incident review. BackoffOptions : baseMs , factor , maxMs ; every field is sanitized at the boundary (a NaN/negative base, a sub-1 factor or a NaN cap cannot produce a pathological schedule). ReconnectTimer owns the single reconnect timer for a transport: schedule() , reset() (zeroes the attempt count and re-arms), stop() (clears the pending timer and disarms — after stop, the callback can never fire). 
+ One honest observation, recorded in the v3 follow-up work: ReconnectTimer 's own baseMs / maxMs options are sanitized for sign and finiteness but were not probe-proven to clamp against the platform timer maximum the way connectTimeoutMs / keepAliveMs are. It is queued for adjudication, not silently fixed — see Limitations .
+
+
+---
+
+# Event Bus & Bounded Store
+
+URL: https://docsjs.aunucore.eu.cc/bus-store
+
+# Event Bus & Bounded Store
+
+ The two primitives: typed events, and collections that cannot grow forever. 
+
+## TypedBus
+
+ TypedBus<Events> (subpath @aunucore/baileys/bus ) is the typed event bus every layer communicates over. Handlers are BusHandler<T> functions; an optional BusErrorHook receives handler failures. 
+
+ Method Signature Description 
+
+ on on(event, handler): () => void Subscribe; returns the unsubscribe function. Subscribing on a disposed bus fails with bus/disposed 
+
+ off off(event, handler): void Unsubscribe one handler 
+
+ emit emit(event, payload): void Emit to a snapshot of the current handlers. Handler failures are isolated: one throwing handler never blocks the others; failures go to the error hook, or are counted on listenerErrorCount when no hook is set. If a handler disposes the bus mid-emit, no further handler runs 
+
+ listenerCount listenerCount(event?): number Current subscription count (per event, or total) 
+
+ dispose dispose(): void Remove every listener and refuse new subscriptions; idempotent. isDisposed reports the state 
+
+## BoundedMap
+
+ BoundedMap<K, V> is the bounded-collection primitive behind the library's caches and stores (invariant: no collection grows without a written bound). Standard map operations ( get / set / has / delete / clear ) with BoundedMapOptions : 
+
+ Option Meaning 
+
+ maxEntries (required) Maximum live entries; inserting beyond it evicts least-recently-used entries 
+
+ ttlMs Optional per-entry time-to-live in milliseconds 
+
+ now Clock override for tests 
+
+ onEvict Called with each entry evicted for capacity — never for explicit deletes, TTL expiry or clear(). The entry is already removed when the hook runs; a throwing hook is ignored 
+
+ Eviction is a designed, observable behavior everywhere it can lose data: the pending-query map reports evicted queries instead of swallowing their responses, and the Signal store exposes eviction hooks and counters — see the Signal page.
+
+
+---
+
+# API Reference — Every Export
+
+URL: https://docsjs.aunucore.eu.cc/api-reference
+
+# API Reference — Every Export
+
+ The complete export surface: package root, every subpath, and the services namespace. Every name below is a real export of the published package, listed so both humans and automated readers can verify coverage. Types are marked as types in the package's own declarations; the grouping here follows the source modules. 
+## Package root (77 exports)
+
+### Error classes
+ KernelError , CodecError , TransportError , SessionError , SignalError , ConfigError 
+### Namespaces
+ codec , transport , session , services 
+### Event bus
+ TypedBus , BusHandler , BusErrorHook 
+### Signal
+ EngineSignalProvider , UnconnectedSignalProvider , InMemorySignalStore , parsePeerId , CiphertextKind , InMemorySignalStoreOptions , PeerPreKeyBundle , PreKeyRecord , SenderKeyState , SignalProvider , SignalStore , SignalStoreEviction , SignalStoreEvictionKind , SignedPreKeyRecord , StoredIdentityKeyPair 
+### Identity
+ IdentityMap , classifyAddress , resolveOutboundAddress , PN_ONLY_CONTENT_KINDS , AddressKind , OutboundAddressDecision , OutboundAddressInput 
+### Bounded store
+ BoundedMap , BoundedMapOptions 
+### Service host
+ ServiceHost , DomainService , ServiceFault 
+### Codec values
+ encodeNode , decodeNode , BinaryNode 
+### Client
+ createClient , composeClientPayload , Client , ClientEventMap , ClientOptions , ClientPayloadOptions , ClientReconnectOptions , ConnectionState , PairingChallenge , PublicCredentialsView , SessionPort 
+### Diagnostics
+ BlackBoxRecorder , BLACKBOX_MAX_BYTES , BLACKBOX_MAX_ENTRIES , BLACKBOX_REDACTED , BlackBoxAttachOptions , BlackBoxCategory , BlackBoxEntry , BlackBoxOptions , BlackBoxSnapshot , BlackBoxStats 
+### Migration
+ applyMigration , convertLegacyAuthState , MigrationApplySummary , MigrationComponentReport , MigrationComponentStatus , MigrationResult , MigrationTargets , MigratedAppStateSyncKey , MigratedAppStateSyncVersion , MigratedLidMapping , MigratedPeerIdentity , MigratedSenderKey , MigratedSession 
+## Subpaths
+
+### @aunucore/baileys/codec (15)
+ decodeNode , encodeNode , BinaryNode , MAX_DECOMPRESSED_SIZE , MAX_NODE_DEPTH , DOUBLE_TOKENS , SINGLE_TOKENS , TAG , TOKEN_LOOKUP , JID_DOMAIN , formatJid , isJid , parseJid , serverForDomainType , ParsedJid 
+### @aunucore/baileys/transport (8)
+ WsTransport , backoffDelay , ReconnectTimer , BackoffOptions , Transport , TransportCloseInfo , TransportState , WsTransportOptions 
+### @aunucore/baileys/session (62)
+ AppVersionData , CertChain , CertificateDetails , ClientFinish , ClientPayloadData , Credentials , CredsStore , FrameReassembler , HandshakeMessage , InitiatorOptions , KeyMaterialInput , KeyPairBytes , MAX_FRAME_SIZE , MemoryCredsStore , NoiseCertificate , NoiseInitiator , NoiseResponder , PAIRING_EVENTS , PAIRING_STATES , PAIRING_TRANSITIONS , PINNED_CERT_ROOT , PairingEvent , PairingMachine , PairingMachineOptions , PairingState , PairingTransition , ProtoField , ProtoWriter , RawCredentials , RawKeyPair , ResponderOptions , STREAM_HEADER , ServerHello , TransportCipher , UserAgentData , aesGcmDecrypt , aesGcmEncrypt , buildStreamIntro , counterIv , decodeCertChain , decodeCertificateDetails , decodeClientPayload , decodeHandshakeMessage , ed25519Sign , ed25519Verify , encodeCertChain , encodeCertificateDetails , encodeClientFinish , encodeClientHello , encodeClientPayload , encodeServerHello , frameMessage , generateEd25519KeyPair , generateX25519KeyPair , hkdfSha256 , normalizeCredentials , normalizeKeyMaterial , readProtoFields , sha256 , snapshotCredentials , verifyCertChain , x25519SharedSecret 
+### @aunucore/baileys/signal (16)
+ CiphertextKind , EngineSignalProvider , InMemorySignalStore , InMemorySignalStoreOptions , OwnPreKeyBundle , PeerPreKeyBundle , PreKeyRecord , SenderKeyState , SignalProvider , SignalStore , SignalStoreEviction , SignalStoreEvictionKind , SignedPreKeyRecord , StoredIdentityKeyPair , UnconnectedSignalProvider , parsePeerId 
+### @aunucore/baileys/bus (3)
+ TypedBus , BusErrorHook , BusHandler 
+### @aunucore/baileys/diagnostics (10)
+ BLACKBOX_MAX_BYTES , BLACKBOX_MAX_ENTRIES , BLACKBOX_REDACTED , BlackBoxAttachOptions , BlackBoxCategory , BlackBoxEntry , BlackBoxOptions , BlackBoxRecorder , BlackBoxSnapshot , BlackBoxStats 
+### @aunucore/baileys/migration (13)
+ MigrationApplySummary , MigrationComponentReport , MigrationComponentStatus , MigrationResult , MigrationTargets , MigratedAppStateSyncKey , MigratedAppStateSyncVersion , MigratedLidMapping , MigratedPeerIdentity , MigratedSenderKey , MigratedSession , applyMigration , convertLegacyAuthState 
+## The services namespace
+ The root also exposes a services namespace carrying the whole service layer (classes, helpers and types): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createCommunityUnsupported , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll
+
+
+---
+
+# Error Codes Reference
+
+URL: https://docsjs.aunucore.eu.cc/errors
+
+# Error Codes Reference
+
+ Every structured error code in the library — 175 codes, grouped by family. 
+ Every failure that crosses a layer boundary is an instance of KernelError (or a subclass) carrying a stable, machine-readable code and an optional structured context . Raw TypeError / Error throws for wire, network or session failures do not occur: callers branch on code , never on message text. 
+
+## The error classes
+
+ Class Code prefix Raised by 
+
+ KernelError (the code as thrown) The base class; also thrown directly with full codes by the service, content, messages, iq, groups, identity, diagnostics, bus and migration families 
+
+ CodecError codec/ The binary node codec (L1) 
+
+ TransportError transport/ The transport layer (L0) 
+
+ SessionError session/ The session layer (L2): handshake, certificates, credentials, pairing 
+
+ SignalError signal/ The Signal provider layer (L3) 
+
+ ConfigError config/ Host configuration validation 
+
+## Codec errors — CodecError (21)
+ Binary node codec failures: malformed frames, bad tokens, end-of-stream, decompression bombs. 
+ Code Meaning 
+
+ codec/depth-exceeded A stanza's node nesting exceeds the codec depth cap (MAX_NODE_DEPTH = 512). 
+
+ codec/empty-frame cannot decode an empty frame. 
+
+ codec/end-of-stream unexpected end of frame while reading a byte. 
+
+ codec/inflate-failed compressed stanza could not be inflated within the size cap. 
+
+ codec/invalid-attrs A node's attribute map is malformed. 
+
+ codec/invalid-content A node's content has an invalid form (not bytes, a string, or child nodes). 
+
+ codec/invalid-domain-type A JID domain-type value is not one of the recorded domain types. 
+
+ codec/invalid-double-token A double-byte token reference is out of range. 
+
+ codec/invalid-fb-jid FB JID without a server part. 
+
+ codec/invalid-frame a frame must be a Uint8Array of wire bytes. 
+
+ codec/invalid-hex A hex string field is malformed. 
+
+ codec/invalid-jid a JID requires a string user part and a non-empty string server part. 
+
+ codec/invalid-jid-device A JID device component is not a valid non-negative integer. 
+
+ codec/invalid-jid-pair JID pair without a server part. 
+
+ codec/invalid-list-tag A list header carries an unknown list tag. 
+
+ codec/invalid-nibble A packed nibble value is out of range. 
+
+ codec/invalid-node a node requires a non-empty string tag. 
+
+ codec/invalid-string-tag A string header carries an unknown string tag. 
+
+ codec/list-too-large A list declares more children than the codec limit allows. 
+
+ codec/string-too-large A string exceeds the codec size limit. 
+
+ codec/trailing-bytes Extra bytes remain after a complete node was decoded. 
+
+## Transport errors — TransportError (5)
+ Connect, send-on-closed, framing and state failures of the transport layer. 
+ Code Meaning 
+
+ transport/bad-state A transport operation was attempted in a state that forbids it (for example connect while already connecting). 
+
+ transport/closed-before-open connection closed before it opened. 
+
+ transport/connect-timeout The transport connect exceeded the connect timeout. 
+
+ transport/disposed transport has been disposed. 
+
+ transport/not-open A send was attempted on a transport that is not open. 
+
+## Session errors — SessionError (52)
+ Handshake, certificate, credentials and pairing failures. 
+ Code Meaning 
+
+ session/attempts-exhausted The pairing attempt budget is exhausted; the machine stays in failed until resetPairing(). 
+
+ session/bad-certificate noise certificate is missing details or signature. 
+
+ session/bad-challenge a pairing challenge needs a kind (qr|code) and a non-empty value. 
+
+ session/bad-challenge-state A pairing challenge was supplied in a machine state that does not accept it. 
+
+ session/bad-cipher-iv A session cipher IV has the wrong length. 
+
+ session/bad-cipher-key A session cipher key has the wrong length. 
+
+ session/bad-client-payload-options appVersion must be an object with primary, secondary and tertiary parts. 
+
+ session/bad-counter A transport cipher counter value is invalid. 
+
+ session/bad-credentials credentials are missing or not an object. 
+
+ session/bad-frame a frame chunk must be a Uint8Array of wire bytes. 
+
+ session/bad-handshake client hello without an ephemeral key. 
+
+ session/bad-hkdf-length An HKDF output-length request is invalid. 
+
+ session/bad-key-material Key material failed normalization (wrong type or length). 
+
+ session/bad-pairing-config The pairing configuration is invalid. 
+
+ session/bad-peer-key A peer's handshake public key is malformed. 
+
+ session/bad-protobuf a protobuf payload must be a Uint8Array of wire bytes. 
+
+ session/bad-protobuf-value varint requires a finite safe integer, got a non-integer or out-of-range number. 
+
+ session/bad-routing-info Routing info exceeds the stream-intro size limit. 
+
+ session/cert-bad-key certificate details carry a non-32-byte key. 
+
+ session/cert-expired noise leaf certificate has expired. 
+
+ session/cert-intermediate-signature noise intermediate certificate signature is invalid. 
+
+ session/cert-issuer-serial intermediate certificate was not issued by the pinned root. 
+
+ session/cert-key-mismatch the decrypted server static key does not match the key certified by the leaf certificate. 
+
+ session/cert-leaf-signature noise leaf certificate signature is invalid. 
+
+ session/client-closed the client has been closed. 
+
+ session/connect-failed the connection attempt failed. 
+
+ session/counter-exhausted transport send counter is exhausted — negotiate a new session instead of reusing a nonce. 
+
+ session/creds-save-failed Saving credentials to the store failed. 
+
+ session/dh-failed X25519 key agreement failed — the peer public key is not a valid curve point. 
+
+ session/duplicate-query-id A query id is already in flight. 
+
+ session/frame-error incoming framing failed. 
+
+ session/frame-too-large A frame exceeds the maximum frame size (10 MiB). 
+
+ session/gcm-auth-failed AES-GCM authentication failed — ciphertext, key, or associated data mismatch. 
+
+ session/gcm-encrypt-failed AES-GCM encryption failed. 
+
+ session/gcm-too-short AES-GCM ciphertext is shorter than its authentication tag. 
+
+ session/handshake-frame-failed an encrypted frame received during the handshake could not be processed. 
+
+ session/handshake-state An operation was attempted in the wrong handshake state. 
+
+ session/handshake-timeout The handshake did not complete within the connect timeout. 
+
+ session/hkdf-failed HKDF-SHA256 derivation failed — key material, salt, or info is unusable. 
+
+ session/illegal-transition A pairing-machine event is not allowed in the current state. 
+
+ session/key-export-failed generated key pair could not be exported as raw bytes. 
+
+ session/malformed-handshake serverHello.payload is empty. 
+
+ session/no-credentials credentials were not loaded before the handshake. 
+
+ session/not-open The session is not open — the operation required the registered/open state. 
+
+ session/pairing-in-progress a pairing completion is already in flight. 
+
+ session/pairing-not-awaiting completePairing was called while the machine is not in an awaiting or validating state. 
+
+ session/pairing-not-failed resetPairing was called while the machine is not in the failed state. 
+
+ session/query-evicted A pending query was evicted from the bounded pending-query map before its response arrived (reported on session/query-evicted semantics, never swallowed silently). 
+
+ session/query-timeout A query exceeded its timeout. 
+
+ session/send-failed the tracked send failed. 
+
+ session/sign-failed Ed25519 signing failed — the signing key pair is malformed. 
+
+ session/transport-closed the client was closed with tracked sends still pending. 
+
+## Signal errors — SignalError (23)
+ Signal provider failures, including 'no engine connected yet'. 
+ Code Meaning 
+
+ signal/corrupt-identity stored identity key pair is malformed (expected a 33-byte prefixed public key and a 32-byte private key). 
+
+ signal/corrupt-sender-key-state A stored sender-key state is malformed. 
+
+ signal/corrupt-session A stored session record is malformed. 
+
+ signal/corrupt-signed-pre-key stored signed pre-key record is malformed. 
+
+ signal/decrypt-failed group ciphertext was made under a different sender key than the stored one. 
+
+ signal/distribution-mismatch group distribution reuses an existing sender key id with a different signing key. 
+
+ signal/distribution-stale group distribution iteration is behind the stored chain. 
+
+ signal/encrypt-failed engine returned a non-binary ciphertext body. 
+
+ signal/group-crypto-failed engine key derivation returned an incomplete result. 
+
+ signal/group-encrypt-failed Group (sender-key) encryption failed. 
+
+ signal/identity-failed An identity-key operation failed. 
+
+ signal/invalid-argument generatePreKeys: startId must be an integer in [0, 2147483647]. 
+
+ signal/invalid-bundle A peer pre-key bundle failed validation (including an out-of-range one-time pre-key id). 
+
+ signal/invalid-ciphertext A ciphertext is malformed for its kind. 
+
+ signal/invalid-distribution group distribution message has an unsupported shape or version. 
+
+ signal/invalid-group-id groupId must be a non-empty string of at most 256 characters. 
+
+ signal/invalid-peer-id peerId must be a string in the form "name" or "name.device". 
+
+ signal/missing-signed-pre-key no signed pre-key is stored for this identity. 
+
+ signal/no-sender-key encryptForGroup: no sender-key state exists for this group; call createGroupSession first. 
+
+ signal/not-connected The SignalProvider is the unconnected placeholder — no engine is wired. 
+
+ signal/prekey-failed A pre-key operation failed. 
+
+ signal/session-init-failed Establishing a session from a peer bundle failed. 
+
+ signal/unsupported-kind decryptFromPeer: sender-key ciphertext (skmsg) is not valid on the 1:1 path; use decryptFromGroup. 
+
+## Configuration errors — ConfigError (11)
+ Invalid options supplied by the host. 
+ Code Meaning 
+
+ config/bad-client-options createClient requires a non-empty url. 
+
+ config/duplicate-service The same service was registered with a ServiceHost twice. 
+
+ config/invalid-bus BlackBoxRecorder.attach requires a typed bus. 
+
+ config/invalid-clock BoundedMap now must be a function returning milliseconds. 
+
+ config/invalid-event BlackBoxRecorder.record requires a non-empty event name. 
+
+ config/invalid-events BlackBoxRecorder.attach requires a non-empty events list. 
+
+ config/invalid-eviction-hook InMemorySignalStore onEvict must be a function. 
+
+ config/invalid-max-entries A maxEntries option is not a positive finite number. 
+
+ config/invalid-options BoundedMap requires an options object. 
+
+ config/invalid-service a service must be an object with a non-empty string name and start/dispose functions. 
+
+ config/invalid-ttl A TTL option is not a positive finite number. 
+
+## Content errors — KernelError (content/*) (27)
+ Content build/parse validation failures from the shared message builder. 
+ Code Meaning 
+
+ content/address-held A PN-only content kind was addressed to a LID and the PN form is unknown, so the send is held. 
+
+ content/depth-exceeded Content nesting exceeds the 32-level safety cap (MAX_CONTENT_DEPTH), on build or on parse. 
+
+ content/empty-message message proto bytes must be a non-empty Uint8Array. 
+
+ content/invalid-album album.items must be a non-empty array when present. 
+
+ content/invalid-boolean A content field that must be a boolean is not. 
+
+ content/invalid-bytes A content field that must be bytes is not. 
+
+ content/invalid-contacts contacts.list must be a non-empty array of contact cards. 
+
+ content/invalid-content content must be an object with exactly one shape key. 
+
+ content/invalid-forward forward.content is required. 
+
+ content/invalid-interactive buttons.buttons must be a non-empty array. 
+
+ content/invalid-limit-sharing limitSharing.sharingLimited is required. 
+
+ content/invalid-location location coordinates are out of range. 
+
+ content/invalid-mentions mentions must be an array of strings. 
+
+ content/invalid-message-key A message key (chat, id, participant) is incomplete or malformed. 
+
+ content/invalid-message-secret a message secret must be a 32-byte Uint8Array. 
+
+ content/invalid-number A content field that must be a finite number is not. 
+
+ content/invalid-pin pin.type must be "pin" or "unpin". 
+
+ content/invalid-poll-options pollCreation.options must be a non-empty array of option names. 
+
+ content/invalid-poll-result pollResult.votes must be an array. 
+
+ content/invalid-quote-key a quoted reference needs a complete key: non-empty id, chat and sender strings. 
+
+ content/invalid-shape A content value does not match the expected shape layout. 
+
+ content/invalid-sound-sticker stickerAudio.soundSha256 must be 64 hex characters. 
+
+ content/invalid-sticker-pack stickerPack.stickers must be a non-empty array. 
+
+ content/invalid-string A content field that must be a non-empty string is not. 
+
+ content/invalid-text text content must be a non-empty string. 
+
+ content/invalid-view-once view-once wrapper carries no inner message. 
+
+ content/unknown-shape Parsed bytes carry no recognizable content shape. 
+
+## Service errors — KernelError (service/*) (11)
+ Domain-service failures: media, app-state keys, unsupported surfaces. 
+ Code Meaning 
+
+ service/download-failed A media download failed. 
+
+ service/invalid-request resync needs a non-empty collection name. 
+
+ service/invalid-response mex response carried no result body. 
+
+ service/media-decrypt-failed media decryption failed after MAC verification. 
+
+ service/media-mac-mismatch media MAC verification failed; refusing to decrypt. 
+
+ service/media-timeout A media HTTP fetch exceeded its time bound (whole fetch, including body reads). 
+
+ service/media-too-large Downloaded media exceeds the size cap (default 256 MiB, or the server-advertised per-host limit when smaller). 
+
+ service/not-authenticated cannot send a chatstate before the session identity is known. 
+
+ service/requires-app-state-keys app-state patches need app-state sync keys, which the v3 credentials do not carry yet; supply an AppStateKeysProvider to enable this surface. 
+
+ service/unsupported The called surface is declared but not implemented — no recorded protocol facts exist for it. 
+
+ service/upload-failed A media upload failed on every host within the attempt budget (8 attempts). 
+
+## Message pipeline errors — KernelError (messages/*) (11)
+ Send/receive pipeline failures: locks, sessions, polls. 
+ Code Meaning 
+
+ messages/disposed the messages service was disposed while waiting for a chat lock. 
+
+ messages/group-members-required a group send requires groupMembers: the sender-key distribution is encrypted per recipient and is never broadcast in the clear. 
+
+ messages/invalid-input send requires a non-empty chat JID. 
+
+ messages/invalid-poll createPoll requires a non-empty poll name. 
+
+ messages/invalid-vote ingestDecodedVote requires pollId, voter and a selectedHashes array. 
+
+ messages/lock-timeout A per-chat lock wait exceeded its bound. 
+
+ messages/no-session A send needs an established Signal session that does not exist (for example a group send to a member the distribution never reached). 
+
+ messages/poll-creator-missing decrypting a poll vote needs the poll creator JID. 
+
+ messages/poll-decrypt-failed A poll vote could not be decrypted. 
+
+ messages/poll-not-found No poll with the given id is registered. 
+
+ messages/poll-secret-missing The poll's message secret / encryption key is not available. 
+
+## IQ errors — KernelError (iq/*) (2)
+ Stanza query failures. 
+ Code Meaning 
+
+ iq/error app-state patch was rejected by the server. 
+
+ iq/invalid-response An iq response stanza is malformed or missing its result payload. 
+
+## Group errors — KernelError (groups/*) (1)
+ Group service response failures. 
+ Code Meaning 
+
+ groups/invalid-response group response carried no group node. 
+
+## Identity errors — KernelError (identity/*) (2)
+ Addressing and identity-map failures. 
+ Code Meaning 
+
+ identity/invalid-link link requires a phone-number-form address first and a LID-form address second. 
+
+ identity/invalid-outbound-input outbound address input must be an object with a non-empty string address and a string contentKind. 
+
+## Diagnostics errors — KernelError (diagnostics/*) (2)
+ BlackBox recorder failures. 
+ Code Meaning 
+
+ diagnostics/bad-stanza recordStanza requires a stanza object with a non-empty tag. 
+
+ diagnostics/disposed cannot attach a disposed BlackBoxRecorder. 
+
+## Bus errors — KernelError (bus/*) (1)
+ Event bus lifecycle failures. 
+ Code Meaning 
+
+ bus/disposed cannot subscribe on a disposed bus. 
+
+## Migration errors — KernelError (migration/*) (6)
+ Fatal converter failures (per-component problems are reported, not thrown — see the Migration Guide). 
+ Code Meaning 
+
+ migration/bad-creds A required field is missing, has the wrong type, or its key material fails v3 normalization. 
+
+ migration/bad-source A caller argument about the source is invalid. 
+
+ migration/bad-targets A caller argument about the migration targets is invalid. 
+
+ migration/corrupt-creds creds.json is unreadable or not valid JSON. 
+
+ migration/not-registered The legacy credentials are marked unregistered. 
+
+ migration/source-not-found The source directory does not exist or is not a directory.
+
+
+---
+
+# Limitations & Honest Debts
+
+URL: https://docsjs.aunucore.eu.cc/limitations
+
+# Limitations & Honest Debts
+
+ What is proven, what is defined-but-unverified, and what is not built. No silent gaps. 
+
+## The headline fact
+
+ A live connection to the real WhatsApp servers has never been made with this library. Everything — the full connect sequence, pairing, encrypted send/receive, group distribution, migration without re-pairing — is proven offline against the library's own fake-server rig and golden fixtures (442 tests). The first live pairing is the maintainer's own action, and until it happens, the wire shapes listed below are v3-defined : consistent, tested against fixtures, but not confirmed against the production service. 
+
+## Wire-unverified shapes (v3-defined)
+
+- Pre-key bundle upload iq shape — the stanza that uploads the initial pre-key bundle after registration is v3-defined; its exact server acceptance is unverified.
+
+- Retry-receipt stanza shape — retry receipts emitted on decrypt failure follow the v3-defined shape; the per-message acknowledgement wire shape is likewise v3-defined.
+
+- Delivery confirmation semantics — a tracked send confirms the socket write , not a server receipt. Per-message server-ack tracking is not implemented.
+
+- Direct-chat theme — the one parity feature not built: its wire shape was never recorded, and the library does not invent protocol facts. Three theme-related chat methods therefore throw service/unsupported .
+
+- ClientPayload composition — issuerSerial and the full payload composition are not completely modeled; the composed fields are the recorded ones (see the Client page).
+
+- Migration byte-compatibility — migrated session records move verbatim as opaque store data; byte-compatibility with the engine's session deserializer is not separately proven, and legacy session identifier decoding is best-effort. App-state LT-hash byte compatibility is likewise unverified.
+
+## Not yet emitted / not yet implemented
+
+- 13 service events are declared but have no emitter yet (listed on the Events page).
+
+- 103 service methods throw service/unsupported (listed on the Unsupported Surfaces page), plus 7 privacy methods whose stanza shapes are unrecorded.
+
+- Inbound commit limits — an inbound message whose original carried a secureMetaServiceLabel cannot have that label restored by the commit path, because the parsed-message shape does not carry it (the label is preserved on generate and on retry re-sends).
+
+## Documented design debts
+
+- Group sender-key distribution overwrite — a distribution carrying the same key id and signing key but a different chain key at an iteration at or beyond the stored one overwrites the stored state. This follows the recorded distribution semantics and is documented here rather than silently changed.
+
+- Own pre-key bundle rollback — if assembling a fresh bundle fails midway, already-minted keys are not rolled back; the failure is surfaced and the high-water mark still prevents id reuse.
+
+- Group retry receipts take no per-group-chat lock — reasoned safe because distribution sends are idempotent and tracked; recorded here as a deliberate decision.
+
+- ReconnectTimer clamp observation — its baseMs / maxMs are sanitized for sign/finiteness; whether they need the same platform-timer-maximum clamp as connectTimeoutMs / keepAliveMs is an open, unproven observation queued for adjudication.
+
+- App-state keys are host-supplied — v3 credentials do not carry app-state sync keys; the host provides them via AppStateKeysProvider (and migration returns converted keys as data for exactly this purpose).
+
+- updateCoverPhoto uses the upload's directPath as the photo id, and updateBlockStatus performs no LID↔PN resolution — both recorded behaviors, not oversights.
+
+- BlackBox byte estimates are shape estimates, not exact serialized sizes; flushing to a persistent sink is a host integration.
+
+## Deliberately not claimed
+
+ Four historical audit leads (signature-verification result handling, and three lower-severity items tracked in the project's internal ledger as HB-361, HB-338, HB-126 and HB-434) are not claimed closed by this release. They remain open investigation items; the changelog and this page will say so until they are resolved with evidence.
+
+
+---
+
+# Troubleshooting
+
+URL: https://docsjs.aunucore.eu.cc/troubleshooting
+
+# Troubleshooting
+
+ Start from the error code — every failure in this library has one. 
+
+## Connection & pairing
+
+ Symptom / code What it means What to do 
+
+ transport/connect-timeout The socket did not open within connectTimeoutMs (default 30 s) Check the endpoint URL and network path; if you raised the timeout above ~24.8 days it is clamped, not ignored 
+
+ session/handshake-timeout The socket opened but the Noise handshake did not finish in time Check for a middlebox mangling frames; capture a BlackBox snapshot 
+
+ session/attempts-exhausted The pairing attempt budget ran out; the machine is in failed Fix the cause (bad challenge, expired code), then call client.resetPairing() 
+
+ session/illegal-transition A pairing operation was called in the wrong state Drive pairing through the client API, not the machine directly; check client.state first 
+
+ session/creds-save-failed Your CredsStore's save() threw Fix the store; credentials are never half-saved silently — the error carries the cause 
+
+ Connects loop every ~1 ms A timer option overflowed the platform timer maximum Fixed for connectTimeoutMs / keepAliveMs by clamping; if you construct WsTransport directly with extreme values, keep them under 2,147,483,647 ms 
+
+## Sending & receiving
+
+ Symptom / code What it means What to do 
+
+ messages/no-session A send needs a Signal session that does not exist — typically a group send to a member the sender-key distribution never reached, or a 1:1 send before bundle processing Let the distribution/retry flow run; check the peer bundle was processed ( processPeerBundle ) 
+
+ content/address-held An interactive/a2ui/album send was addressed to a LID and the PN form is unknown Learn the mapping first (traffic or identityMap.link ), or pass allowLidWhenPnUnknown: true knowing the content may not render 
+
+ content/depth-exceeded Content nested deeper than 32 levels, on build or parse Flatten the content; deeply nested or cyclic host objects are rejected by design 
+
+ signal/decrypt-failed A message could not be decrypted — commonly a stale pre-key bundle whose one-time key was already consumed Fetch a fresh bundle from the peer; bundles minted by this library never re-issue consumed key ids 
+
+ signal/not-connected The client is running with the placeholder provider Wire a real SignalProvider (the engine provider) before connecting 
+
+ messages/lock-timeout A per-chat lock wait exceeded its bound under contention Usually a symptom of a stalled handler; the watchdog logs the holder — inspect before raising bounds 
+
+## Media & app state
+
+ Symptom / code What it means What to do 
+
+ service/upload-failed Upload failed on every host within the 8-attempt budget Check media host reachability and file size/type; the budget is per uploadMedia call 
+
+ service/media-timeout A media fetch exceeded its bound — the bound covers the whole fetch, including body reads Raise timeoutMs on MediaServiceOptions for legitimately slow hosts 
+
+ service/media-too-large Download exceeded the 256 MiB default cap (or a smaller server-advertised host limit) Raise maxDownloadBytes if the content is expected 
+
+ service/requires-app-state-keys No (or malformed) app-state keys: the value-encryption key must be exactly 32 bytes Supply keys via your AppStateKeysProvider; after migration, feed the converted keys from the MigrationResult 
+
+ service/unsupported The surface is declared but not implemented Check the Unsupported Surfaces page — it is a documented gap, not a bug 
+
+## The BlackBox workflow
+
+ For anything not covered above: attach a BlackBoxRecorder to the client and service buses, reproduce, and read snapshot() . You get the ordered event shapes, stanza summaries and redaction markers — enough to diagnose ordering and lifecycle bugs without ever logging a message body or a key. See BlackBox Diagnostics .
+
+
+---
+
+# Changelog
+
+URL: https://docsjs.aunucore.eu.cc/changelog
+
+# Changelog
+
+ Release history for @aunucore/baileys. 
+
+## 3.0.0 3.0.0 — The Independent Implementation
+
+ 3.0.0 is a ground-up, independent implementation of the WhatsApp multi-device client protocol, built in phases and hardened by an internal audit program. It replaces the 2.x line as the current release. The 2.x documentation remains available in the v2 archive . 
+
+### The kernel
+
+- Layered architecture: L0 transport (WebSocket, deterministic backoff, tracked sends), L1 binary codec (hard depth/size limits), L2 session (Noise XX handshake on node:crypto, certificate-chain verification, explicit 10-state pairing machine with an enforced attempt budget), L3 Signal behind a replaceable SignalProvider contract, L4 LID-first identity, L5 domain services over a typed bus.
+
+- Invariants enforced throughout: bounded collections with observable eviction, single-point key-material normalization, receive order locked to decrypt → commit → receipt, per-chat and per-sender serialization with lock watchdogs, generate↔relay parity from one builder function.
+
+### Service parity
+
+- 85 real service methods across messages, groups, chats, contacts, presence, privacy, newsletters, business, calls (with the AntiTeleGuard), media, app state, polls and notifications — each documented individually in these docs.
+
+- All 34 content shapes with generate and relay support from a single builder/parser pair, including interactive, carousel, a2ui, buttons, list, product and AI rich responses.
+
+- 39 declared events; 26 wired live in this release, 13 declared as documented debt.
+
+- 103 declared-but-unimplemented methods throw a structured service/unsupported — listed honestly, never stubbed silently.
+
+### New subsystems
+
+- Migration converter — move a legacy auth state to v3 without re-pairing, with a per-component report and an explicit loss matrix.
+
+- BlackBox diagnostics — a bounded, absolutely-redacted flight recorder for events and stanzas.
+
+- Prewarm — schedule the connect cost ahead of the first send, with a fully observable job lifecycle.
+
+### Hardening (audit-driven)
+
+- Group sender-key distribution is encrypted per member and authenticated; plaintext distributions are rejected.
+
+- Media downloads are SSRF-guarded (https + host allowlist), streamed, size-capped and time-bounded end-to-end; uploads fail over across hosts within a bounded attempt budget.
+
+- Pre-key lifecycle: initial upload on registration, serialized minting, and a one-time high-water mark so a consumed pre-key id is never re-issued.
+
+- Retry receipts re-send the original content intact (view-once, message secret, AI label and meta-service label preserved); per-sender receive queues close the first-group-message race.
+
+- Timer options are clamped to the platform timer maximum; content nesting is depth-capped on build and parse; app-state patches validate against a snapshot before mutating state.
+
+### Honest limits of this release
+
+- Proven offline end-to-end (442 tests against the library's own rigs and golden fixtures). A live connection to the production service has not yet been performed; several wire shapes are v3-defined pending that verification — see Limitations .
+
+- Direct-chat theme is the one parity feature not built (wire shape unrecorded). 13 events and 103 methods remain documented debt.
+
+ Earlier releases (2.x and the legacy 1.x line) are documented in the v2 archive .

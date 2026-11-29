@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>App-State Sync — @aunucore/baileys Docs</title>
+<meta name="description" content="The AppStatePatcher: encrypted app-state patches with LT-hash state per collection, ordered application, snapshot resync, and the key-material contract (including the 32-byte cipher key rule)." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/app-state" />
+<meta property="og:title" content="@aunucore/baileys Docs — App-State Sync" />
+<meta property="og:description" content="The AppStatePatcher: encrypted app-state patches with LT-hash state per collection, ordered application, snapshot resync, and the key-material contract (including the 32-byte cipher key rule)." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/app-state" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">App-State Sync</h1>
+<p class="muted">Encrypted state patches with LT-hash bookkeeping — the mechanism behind chats, contacts and settings.</p>
+<p>Account state (chat modifications, contact edits, privacy and settings) is synchronized as encrypted patches against named collections. <code>AppStatePatcher</code> owns the patch mechanics; the domain services build on it.</p>
+<h2>Methods</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>buildPatchNode</code></td><td><code>buildPatchNode(spec: AppStatePatchSpec): BinaryNode</code></td><td>Build the full patch iq node for a spec <i>without sending it</i>. Pure with respect to local state: building consumes no version and folds no hash — only a successful <code>applyPatch</code> advances the collection. The node is a preview: send it through <code>applyPatch</code>, not by hand, or its version will be reused by the next patch. Throws <code>service/requires-app-state-keys</code> when no keys are available</td></tr>
+<tr><td><code>applyPatch</code></td><td><code>applyPatch(spec: AppStatePatchSpec): Promise&lt;void&gt;</code></td><td>Build and send one patch; resolves only after the server answers. Patches to the same collection run in order — two concurrent patches never compute from the same base version — and the local state commits only after the server accepts, so a failed patch never poisons the collection state</td></tr>
+<tr><td><code>collectionState</code></td><td><code>collectionState(collection: string): AppStateCollectionState | undefined</code></td><td>Read-only snapshot of a collection's local LT state (version + 128-byte LT-hash + index/value-MAC map), or undefined when never patched</td></tr>
+<tr><td><code>resyncCollection</code></td><td><code>resyncCollection(collection: string, snapshot: AppStateCollectionState): void</code></td><td>Replace a collection's local LT state with a snapshot the server is known to hold (for example after a snapshot fetch) — the recovery path when the local version is suspected to have diverged. The snapshot is copied in; later patches build on it</td></tr>
+<tr><td><code>hasKeys</code></td><td><code>get hasKeys(): boolean</code></td><td>True when key material is available and patches can be sent</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Start the service</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Dispose the service</td></tr>
+</table>
+<h2>AppStatePatchSpec</h2>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>collection</code></td><td>Collection (patch) name, e.g. <code>regular_low</code></td></tr>
+<tr><td><code>index</code></td><td>Index parts; JSON-encoded verbatim into the patch index</td></tr>
+<tr><td><code>apiVersion</code></td><td>The collection's API version</td></tr>
+<tr><td><code>operation</code></td><td><code>PatchOperation</code>: <code>'SET'</code> or <code>'REMOVE'</code> (wire values 0 and 1)</td></tr>
+<tr><td><code>actionField</code></td><td>The SyncActionValue field number carrying the action (recorded wire facts are exported as <code>SYNC_ACTION_FIELD</code>: star 2, contact 3, mute 4, pin 5, archive 17, markRead 20, clearChat 21, deleteChat 22, favorites 56)</td></tr>
+<tr><td><code>actionInner</code></td><td>Encoded inner action message bytes</td></tr>
+<tr><td><code>timestampMs</code></td><td>Action timestamp in ms; defaults to now</td></tr>
+</table>
+<h2>Key material — AppStateKeysProvider</h2>
+<p>The host supplies keys through an <code>AppStateKeysProvider</code>: <code>keys()</code> returns the <code>AppStateKeyMaterial</code> (<code>keyId</code>, <code>indexKey</code>, <code>valueEncryptionKey</code>, <code>valueMacKey</code>, <code>snapshotMacKey</code>, <code>patchMacKey</code>), and the optional <code>state(collection)</code> returns persisted LT state for a collection (a fresh zero state is used when absent).</p>
+<div class="warn"><b>The cipher key is exactly 32 bytes.</b> <code>valueEncryptionKey</code> feeds an AES-256-CBC cipher, so <code>requireKeys</code> rejects any length other than 32 up front with <code>service/requires-app-state-keys</code> — a 16- or 24-byte key never reaches the cipher as a raw platform <code>RangeError</code>. MAC keys are length-flexible (HMAC accepts any length) and are deliberately not gated.</div><div class="note">The v3 credentials format does not itself carry app-state keys: hosts hold them (or receive them via the migration converter's output) and supply them through the keys provider. See the <a href="/migration">Migration Guide</a>.</div>
+<nav class="pager"><a href="/media">← Media Pipeline</a><a href="/polls">Polls →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

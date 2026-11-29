@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Signal Provider (L3) — @aunucore/baileys Docs</title>
+<meta name="description" content="The SignalProvider contract, the bundled engine provider, the SignalStore interface and the bounded in-memory store — sessions, pre-keys, sender keys and identity trust." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/signal" />
+<meta property="og:title" content="@aunucore/baileys Docs — Signal Provider (L3)" />
+<meta property="og:description" content="The SignalProvider contract, the bundled engine provider, the SignalStore interface and the bounded in-memory store — sessions, pre-keys, sender keys and identity trust." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/signal" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Signal Provider (L3)</h1>
+<p class="muted">End-to-end encryption behind one replaceable contract.</p>
+<p>All Signal-protocol work sits behind the <code>SignalProvider</code> interface. The bundled <code>EngineSignalProvider</code> implements it on a Signal protocol engine dependency (see the package <code>NOTICE</code> for licensing); the engine has no group API, so sender-key (group) cryptography is implemented in-tree against the same store contract. Hosts may substitute their own provider — the client and services only ever see this interface.</p>
+<h2>SignalProvider</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>identityKeyPair</code></td><td><code>identityKeyPair(): Promise&lt;{ publicKey: Uint8Array; privateKey: Uint8Array }&gt;</code></td><td>This device's identity key pair</td></tr>
+<tr><td><code>registrationId</code></td><td><code>registrationId(): Promise&lt;number&gt;</code></td><td>This device's registration id</td></tr>
+<tr><td><code>generatePreKeys</code></td><td><code>generatePreKeys(startId: number, count: number): Promise&lt;PreKeyRecord[]&gt;</code></td><td>Mint one-time pre-keys; ids are validated against the 31-bit key-id range before minting</td></tr>
+<tr><td><code>generateSignedPreKey</code></td><td><code>generateSignedPreKey(keyId: number): Promise&lt;SignedPreKeyRecord&gt;</code></td><td>Mint a signed pre-key</td></tr>
+<tr><td><code>ownPreKeyBundle</code></td><td><code>ownPreKeyBundle(): Promise&lt;OwnPreKeyBundle&gt;</code></td><td>Assemble this device's publishable bundle. Allocation never re-issues a consumed one-time pre-key id: a one-time high-water mark advances past every minted batch (including batches minted before a restart, absorbed from the store)</td></tr>
+<tr><td><code>processPeerBundle</code></td><td><code>processPeerBundle(bundle: PeerPreKeyBundle): Promise&lt;void&gt;</code></td><td>Validate and consume a peer's published bundle to establish a session</td></tr>
+<tr><td><code>encryptForPeer</code></td><td><code>encryptForPeer(peerId: string, plaintext: Uint8Array): Promise&lt;{ kind: CiphertextKind; body: Uint8Array }&gt;</code></td><td>Encrypt to one peer. Ciphertext kinds: <code>'pkmsg'</code> (pre-key message), <code>'msg'</code> (established session), <code>'skmsg'</code> (sender-key message)</td></tr>
+<tr><td><code>decryptFromPeer</code></td><td><code>decryptFromPeer(peerId: string, kind: CiphertextKind, body: Uint8Array): Promise&lt;Uint8Array&gt;</code></td><td>Decrypt from one peer; a successful pre-key decrypt consumes the one-time pre-key</td></tr>
+<tr><td><code>createGroupSession</code></td><td><code>createGroupSession(groupId: string): Promise&lt;{ distribution: Uint8Array; keyId: number }&gt;</code></td><td>Create this device's sender-key session for a group and return its distribution message</td></tr>
+<tr><td><code>processGroupDistribution</code></td><td><code>processGroupDistribution(groupId: string, senderId: string, distribution: Uint8Array): Promise&lt;void&gt;</code></td><td>Install a member's sender-key distribution</td></tr>
+<tr><td><code>encryptForGroup</code></td><td><code>encryptForGroup(groupId: string, plaintext: Uint8Array): Promise&lt;{ keyId: number; body: Uint8Array }&gt;</code></td><td>Encrypt to the group with this device's sender key</td></tr>
+<tr><td><code>decryptFromGroup</code></td><td><code>decryptFromGroup(groupId: string, senderId: string, keyId: number, body: Uint8Array): Promise&lt;Uint8Array&gt;</code></td><td>Decrypt a group message from a member</td></tr>
+</table>
+<p>Provider operations that can race are serialized per key space inside the engine provider: concurrent pre-key mints cannot collide on a key id, and group encrypt/decrypt cannot interleave into a torn sender-key state.</p>
+<h2>UnconnectedSignalProvider</h2>
+<p>The placeholder provider used when no engine is wired: every operation fails with <code>signal/not-connected</code>. It exists so a client can be constructed and inspected before a real provider is attached — cryptographic operations fail loudly, never silently.</p>
+<h2>SignalStore</h2>
+<p>The persistence contract behind the provider. <code>InMemorySignalStore</code> is the bundled implementation; production hosts implement the same interface over durable storage.</p>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>loadIdentity / saveIdentity</code></td><td><code>loadIdentity(): Promise&lt;StoredIdentityKeyPair | undefined&gt;; saveIdentity(pair)</code></td><td>This device's identity key pair</td></tr>
+<tr><td><code>loadRegistrationId / saveRegistrationId</code></td><td><code>loadRegistrationId(): Promise&lt;number | undefined&gt;; saveRegistrationId(id)</code></td><td>This device's registration id</td></tr>
+<tr><td><code>loadPreKey / savePreKey / removePreKey / preKeyIds</code></td><td><code>One-time pre-key records by id</code></td><td>A consumed pre-key is removed after a successful pre-key decrypt</td></tr>
+<tr><td><code>loadSignedPreKey / saveSignedPreKey</code></td><td><code>Signed pre-key records by id</code></td><td></td></tr>
+<tr><td><code>loadSession / saveSession</code></td><td><code>Per-peer session records by peer id</code></td><td></td></tr>
+<tr><td><code>loadPeerIdentity / savePeerIdentity</code></td><td><code>Pinned peer identity public keys by peer id</code></td><td>Trust-on-first-use pinning: a changed peer identity is a <code>signal/identity-changed</code>-class failure at the provider layer, never a silent re-pin</td></tr>
+<tr><td><code>loadSenderKeyState / saveSenderKeyState</code></td><td><code>Sender-key states by &lt;code&gt;own:{group}&lt;/code&gt; / &lt;code&gt;peer:{group}:{sender}&lt;/code&gt; key</code></td><td>A state carries its key id, iteration, chain key, signing keys, skipped message keys and an immutable snapshot of its distribution message</td></tr>
+</table>
+<p><code>InMemorySignalStore</code> is bounded per kind with capacity eviction. Evictions are observable: pass <code>InMemorySignalStoreOptions.onEvict</code> to be notified per eviction (a <code>SignalStoreEviction</code> with <code>kind</code> — <code>'preKey' | 'signedPreKey' | 'session' | 'peerIdentity' | 'senderKey'</code> — and <code>key</code>); the store also keeps per-kind eviction counts (<code>SignalStoreEvictionKind</code>). A throwing hook is swallowed: eviction bookkeeping never breaks a save.</p>
+<h2>parsePeerId</h2>
+<p><code>parsePeerId(peerId)</code> splits a canonical peer id (<code>name</code> or <code>name.device</code>) into its parts; peer ids are the single addressing form used across the provider and store layers.</p>
+
+<nav class="pager"><a href="/migration">← Migration Guide</a><a href="/session">Session & Pairing (L2) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

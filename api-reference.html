@@ -1,175 +1,105 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>API Reference — AunuBaileys Docs</title><meta name="description" content="AunuBaileys export reference: makeWASocket, the store, builders, AunuAntiBan, AunuHandler, and the extra socket methods from v1.0.3."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/api-reference"><meta property="og:title" content="AunuBaileys Docs — API Reference"><meta property="og:description" content="AunuBaileys export reference: makeWASocket, the store, builders, AunuAntiBan, AunuHandler, and the extra socket methods from v1.0.3."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/api-reference"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
-<h1 class="page">API Reference</h1>
-<p class="muted">Every name on this page is a verified export of the current <code>@aunucore/baileys</code> release.</p>
-
-<h2>Core exports</h2>
-<table>
-<tr><th>Export</th><th>Kind</th><th>Notes</th></tr>
-<tr><td><code>makeWASocket</code> (default)</td><td>function</td><td>Creates a multi-device WhatsApp socket</td></tr>
-<tr><td><code>useMultiFileAuthState(folder)</code></td><td>async function</td><td>Folder-based session → <code>{ state, saveCreds }</code></td></tr>
-<tr><td><code>makeInMemoryStore(config?)</code></td><td>function</td><td>The in-memory store (restored by AunuBaileys)</td></tr>
-<tr><td><code>DisconnectReason</code></td><td>enum</td><td>Disconnect reasons, e.g. <code>loggedOut</code></td></tr>
-<tr><td><code>PHONENUMBER_MCC</code></td><td>object</td><td>Phone country-code table (legacy export)</td></tr>
-<tr><td><code>processedMessages</code></td><td>—</td><td>Compatibility export for older scripts</td></tr>
-<tr><td><code>initInMemoryKeyStore()</code></td><td>function</td><td>In-memory key store (compatibility export)</td></tr>
-</table>
-
-<h2>AunuCore exports</h2>
-<table>
-<tr><th>Export</th><th>Since</th><th>Notes</th></tr>
-<tr><td><code>AunuAntiBan</code> / <code>wrapAntiBan</code></td><td>1.0.5</td><td>Account-protection layer — <a href="/antiban">dedicated page</a></td></tr>
-<tr><td><code>classifyDisconnect</code> / <code>RateLimiter</code> / <code>gaussianJitter</code></td><td>1.0.5</td><td>AntiBan support components</td></tr>
-<tr><td><code>Button</code> (aliases <code>Buttons</code>, <code>ButtonBuilder</code>)</td><td>1.0.4</td><td>Native-flow button builder</td></tr>
-<tr><td><code>ButtonV2</code> (alias <code>ListButton</code>)</td><td>1.0.4</td><td>Button + list builder</td></tr>
-<tr><td><code>Carousel</code> (alias <code>CarouselBuilder</code>)</td><td>1.0.4</td><td>Card carousel builder</td></tr>
-<tr><td><code>AIRich</code> (aliases <code>AiRich</code>, <code>RichResponse</code>)</td><td>1.0.4</td><td>AI-style rich response builder</td></tr>
-<tr><td><code>Toolkit</code> (alias <code>Tools</code>)</td><td>1.0.4</td><td>Static button &amp; list helpers</td></tr>
-<tr><td><code>AunuHandler</code></td><td>1.0.3</td><td>Ergonomic socket wrapper (<code>send</code>/<code>reply</code>/<code>react</code>/<code>sendInteractive</code>/<code>newsletterId</code>)</td></tr>
-</table>
-
-<h2>Extra socket methods</h2>
-<table>
-<tr><th>Method</th><th>Since</th><th>Notes</th></tr>
-<tr><td><code>sock.aunuHandler</code></td><td>1.0.3</td><td>A ready-to-use <code>AunuHandler</code> instance on every socket</td></tr>
-<tr><td><code>sock.registerSocketEndHandler(fn)</code></td><td>1.0.3</td><td>Register a callback for when the socket ends</td></tr>
-<tr><td><code>sock.fetchAccountReachoutTimelock()</code></td><td>1.0.3</td><td>Check the account's reachout timelock status</td></tr>
-<tr><td><code>sock.fetchNewChatMessageCap()</code></td><td>1.0.3</td><td>Check the account's new-chat message cap</td></tr>
-<tr><td><code>sock.requestPairingCode(phone)</code></td><td>upstream</td><td>Request a pairing code for a number (international format, no +)</td></tr>
-<tr><td><code>sock.ev.destroy()</code></td><td>1.0.4</td><td>Cleanly destroy the event emitter</td></tr>
-</table>
-
-<h2>Experimental features (AunuBaileys-only)</h2>
-<p>Thirty socket methods that exist only in AunuBaileys. They attach automatically to every socket returned by <code>makeWASocket</code> and are <b>experimental</b> — semantics may change in any release. Full signatures ship in the package types (<code>lib/Socket/aunu-experimental.d.ts</code>).</p>
-<table>
-<tr><th>Method</th><th>Since</th><th>Notes</th></tr>
-<tr><td><code>sock.aunuWatermark(text, tag)</code> / <code>aunuReadWatermark</code> / <code>aunuStripWatermark</code></td><td>1.0.47</td><td>Hide a short tag inside message text as zero-width characters (leak tracing); the visible text is unchanged. Root utils: <code>encodeWatermark</code>/<code>appendWatermark</code>/<code>extractWatermark</code>/<code>stripWatermark</code></td></tr>
-<tr><td><code>sock.aunuHumanSend(jid, content, options?)</code></td><td>1.0.47</td><td>Shows "composing" for a typing duration derived from the text length, then sends</td></tr>
-<tr><td><code>sock.aunuSchedule(jid, content, when, options?)</code> / <code>aunuCancelScheduled(id)</code> / <code>aunuListScheduled()</code></td><td>1.0.47</td><td>Scheduled sends (ms delay or Date); in-memory, lost on restart</td></tr>
-<tr><td><code>sock.aunuSelfDestruct(jid, content, seconds, options?)</code> / <code>aunuCancelSelfDestruct(messageId)</code></td><td>1.0.47</td><td>Send, then revoke for everyone after N seconds</td></tr>
-<tr><td><code>sock.aunuDoctor()</code></td><td>1.0.47</td><td>One structured health snapshot: bundled WA version, registration, transport, known LID pairs, pending timers</td></tr>
-<tr><td><code>sock.aunuPersonalTagAll(groupJid, options?)</code></td><td>1.0.49</td><td>One card per group member carrying <b>that member's own</b> profile picture and name, mentioning exactly them — see the example below</td></tr>
-<tr><td><code>sock.aunuCard(jid, options?)</code></td><td>1.0.50</td><td>Interactive photo card: the header photo does not open as a normal photo; title/text sit fused below it; divider-separated buttons (reply/url/copy/call). <code>likeDislike: true</code> adds 👍/👎 buttons (1.0.52)</td></tr>
-<tr><td><code>sock.aunuFakeQuote(jid, content, quote)</code></td><td>1.0.50</td><td>Send any content carrying a fabricated quoted message, as if replying to someone</td></tr>
-<tr><td><code>sock.aunuTypewriter(jid, text, options?)</code></td><td>1.0.50</td><td>Typing effect: the message is sent in growing pieces by editing it on an interval until the full text stands</td></tr>
-<tr><td><code>sock.aunuReactSequence(jid, key, emojis, options?)</code></td><td>1.0.50</td><td>Cycle reactions on one message (an animation effect)</td></tr>
-<tr><td><code>sock.aunuPostStatus(text, options?)</code></td><td>1.0.50</td><td>Styled text status (background colour + font) in one call</td></tr>
-<tr><td><code>sock.aunuPersonalCard(jid, targetJid, options?)</code></td><td>1.0.50</td><td>The one-person form of personalised tag-all: an own-profile-picture + name card for a single target, into a chat or as a DM</td></tr>
-<tr><td><code>sock.aunuSideText(jid, options)</code></td><td>1.0.53</td><td>Text with a small picture at the side: a name beside the picture, the chat under the name. Picture variants: a real profile picture (<code>profileOf</code>), a caller image, the built-in grey "deleted account" avatar (<code>deletedProfile: true</code>), or none</td></tr>
-<tr><td><code>sock.aunuGhostMention(jid, content, options?)</code></td><td>1.0.53</td><td>Mention every group member invisibly — notifications fire for all, the text shows no @ pile-up</td></tr>
-<tr><td><code>sock.aunuFakeForward(jid, content, options?)</code></td><td>1.0.53</td><td>The forwarded look: isForwarded with a high forwarding score and optional channel attribution</td></tr>
-<tr><td><code>sock.aunuVanish(jid, content, duration, options?)</code></td><td>1.0.55</td><td>Send with a custom per-message disappearing timer (native expiry, no tombstone) — seconds or '30s'/'5m'/'2h'/'7d'</td></tr>
-<tr><td><code>sock.aunuTrapImage(jid, options)</code></td><td>1.0.56</td><td>Trap image: the preview thumbnail is a decoy picture, the photo that opens is a different one</td></tr>
-<tr><td><code>sock.aunuFakeVN(jid, options)</code></td><td>1.0.56</td><td>Voice note claiming a fake duration (default 3600s) with a full generated waveform</td></tr>
-<tr><td><code>sock.aunuGhostMessage(jid, options?)</code></td><td>1.0.56</td><td>A bubble that renders completely empty, optionally hiding a watermark tag</td></tr>
-<tr><td><code>sock.aunuPromoCode(jid, options)</code></td><td>1.0.56</td><td>Promo-code card with a built-in tap-to-copy button carrying the code</td></tr>
-<tr><td><code>sock.aunuFakeDoc(jid, options)</code></td><td>1.0.57</td><td>Document displaying a fake size (default 2 GB) and page count (default 9,999)</td></tr>
-<tr><td><code>sock.aunuFakeVideo(jid, options)</code></td><td>1.0.57</td><td>Video claiming a fake duration (default 3600s) with a decoy thumbnail</td></tr>
-<tr><td><code>sock.aunuFakeLocation(jid, options?)</code></td><td>1.0.57</td><td>Location card whose name, address, photo and coordinates are all invented</td></tr>
-<tr><td><code>sock.aunuFakeAlbum(jid, options)</code></td><td>1.0.57</td><td>Album header claiming more items than are sent — even a phantom album with zero items</td></tr>
-<tr><td><code>sock.aunuWordReact(jid, key, text)</code></td><td>1.0.57</td><td>A reaction containing a word instead of an emoji</td></tr>
-<tr><td><code>sock.aunuBotSteps(jid, first, options?)</code></td><td>1.0.58</td><td>AI-bot step-progress message (steps behind "view details"), updated in place via step()/done()</td></tr>
-<tr><td><code>sock.aunuSendSpoiler(jid, content, options?)</code></td><td>1.0.71</td><td>Any content wrapped in <code>spoilerMessage</code> with <code>contextInfo.isSpoiler</code> — renders blurred until tapped</td></tr>
-<tr><td><code>sock.aunuSendGroupStatus(jid, content, options?)</code></td><td>1.0.71</td><td>Any content wrapped in <code>groupStatusMessageV2</code> — a status/story posted into a group</td></tr>
-<tr><td><code>sock.aunuSendA2UI(jid, widget, options?)</code></td><td>1.0.71</td><td>Declarative A2UI widget (Text/Image/Video/Button/Card/Column/Row) as an interactive message carrying <code>bloksWidget</code>; build widgets with <code>AunuA2UI</code></td></tr>
-<tr><td><code>sock.aunuSendEmojiSticker(jid, emoji, options?)</code></td><td>2.3.0</td><td>An emoji sent as a 512x512 WebP sticker — a large emoji, but delivered as a sticker (Twemoji asset + the existing optional image library; no new hard dependency)</td></tr>
-</table>
-
-<h3>Emoji as a sticker</h3>
-<p><code>sock.aunuSendEmojiSticker(jid, emoji, options?)</code> sends an emoji as a 512x512 WebP sticker — a large emoji, but delivered as a sticker. <code>options</code>: <code>quoted</code>, <code>messageOptions</code>, <code>assetBaseUrl</code>, <code>fetcher</code> (custom fetch hook), <code>renderer</code> / <code>converter</code> (custom image converter; the built-in path uses the existing optional image library — sharp, <code>@napi-rs/image</code>, or jimp — no new hard dependency). The default asset source is the Twemoji CDN (network required unless <code>fetcher</code> or <code>assetBaseUrl</code> is overridden). Invalid emoji or JID -&gt; Boom 400; no image converter available -&gt; Boom 501; asset fetch failure -&gt; Boom 502.</p>
-
-<h3>Personalised tag-all — every member sees themselves</h3>
-<pre><code><span class="tok-k">await</span> sock.aunuPersonalTagAll(groupJid, {
-  text: <span class="tok-s">'Halo {name} 👋'</span>,   <span class="tok-c">// placeholders: {name} {number} {mention} {jid}</span>
-  getName: (jid) =&gt; store.contacts[jid]?.name,
-  delayMs: 1500, maxMembers: 30     <span class="tok-c">// anti-spam pacing + cap</span>
-})</code></pre>
-
-<h3>Photo card with like/dislike buttons</h3>
-<pre><code><span class="tok-k">await</span> sock.aunuCard(jid, {
-  title: <span class="tok-s">'Judul / Nama'</span>,
-  text: <span class="tok-s">'Tulisan menyatu di bawah foto.'</span>,
-  image,                    <span class="tok-c">// Buffer or { url } — the header photo, not openable</span>
-  likeDislike: <span class="tok-k">true</span>,      <span class="tok-c">// 👍 Suka / 👎 Tidak Suka buttons under the card (1.0.52)</span>
-  buttons: [{ type: <span class="tok-s">'url'</span>, displayText: <span class="tok-s">'Dokumentasi'</span>, url: <span class="tok-s">'https://docsjs.aunucore.eu.cc'</span> }]
-})</code></pre>
-<p class="muted">Button taps return to the bot as interactive button replies carrying the ids <code>aunu_like</code> / <code>aunu_dislike</code> (overridable via <code>likeId</code>/<code>dislikeId</code>), so votes can be counted.</p>
-
-<h3>Invisible watermark</h3>
-<pre><code><span class="tok-k">const</span> tagged = sock.aunuWatermark(<span class="tok-s">'halo semua'</span>, <span class="tok-s">'my-bot'</span>)
-sock.aunuReadWatermark(tagged)   <span class="tok-c">// -&gt; 'my-bot'</span></code></pre>
-
-<h2>Extra message content types</h2>
-<table>
-<tr><th>Content field</th><th>Since</th><th>Notes</th></tr>
-<tr><td><code>stickerPack: { stickers, cover, name?, publisher?, packId?, description? }</code></td><td>1.0.2</td><td>A complete sticker pack</td></tr>
-<tr><td><code>album: AnyMessageContent[]</code></td><td>1.0.2</td><td>A grouped photo/video album</td></tr>
-<tr><td><code>ai: true</code></td><td>1.0.2</td><td>AI label — companion to any content, private chats only</td></tr>
-</table>
-
-<h2>Signal repository extras &amp; guarantees</h2>
-<table>
-<tr><th>Item</th><th>Since</th><th>Notes</th></tr>
-<tr><td><code>signalRepository.deleteSession(jid)</code></td><td>1.0.14</td><td>Drop one stored E2E session (used by the decrypt self-heals)</td></tr>
-<tr><td><code>signalRepository.deleteSenderKey(group, authorJid)</code></td><td>1.0.17</td><td>Drop one group sender key</td></tr>
-<tr><td><code>parseRetryReceiptSession(node)</code> / <code>injectE2ESession</code></td><td>1.0.18</td><td>Retry receipts carry a session bundle that is injected directly instead of re-fetched</td></tr>
-<tr><td><code>signalRepository.migrateSession(fromJid, toJid)</code></td><td>1.0.51</td><td>Move a stored session record to another address form (PN → LID); never overwrites an existing target. Fires automatically when a PN↔LID pair is learned, and for the account's own session on connect</td></tr>
-<tr><td><code>isUnrecoverableSessionError(text)</code> / <code>isBadMacError(text)</code></td><td>1.0.46 / 1.0.48</td><td>Decrypt-error classifiers behind the <code>messages.decrypt-failure</code> event's <code>errorClass</code></td></tr>
-<tr><td><code>makeLIDStore()</code> / <code>sock.aunuLid</code></td><td>1.0.9</td><td>The auto-learning LID ↔ phone-number identity store</td></tr>
-<tr><td><code>extractLIDPairsFromKey(key)</code></td><td>2.4.0</td><td>Classifies the (PN, LID) pairs a decoded message key carries — the same helper the socket uses to learn pairs from live traffic</td></tr>
-<tr><td><code>sock.sendPollVote(jid, vote)</code> / <code>encryptPollVote(options)</code></td><td>2.5.0</td><td>Send a vote on an existing poll — AES-GCM over the sha256 of each selected option, keyed exactly like the receiver's decryptPollVote, so a vote we send decrypts on the other side</td></tr>
-<tr><td><code>getMeParticipant(targetJid, userJid, userJidLid?)</code> / <code>getQuotedParticipant(quoted, jid, userJid, userJidLid?)</code></td><td>2.5.0</td><td>Resolve our own participant in the destination chat's addressing namespace (LID chats carry our LID, PN chats our phone number)</td></tr>
-<tr><td><code>useNyxAuthState(folder, options?)</code> / <code>exportSessionBackup(folder, opts?)</code> / <code>importSessionBackup(folder, backup, opts?)</code></td><td>2.6.0</td><td>Opt-in auth state with atomic writes, .bak auto-restore, corrupt-file quarantine and encrypted session backup export/import (scrypt + AES-256-GCM)</td></tr>
-<tr><td><code>PresenceTracker</code> / <code>monitorPresence(sock, opts?)</code> / <code>createPresenceTracker(opts?)</code></td><td>2.6.0</td><td>Optional host-side presence tracker, rewritten from spec — presence subscriptions, staleness sweeps and timezone-aware formatting</td></tr>
-<tr><td><code>uploadWithFetch(url, opts?)</code></td><td>2.6.0</td><td>Fetch-based media upload path (public export): same-origin redirect allowlist, relative-redirect query preservation, crash-proof Location parsing</td></tr>
-<tr><td><code>favicon</code> on text content / <code>deleteStarred</code> on clearChat</td><td>2.6.0</td><td>Link previews can carry a favicon upload; clearing a chat can keep starred messages when deleteStarred is false</td></tr>
-<tr><td><code>sock.sendSoundSticker(jid, content, options?)</code> / <code>stickerAudio</code> content</td><td>2.7.0</td><td>Audio ("sound") stickers: the sticker WebP EXIF carries the audio's <code>"sound-sha256"</code> (StickerMessage field 26); helper <code>addSoundSha256ToStickerWebP</code></td></tr>
-<tr><td><code>renderWhatsApp(nodes)</code></td><td>2.7.0</td><td>Formatted-text AST (bold/italic/code/link/mention) rendered to WhatsApp text, with a mention collector</td></tr>
-<tr><td><code>CallSignalingTracker</code> / <code>monitorCallSignaling(sock, opts?)</code> / <code>createCallSignalingTracker(opts?)</code> / <code>parseSdp(sdp)</code></td><td>2.7.0</td><td>Call-signaling layer (clean-room from spec): inbound call stanzas surface as <code>call.*</code> events and are tracked; no VoIP media</td></tr>
-<tr><td><code>sock.syncSignalSession(jid, options?)</code></td><td>2.7.0</td><td>Targeted Signal session rebuild with <code>force</code> / <code>reasonIdentity</code> options</td></tr>
-<tr><td><code>sock.groupAcceptInviteWithStatus(code)</code></td><td>2.7.0</td><td>Group join via invite with a structured result — joins that need admin approval come back as pending instead of a bare success</td></tr>
-<tr><td><code>SocketConfig.history.sink</code> / <code>streamHistorySyncToSink</code></td><td>2.7.0</td><td>Streaming sink for history sync: each history item is delivered to the host callback as it is processed</td></tr>
-<tr><td><code>sendMessage({ interactive })</code> / <code>sock.aunuCard(jid, card)</code></td><td>2.7.1</td><td>Interactive messages restored: native-flow buttons and carousels; the relay attaches the <code>&lt;biz&gt;</code> companion node so cards render on the recipient client (HB-500)</td></tr>
-<tr><td><code>sendMessage({ a2ui })</code> / <code>sock.aunuSendA2UI(jid, payload)</code></td><td>2.7.1</td><td>A2UI widgets restored (<code>bloksWidget</code>), with <code>singleScreen</code> support and the <code>interactiveAsTemplate</code> wrap (HB-500)</td></tr>
-<tr><td><code>sock.aunuSendChatTheme(jid, setting)</code></td><td>2.8.0</td><td>Set or clear a per-chat theme: relays a <code>protocolMessage</code> of type 34 (CHAT_THEME_SETTING) carrying a validated <code>ChatThemeSetting</code> (solid color / stock image / color scheme / clear)</td></tr>
-<tr><td><code>sock.aunuSendHD(jid, content)</code> / <code>hd?: boolean</code></td><td>2.8.0</td><td>HD previews: image/video content can request a 200px thumbnail (default stays 32px); media bytes are never re-encoded (D-1103)</td></tr>
-<tr><td><code>buildAIRichTagCard(spec)</code> / <code>sock.aunuSendAIRichTagCard(jid, spec)</code></td><td>2.8.0</td><td>AI rich-tag cards: a rich response in a <code>botForwardedMessage</code> envelope whose <code>botMetadata</code> carries the model name override, invoker jid, and validated capability metadata (D-1108)</td></tr>
-<tr><td><code>mex.notification</code> event</td><td>2.8.0</td><td>Unrecognized MEX notifications are re-emitted as a typed event instead of being dropped (D-1106-A)</td></tr>
-<tr><td><code>stickerAudio</code> options: <code>ptt?: boolean</code> / <code>maxSeconds?: number</code></td><td>2.9.0</td><td>Sound stickers: <code>ptt</code> passes through to the nested audio message, and <code>maxSeconds</code> caps the sticker audio duration with Boom 400 validation (D-1081-A)</td></tr>
-</table>
-<ul>
-<li><b>Key-store commit failures throw</b> (1.0.51): transaction commits retry, and if every retry fails the error propagates instead of silently discarding mutations the in-memory ratchet already applied.</li>
-<li><b>Hosted devices are skipped</b> (1.0.51): device <code>:99</code> (hosted / Cloud-API companions) never enters the send device list — libsignal rejects it as a non-hosted JID.</li>
-<li><b>Decrypt failures self-heal</b> (1.0.14–1.0.17, 1.0.46, 1.0.48): session-layer failures reset the E2E session immediately; Bad MAC resets both layers at the strike limit — see <a href="/troubleshooting">Troubleshooting</a>.</li>
-</ul>
-
-<h2>Complete export index — low-level &amp; internal names</h2>
-<p>The package root re-exports its whole <code>Utils</code> / <code>WABinary</code> / <code>WAUSync</code> / <code>Defaults</code> barrels, so the names below are all importable from <code>@aunucore/baileys</code> even though most are building blocks rather than headline API. They are indexed here for completeness, grouped by family — but treat them as <b>low-level: no stability guarantee</b>, internals may change in any release. The supported surface is everything documented on the topical pages.</p>
-<table>
-<tr><th>Exports</th><th>Family</th></tr>
-<tr><td><code>DEFAULT_CONNECTION_CONFIG</code>, <code>DEFAULT_ORIGIN</code>, <code>DEF_MEDIA_HOST</code>, <code>DEF_TAG_PREFIX</code>, <code>DEF_CALLBACK_PREFIX</code>, <code>PHONE_CONNECTION_CB</code>, <code>NOISE_WA_HEADER</code>, <code>NOISE_MODE</code>, <code>KEY_BUNDLE_TYPE</code>, <code>DICT_VERSION</code>, <code>WA_CERT_DETAILS</code>, <code>WA_ADV_ACCOUNT_SIG_PREFIX</code>, <code>WA_ADV_DEVICE_SIG_PREFIX</code>, <code>WA_ADV_HOSTED_ACCOUNT_SIG_PREFIX</code>, <code>WA_ADV_HOSTED_DEVICE_SIG_PREFIX</code>, <code>XWAPaths</code>, <code>WAJIDDomains</code>, <code>WEB_EVENTS</code>, <code>WEB_GLOBALS</code>, <code>QueryIds</code>, <code>USYNC_FEATURES</code>, <code>FLAG_BYTE</code>, <code>FLAG_EVENT</code>, <code>FLAG_EXTENDED</code>, <code>FLAG_FIELD</code>, <code>FLAG_GLOBAL</code>, <code>BinaryInfo</code></td><td>Protocol constants from <code>Defaults</code> and the WAM layer: stanza prefixes, Noise handshake constants, ADV signature prefixes, JID domain tables, Mex query ids and WAM flag bytes</td></tr>
-<tr><td><code>SERVER_ERROR_CODES</code>, <code>UNAUTHORIZED_CODES</code>, <code>NACK_REASONS</code>, <code>RetryReason</code>, <code>ACCOUNT_RESTRICTED_TEXT</code>, <code>MISSING_KEYS_ERROR_TEXT</code>, <code>NO_MESSAGE_FOUND_ERROR_TEXT</code>, <code>DECRYPTION_RETRY_CONFIG</code>, <code>PLACEHOLDER_MAX_AGE_SECONDS</code>, <code>MAX_SYNC_ATTEMPTS</code>, <code>MIN_PREKEY_COUNT</code>, <code>STATUS_EXPIRY_SECONDS</code>, <code>UPLOAD_TIMEOUT</code>, <code>DEFAULT_CACHE_TTLS</code>, <code>TimeMs</code>, <code>URL_REGEX</code></td><td>Error/retry vocabulary and numeric limits shared across the socket: disconnect and NACK code tables, retry configuration, cache TTLs and timeout constants</td></tr>
-<tr><td><code>WAMessageStatus</code>, <code>WAMessageStubType</code>, <code>WAMessageAddressingMode</code>, <code>SyncState</code>, <code>CompanionWebClientType</code>, <code>ReachoutTimelockEnforcementType</code>, <code>NewChatMessageCappingStatusType</code>, <code>NewChatMessageCappingOTEStatusType</code>, <code>NewChatMessageCappingMVStatusType</code>, <code>WA_DEFAULT_EPHEMERAL</code>, <code>CALL_AUDIO_PREFIX</code>, <code>CALL_VIDEO_PREFIX</code>, <code>MEDIA_KEYS</code>, <code>MEDIA_HKDF_KEY_MAPPING</code></td><td>Runtime enums and lookup tables from the type layer: message status/stub/addressing enums, the capping enums behind <code>message-capping.update</code>, call-link prefixes and the media HKDF key map</td></tr>
-<tr><td><code>DEFAULT_BAN_BURST_THRESHOLD</code>, <code>DEFAULT_BAN_BURST_WINDOW_MS</code>, <code>DEFAULT_BAN_COOLDOWN_MS</code>, <code>DEFAULT_BAN_GUARD_FILENAME</code>, <code>resolveBanSentinelOption</code></td><td>BanSentinel defaults and config resolution — see <a href="/session-health">Session Health &amp; Guards</a></td></tr>
-<tr><td><code>aesEncrypt</code>, <code>aesDecrypt</code>, <code>aesEncryptGCM</code>, <code>aesDecryptGCM</code>, <code>aesEncryptCTR</code>, <code>aesDecryptCTR</code>, <code>aesEncrypWithIV</code> <i>(sic — the export name really is spelled this way)</i>, <code>aesDecryptWithIV</code>, <code>hkdf</code>, <code>hkdfInfoKey</code>, <code>hmacSign</code>, <code>md5</code>, <code>signedKeyPair</code>, <code>bytesToCrockford</code>, <code>writeRandomPadMax16</code>, <code>unpadRandomMax16</code></td><td>Crypto primitives the media, pairing and Signal layers are composed of (AES modes, HKDF, HMAC, MD5, Noise padding)</td></tr>
-<tr><td><code>decodeBinaryNode</code>, <code>binaryNodeToString</code>, <code>getBinaryNodeChild</code>, <code>getBinaryNodeChildren</code>, <code>getBinaryNodeChildString</code>, <code>getBinaryNodeChildBuffer</code>, <code>getBinaryNodeChildUInt</code>, <code>getAllBinaryNodeChildren</code>, <code>getBinaryNodeMessages</code>, <code>reduceBinaryNodeToDictionary</code>, <code>stanzaInfo</code>, <code>isLidJid</code>, <code>isPnJid</code>, <code>isHostedLidJid</code>, <code>isHostedPnJid</code>, <code>getServerFromDomainType</code></td><td><code>WABinary</code> node accessors and JID-form predicates — prefer these typed accessors over indexing raw node content. See <a href="/lid-identity">LID &amp; Identity</a> for the JID helper family</td></tr>
-<tr><td><code>USyncUser</code>, <code>USyncContactProtocol</code>, <code>USyncDeviceProtocol</code>, <code>USyncDisappearingModeProtocol</code>, <code>USyncStatusProtocol</code>, <code>USyncPictureProtocol</code>, <code>USyncUsernameProtocol</code>, <code>USyncBusinessProtocol</code>, <code>USyncFeatureProtocol</code>, <code>USyncSidelistProtocol</code>, <code>USyncTextStatusProtocol</code></td><td>The USync query protocol classes behind <code>executeUSyncQuery</code> (device lists, contacts, status, pictures, usernames, …)</td></tr>
-<tr><td><code>MAX_IMAGE_PIXELS</code>, <code>assertImageWithinPixelLimit</code>, <code>assertMediaContent</code>, <code>aunuScanStreamable</code>, <code>getAudioDuration</code>, <code>getAudioWaveform</code>, <code>getHttpStream</code>, <code>getHttpStreamResponse</code>, <code>safeHttpGet</code>, <code>SafeFetchError</code>, <code>SAFE_FETCH_DEFAULTS</code>, <code>getImageProcessingLibrary</code>, <code>readImageDimensions</code>, <code>getRawMediaUploadData</code>, <code>getWAUploadToServer</code>, <code>uploadWithNodeHttp</code>, <code>mediaMessageSHA256B64</code>, <code>encodeBase64EncodedStringForUpload</code>, <code>prepareStickerPackMessage</code>, <code>downloadExternalBlob</code>, <code>sanitizeMediaTimeoutMs</code>, <code>isMediaAbortError</code></td><td>Media plumbing: upload/download helpers, the SSRF-safe fetch (<code>safeHttpGet</code>), image pixel limits and audio waveform/duration helpers — the machinery behind the <a href="/media">Media</a> page</td></tr>
-<tr><td><code>makeLtHashGenerator</code>, <code>newLTHashState</code>, <code>LT_HASH_ANTI_TAMPERING</code>, <code>ensureLTHashStateVersion</code>, <code>decodeSyncdPatch</code>, <code>decodeSyncdSnapshot</code>, <code>decodeSyncdMutations</code>, <code>encodeSyncdPatch</code>, <code>extractSyncdPatches</code>, <code>chatModificationToAppPatch</code>, <code>processSyncAction</code>, <code>downloadExternalPatch</code>, <code>isAppStateSyncIrrecoverable</code>, <code>storeTcTokensFromHistorySync</code></td><td>App-state sync internals: LT-hash state, syncd patch/snapshot codecs and mutation processing — see <a href="/app-state-history">App State &amp; History Sync</a></td></tr>
-<tr><td><code>downloadAndProcessHistorySyncNotification</code>, <code>downloadHistory</code>, <code>processHistoryMessage</code>, <code>getHistoryMsg</code>, <code>HISTORY_SYNC_PAUSED_TIMEOUT_MS</code>, <code>PROCESSABLE_HISTORY_TYPES</code></td><td>History-sync pipeline: notification download, chunk processing and the sync-type filter table</td></tr>
-<tr><td><code>MessageRetryManager</code>, <code>decryptMessageNode</code>, <code>decodeMediaRetryNode</code>, <code>decryptMediaRetryData</code>, <code>encryptMediaRetryRequest</code>, <code>getStatusCodeForMediaRetry</code>, <code>extractE2ESessionFromRetryReceipt</code>, <code>parseAndInjectE2ESessions</code>, <code>aggregateMessageKeysNotFromMe</code>, <code>updateMessageWithReceipt</code>, <code>updateMessageWithReaction</code>, <code>updateMessageWithEventResponse</code>, <code>sentMessageCacheFor</code>, <code>extractAddressingContext</code>, <code>getDecryptionJid</code>, <code>getKeyAuthor</code>, <code>isMissingKeyError</code></td><td>Receive-path and retry machinery: the retry manager class, media-retry codecs, retry-receipt session injection and message-update appliers</td></tr>
-<tr><td><code>configureSuccessfulPairing</code>, <code>buildPairingQRData</code>, <code>derivePairingCodeKey</code>, <code>encodeSignedDeviceIdentity</code>, <code>createSignalIdentity</code>, <code>generateRegistrationId</code>, <code>getPreKeys</code>, <code>xmppPreKey</code>, <code>xmppSignedPreKey</code>, <code>transferDevice</code>, <code>handleIdentityChange</code>, <code>assertMeId</code>, <code>getDevice</code>, <code>getPlatformId</code>, <code>getCompanionPlatformId</code>, <code>getCompanionWebClientType</code>, <code>isBlockedAddress</code>, <code>isWABusinessPlatform</code></td><td>Pairing, registration and identity helpers: pairing-code key derivation, signed device identity encoding, pre-key XMPP shaping and companion-platform detection</td></tr>
-<tr><td><code>AUNU_VIEW_ONCE_KEYS</code>, <code>parseAunuViewOnce</code>, <code>wrapAunuViewOnce</code>, <code>unwrapAunuViewOnce</code>, <code>canWrapAunuViewOnce</code>, <code>isAunuViewOnceContent</code>, <code>getAunuViewOnceTarget</code>, <code>aunuViewOnceInnerType</code>, <code>decodeAunuE2eRekeyPayload</code>, <code>prepareHtmlMessage</code>, <code>prepareRichHtmlMessage</code>, <code>buildRichHtmlScreen</code>, <code>buildFoaHtmlSection</code>, <code>wrapToBotForwardedMessage</code>, <code>getBotMessageSecret</code>, <code>setBotMessageSecret</code>, <code>decodeDecryptedMsmsgMessage</code>, <code>decryptMsmsgBotMessage</code>, <code>encodeNewsletterMessage</code>, <code>buildAunuImageUrl</code>, <code>buildAunuMapMetadata</code>, <code>DELETED_PROFILE_PNG_BASE64</code>, <code>AUNU_BUG_GUARD_LIMITS</code>, <code>AUNU_SCAM_SIGNAL_RULES</code>, <code>createIgnoreFilter</code></td><td>Aunu helper families: the view-once toolkit, rich/HTML message preparation, Meta AI (msmsg) decoding, the bug-guard and scam-signal rule tables, and the ignore-filter factory — see <a href="/session-health">Session Health &amp; Guards</a> and <a href="/receiving-internals">Receiving Internals</a></td></tr>
-<tr><td><code>generateMessageID</code>, <code>generateMessageIDV2</code>, <code>generateMdTagPrefix</code>, <code>generateParticipantHashV2</code>, <code>generateLinkPreviewIfRequired</code>, <code>fetchLatestWaWebVersion</code>, <code>makeNoiseHandler</code>, <code>encodeWAM</code>, <code>encodeWAMessage</code>, <code>buildAckStanza</code>, <code>buildGroupCallStanza</code>, <code>buildGroupCallCancelStanza</code>, <code>getCallStatusFromNode</code>, <code>getStatusFromReceiptType</code>, <code>normalizedTypeForStatus</code>, <code>bindWaitForConnectionUpdate</code>, <code>bindWaitForEvent</code>, <code>readAndEmitEventStream</code>, <code>createGuardedLookup</code>, <code>delayCancellable</code>, <code>debouncedTimeout</code>, <code>destroyQuietly</code>, <code>trimUndefined</code>, <code>toNumber</code>, <code>toReadable</code>, <code>unixTimestampSeconds</code>, <code>hasNonNullishProperty</code>, <code>isStringNullOrEmpty</code>, <code>extractUrlFromText</code>, <code>waChatKey</code>, <code>waMessageID</code>, <code>waLabelAssociationKey</code></td><td>Generic utilities and stanza builders: id/tag generation, WAM encoding, ack/call stanza builders, event-wait binders, timing helpers and the store's key functions</td></tr>
-</table>
-
-<h2>Connection core (v1.0.3)</h2>
-<table>
-<tr><th>Item</th><th>Value</th></tr>
-<tr><td>WhatsApp Web version</td><td><code>2.3000.1043857760</code></td></tr>
-<tr><td>Pre-keys at registration</td><td>812 (optimized upload, 30-second timeout since 1.0.2)</td></tr>
-<tr><td>WebSocket</td><td>Per-message deflate off, 100 MB max payload</td></tr>
-<tr><td>Browser presets</td><td><code>Browsers.android</code> available (1.0.4), alongside the upstream presets</td></tr>
-</table>
-  <nav class="pager"><a href="/migration">← Migration Guide</a><a href="/changelog">Changelog →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+</script>
+<title>API Reference — Every Export — @aunucore/baileys Docs</title>
+<meta name="description" content="Every export of @aunucore/baileys v3: the 77 root exports, all seven subpaths (./codec, ./transport, ./session, ./signal, ./bus, ./diagnostics, ./migration) and the services namespace." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/api-reference" />
+<meta property="og:title" content="@aunucore/baileys Docs — API Reference — Every Export" />
+<meta property="og:description" content="Every export of @aunucore/baileys v3: the 77 root exports, all seven subpaths (./codec, ./transport, ./session, ./signal, ./bus, ./diagnostics, ./migration) and the services namespace." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/api-reference" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">API Reference — Every Export</h1>
+<p class="muted">The complete export surface: package root, every subpath, and the services namespace.</p><p>Every name below is a real export of the published package, listed so both humans and automated readers can verify coverage. Types are marked as types in the package's own declarations; the grouping here follows the source modules.</p><h2>Package root (77 exports)</h2><h3>Error classes</h3><p><code>KernelError</code>, <code>CodecError</code>, <code>TransportError</code>, <code>SessionError</code>, <code>SignalError</code>, <code>ConfigError</code></p><h3>Namespaces</h3><p><code>codec</code>, <code>transport</code>, <code>session</code>, <code>services</code></p><h3>Event bus</h3><p><code>TypedBus</code>, <code>BusHandler</code>, <code>BusErrorHook</code></p><h3>Signal</h3><p><code>EngineSignalProvider</code>, <code>UnconnectedSignalProvider</code>, <code>InMemorySignalStore</code>, <code>parsePeerId</code>, <code>CiphertextKind</code>, <code>InMemorySignalStoreOptions</code>, <code>PeerPreKeyBundle</code>, <code>PreKeyRecord</code>, <code>SenderKeyState</code>, <code>SignalProvider</code>, <code>SignalStore</code>, <code>SignalStoreEviction</code>, <code>SignalStoreEvictionKind</code>, <code>SignedPreKeyRecord</code>, <code>StoredIdentityKeyPair</code></p><h3>Identity</h3><p><code>IdentityMap</code>, <code>classifyAddress</code>, <code>resolveOutboundAddress</code>, <code>PN_ONLY_CONTENT_KINDS</code>, <code>AddressKind</code>, <code>OutboundAddressDecision</code>, <code>OutboundAddressInput</code></p><h3>Bounded store</h3><p><code>BoundedMap</code>, <code>BoundedMapOptions</code></p><h3>Service host</h3><p><code>ServiceHost</code>, <code>DomainService</code>, <code>ServiceFault</code></p><h3>Codec values</h3><p><code>encodeNode</code>, <code>decodeNode</code>, <code>BinaryNode</code></p><h3>Client</h3><p><code>createClient</code>, <code>composeClientPayload</code>, <code>Client</code>, <code>ClientEventMap</code>, <code>ClientOptions</code>, <code>ClientPayloadOptions</code>, <code>ClientReconnectOptions</code>, <code>ConnectionState</code>, <code>PairingChallenge</code>, <code>PublicCredentialsView</code>, <code>SessionPort</code></p><h3>Diagnostics</h3><p><code>BlackBoxRecorder</code>, <code>BLACKBOX_MAX_BYTES</code>, <code>BLACKBOX_MAX_ENTRIES</code>, <code>BLACKBOX_REDACTED</code>, <code>BlackBoxAttachOptions</code>, <code>BlackBoxCategory</code>, <code>BlackBoxEntry</code>, <code>BlackBoxOptions</code>, <code>BlackBoxSnapshot</code>, <code>BlackBoxStats</code></p><h3>Migration</h3><p><code>applyMigration</code>, <code>convertLegacyAuthState</code>, <code>MigrationApplySummary</code>, <code>MigrationComponentReport</code>, <code>MigrationComponentStatus</code>, <code>MigrationResult</code>, <code>MigrationTargets</code>, <code>MigratedAppStateSyncKey</code>, <code>MigratedAppStateSyncVersion</code>, <code>MigratedLidMapping</code>, <code>MigratedPeerIdentity</code>, <code>MigratedSenderKey</code>, <code>MigratedSession</code></p><h2>Subpaths</h2><h3><code>@aunucore/baileys/codec</code> (15)</h3><p><code>decodeNode</code>, <code>encodeNode</code>, <code>BinaryNode</code>, <code>MAX_DECOMPRESSED_SIZE</code>, <code>MAX_NODE_DEPTH</code>, <code>DOUBLE_TOKENS</code>, <code>SINGLE_TOKENS</code>, <code>TAG</code>, <code>TOKEN_LOOKUP</code>, <code>JID_DOMAIN</code>, <code>formatJid</code>, <code>isJid</code>, <code>parseJid</code>, <code>serverForDomainType</code>, <code>ParsedJid</code></p><h3><code>@aunucore/baileys/transport</code> (8)</h3><p><code>WsTransport</code>, <code>backoffDelay</code>, <code>ReconnectTimer</code>, <code>BackoffOptions</code>, <code>Transport</code>, <code>TransportCloseInfo</code>, <code>TransportState</code>, <code>WsTransportOptions</code></p><h3><code>@aunucore/baileys/session</code> (62)</h3><p><code>AppVersionData</code>, <code>CertChain</code>, <code>CertificateDetails</code>, <code>ClientFinish</code>, <code>ClientPayloadData</code>, <code>Credentials</code>, <code>CredsStore</code>, <code>FrameReassembler</code>, <code>HandshakeMessage</code>, <code>InitiatorOptions</code>, <code>KeyMaterialInput</code>, <code>KeyPairBytes</code>, <code>MAX_FRAME_SIZE</code>, <code>MemoryCredsStore</code>, <code>NoiseCertificate</code>, <code>NoiseInitiator</code>, <code>NoiseResponder</code>, <code>PAIRING_EVENTS</code>, <code>PAIRING_STATES</code>, <code>PAIRING_TRANSITIONS</code>, <code>PINNED_CERT_ROOT</code>, <code>PairingEvent</code>, <code>PairingMachine</code>, <code>PairingMachineOptions</code>, <code>PairingState</code>, <code>PairingTransition</code>, <code>ProtoField</code>, <code>ProtoWriter</code>, <code>RawCredentials</code>, <code>RawKeyPair</code>, <code>ResponderOptions</code>, <code>STREAM_HEADER</code>, <code>ServerHello</code>, <code>TransportCipher</code>, <code>UserAgentData</code>, <code>aesGcmDecrypt</code>, <code>aesGcmEncrypt</code>, <code>buildStreamIntro</code>, <code>counterIv</code>, <code>decodeCertChain</code>, <code>decodeCertificateDetails</code>, <code>decodeClientPayload</code>, <code>decodeHandshakeMessage</code>, <code>ed25519Sign</code>, <code>ed25519Verify</code>, <code>encodeCertChain</code>, <code>encodeCertificateDetails</code>, <code>encodeClientFinish</code>, <code>encodeClientHello</code>, <code>encodeClientPayload</code>, <code>encodeServerHello</code>, <code>frameMessage</code>, <code>generateEd25519KeyPair</code>, <code>generateX25519KeyPair</code>, <code>hkdfSha256</code>, <code>normalizeCredentials</code>, <code>normalizeKeyMaterial</code>, <code>readProtoFields</code>, <code>sha256</code>, <code>snapshotCredentials</code>, <code>verifyCertChain</code>, <code>x25519SharedSecret</code></p><h3><code>@aunucore/baileys/signal</code> (16)</h3><p><code>CiphertextKind</code>, <code>EngineSignalProvider</code>, <code>InMemorySignalStore</code>, <code>InMemorySignalStoreOptions</code>, <code>OwnPreKeyBundle</code>, <code>PeerPreKeyBundle</code>, <code>PreKeyRecord</code>, <code>SenderKeyState</code>, <code>SignalProvider</code>, <code>SignalStore</code>, <code>SignalStoreEviction</code>, <code>SignalStoreEvictionKind</code>, <code>SignedPreKeyRecord</code>, <code>StoredIdentityKeyPair</code>, <code>UnconnectedSignalProvider</code>, <code>parsePeerId</code></p><h3><code>@aunucore/baileys/bus</code> (3)</h3><p><code>TypedBus</code>, <code>BusErrorHook</code>, <code>BusHandler</code></p><h3><code>@aunucore/baileys/diagnostics</code> (10)</h3><p><code>BLACKBOX_MAX_BYTES</code>, <code>BLACKBOX_MAX_ENTRIES</code>, <code>BLACKBOX_REDACTED</code>, <code>BlackBoxAttachOptions</code>, <code>BlackBoxCategory</code>, <code>BlackBoxEntry</code>, <code>BlackBoxOptions</code>, <code>BlackBoxRecorder</code>, <code>BlackBoxSnapshot</code>, <code>BlackBoxStats</code></p><h3><code>@aunucore/baileys/migration</code> (13)</h3><p><code>MigrationApplySummary</code>, <code>MigrationComponentReport</code>, <code>MigrationComponentStatus</code>, <code>MigrationResult</code>, <code>MigrationTargets</code>, <code>MigratedAppStateSyncKey</code>, <code>MigratedAppStateSyncVersion</code>, <code>MigratedLidMapping</code>, <code>MigratedPeerIdentity</code>, <code>MigratedSenderKey</code>, <code>MigratedSession</code>, <code>applyMigration</code>, <code>convertLegacyAuthState</code></p><h2>The <code>services</code> namespace</h2><p>The root also exposes a <code>services</code> namespace carrying the whole service layer (classes, helpers and types):</p><p><code>ServiceHost</code>, <code>DomainService</code>, <code>ServiceFault</code>, <code>ClientEventBridge</code>, <code>SERVER_JID</code>, <code>GROUP_SERVER_JID</code>, <code>IqClient</code>, <code>assertIqOk</code>, <code>requireIqResult</code>, <code>stanzaErrorOf</code>, <code>attrOf</code>, <code>childOf</code>, <code>childrenOf</code>, <code>childrenNamed</code>, <code>childText</code>, <code>textOf</code>, <code>sanitizeInt</code>, <code>sanitizeLimit</code>, <code>unsupportedError</code>, <code>GroupsService</code>, <code>parseGroupNode</code>, <code>ChatsService</code>, <code>ContactsService</code>, <code>PresenceService</code>, <code>PrivacyService</code>, <code>NewsletterService</code>, <code>parseNewsletterMetadata</code>, <code>MediaService</code>, <code>AppStatePatcher</code>, <code>SYNC_ACTION_FIELD</code>, <code>boolAction</code>, <code>NotificationsService</code>, <code>BusinessService</code>, <code>CallsService</code>, <code>AntiTeleGuard</code>, <code>MessagesService</code>, <code>MemoryMessageStore</code>, <code>PollManager</code>, <code>generateMessageId</code>, <code>peerIdFromJid</code>, <code>sha256HexOf</code>, <code>MexTransportService</code>, <code>executeMexQuery</code>, <code>createInteropHelpers</code>, <code>isInteropJid</code>, <code>parseInteropJid</code>, <code>INTEROP_DEFAULT_SERVER</code>, <code>createUnsupportedServices</code>, <code>createCommunityUnsupported</code>, <code>createGraphQlUnsupported</code>, <code>createInteropUnsupported</code>, <code>createManagedAccountUnsupported</code>, <code>createRegistrationUnsupported</code>, <code>UnsupportedServices</code>, <code>buildMessageProto</code>, <code>buildSenderKeyDistributionProto</code>, <code>contentKindOf</code>, <code>parseMessageProto</code>, <code>buildOutgoing</code>, <code>relayOutgoing</code>, <code>assertAddressable</code>, <code>BIZ_REQUIRED_KINDS</code>, <code>ClientConfigOptions</code>, <code>ServiceEventMap</code>, <code>ServiceEventName</code>, <code>SERVICE_EVENT_NAMES</code>, <code>EXCLUDED_CONFIG_OPTIONS</code>, <code>SendOptions</code>, <code>MessagesServiceOptions</code>, <code>MessagesEventMap</code>, <code>MessageStore</code>, <code>StoredMessage</code>, <code>DeadLetterEntry</code>, <code>GroupMetadata</code>, <code>GroupParticipant</code>, <code>ParticipantAction</code>, <code>ParticipantOutcome</code>, <code>ChatModification</code>, <code>ContactStatus</code>, <code>OnWhatsAppResult</code>, <code>PresenceType</code>, <code>PrivacyCategory</code>, <code>NewsletterMetadata</code>, <code>NewsletterMessageRef</code>, <code>MediaType</code>, <code>MediaServiceOptions</code>, <code>MediaFetch</code>, <code>MediaFetchResponse</code>, <code>DownloadRequest</code>, <code>UploadResult</code>, <code>MediaConnInfo</code>, <code>AppStateKeysProvider</code>, <code>AppStatePatchSpec</code>, <code>AppStateCollectionState</code>, <code>AppStateKeyMaterial</code>, <code>PatchOperation</code>, <code>NotificationsOptions</code>, <code>CatalogProduct</code>, <code>CatalogCollection</code>, <code>OrderDetails</code>, <code>ProductInput</code>, <code>AntiTeleGuardOptions</code>, <code>CallEventMap</code>, <code>CallRejectedEvent</code>, <code>IqRequest</code>, <code>StanzaErrorInfo</code>, <code>InteropHelpers</code>, <code>ParsedInteropJid</code>, <code>ContentInput</code>, <code>MessageBuildOptions</code>, <code>ParsedMessage</code>, <code>MessageKeyInput</code>, <code>QuotedRef</code>, <code>PollResults</code>, <code>StoredPoll</code></p>
+<nav class="pager"><a href="/bus-store">← Event Bus & Bounded Store</a><a href="/errors">Error Codes Reference →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

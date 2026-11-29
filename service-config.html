@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Service Configuration — @aunucore/baileys Docs</title>
+<meta name="description" content="The 45-option ClientConfigOptions surface of the v3 service layer with every default, plus the two options deliberately excluded from v3 and why." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/service-config" />
+<meta property="og:title" content="@aunucore/baileys Docs — Service Configuration" />
+<meta property="og:description" content="The 45-option ClientConfigOptions surface of the v3 service layer with every default, plus the two options deliberately excluded from v3 and why." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/service-config" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Service Configuration</h1>
+<p class="muted">The 45-option configuration vocabulary of the service layer — and the two options v3 deliberately does not carry.</p>
+<p><code>ClientConfigOptions</code> records the complete configuration surface of the service layer: 45 named options carried over from the previous generation's inventory, each with its default. Services consume the subset they own through their own option objects (for example <code>MediaServiceOptions</code> or <code>MessagesServiceOptions</code>); the client facade's own options are <a href="/configuration">ClientOptions</a>. Every field is optional.</p>
+<h2>The 45 options</h2>
+<table>
+<tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+<tr><td><code>websocketUrl</code></td><td><code>string</code></td><td>the production endpoint</td><td>WebSocket endpoint URL</td></tr>
+<tr><td><code>connectTimeoutMs</code></td><td><code>number</code></td><td>30000</td><td>TCP/WS connect timeout in ms</td></tr>
+<tr><td><code>defaultQueryTimeoutMs</code></td><td><code>number</code></td><td>10000</td><td>Default iq query timeout in ms</td></tr>
+<tr><td><code>keepAliveIntervalMs</code></td><td><code>number</code></td><td>25000</td><td>Keep-alive ping interval in ms</td></tr>
+<tr><td><code>agent</code></td><td><code>unknown</code></td><td>none</td><td>Custom HTTP/WebSocket agent</td></tr>
+<tr><td><code>logger</code></td><td><code>unknown</code></td><td>a silent logger</td><td>Structured logger</td></tr>
+<tr><td><code>version</code></td><td><code>[number, number, number]</code></td><td>the version pinned at release</td><td>Pinned protocol version triple</td></tr>
+<tr><td><code>browser</code></td><td><code>[string, string, string]</code></td><td>a desktop web identity</td><td>Browser identity tuple sent in the client payload</td></tr>
+<tr><td><code>pushName</code></td><td><code>string</code></td><td>none</td><td>Display name pushed for the account</td></tr>
+<tr><td><code>fetchAgent</code></td><td><code>unknown</code></td><td>global fetch</td><td>Fetch implementation/agent for media HTTP</td></tr>
+<tr><td><code>printQrInTerminal</code></td><td><code>boolean</code></td><td>false</td><td>Print the pairing QR to the terminal</td></tr>
+<tr><td><code>emitOwnEvents</code></td><td><code>boolean</code></td><td>true</td><td>Emit events for the account's own actions</td></tr>
+<tr><td><code>customUploadHosts</code></td><td><code>{ hostname: string }[]</code></td><td>[]</td><td>Extra media upload hosts tried before the server-provided ones</td></tr>
+<tr><td><code>retryRequestDelayMs</code></td><td><code>number</code></td><td>250</td><td>Delay between message retry attempts in ms</td></tr>
+<tr><td><code>maxMsgRetryCount</code></td><td><code>number</code></td><td>5</td><td>Maximum send retries per message</td></tr>
+<tr><td><code>qrTimeout</code></td><td><code>number</code></td><td>60000</td><td>Lifetime of a pairing QR in ms</td></tr>
+<tr><td><code>auth</code></td><td><code>unknown</code></td><td>in-memory</td><td>Auth state (credentials + key store)</td></tr>
+<tr><td><code>shouldSyncHistoryMessage</code></td><td><code>(message: unknown) =&gt; boolean</code></td><td>accept all</td><td>Predicate deciding whether a history-sync message is processed</td></tr>
+<tr><td><code>historySink</code></td><td><code>{ write(chunk: unknown): void | Promise&lt;void&gt; }</code></td><td>none</td><td>Streaming sink for history-sync chunks</td></tr>
+<tr><td><code>transactionOpts</code></td><td><code>{ maxCommitRetries?: number; delayBetweenTriesMs?: number }</code></td><td>library defaults</td><td>Key-store transaction options</td></tr>
+<tr><td><code>markOnlineOnConnect</code></td><td><code>boolean</code></td><td>true</td><td>Send an available presence on connect</td></tr>
+<tr><td><code>countryCode</code></td><td><code>string</code></td><td>none</td><td>Default country calling code for number normalisation</td></tr>
+<tr><td><code>mediaCache</code></td><td><code>unknown</code></td><td>in-memory bounded cache</td><td>Media cache store</td></tr>
+<tr><td><code>msgRetryCounterCache</code></td><td><code>unknown</code></td><td>in-memory bounded cache</td><td>Retry-counter cache store</td></tr>
+<tr><td><code>sentMessagesCacheSize</code></td><td><code>number</code></td><td>1000</td><td>Cap for the sent-message cache</td></tr>
+<tr><td><code>autoJoinChannels</code></td><td><code>string[]</code></td><td>[]</td><td>Channel jids to auto-join on connect (opt-in)</td></tr>
+<tr><td><code>autoJoinLimit</code></td><td><code>number</code></td><td>10</td><td>Cap on auto-joined channels per connect</td></tr>
+<tr><td><code>sessionWatchdog</code></td><td><code>false | { intervalMs?: number }</code></td><td>disabled</td><td>Session watchdog options, or false to disable</td></tr>
+<tr><td><code>banSentinel</code></td><td><code>false | Record&lt;string, unknown&gt;</code></td><td>disabled</td><td>Ban-sentinel options, or false to disable</td></tr>
+<tr><td><code>userDevicesCache</code></td><td><code>unknown</code></td><td>in-memory bounded cache</td><td>Per-user device-list cache</td></tr>
+<tr><td><code>callOfferCache</code></td><td><code>unknown</code></td><td>in-memory bounded cache</td><td>Incoming call offer cache</td></tr>
+<tr><td><code>placeholderResendCache</code></td><td><code>unknown</code></td><td>in-memory bounded cache</td><td>Placeholder-resend cache</td></tr>
+<tr><td><code>linkPreviewImageThumbnailWidth</code></td><td><code>number</code></td><td>192</td><td>Width of generated link-preview thumbnails in px</td></tr>
+<tr><td><code>syncFullHistory</code></td><td><code>boolean</code></td><td>false</td><td>Sync the full history on first connect</td></tr>
+<tr><td><code>fireInitQueries</code></td><td><code>boolean</code></td><td>true</td><td>Fire the initial props/blocklist/privacy queries on connect</td></tr>
+<tr><td><code>generateHighQualityLinkPreview</code></td><td><code>boolean</code></td><td>false</td><td>Generate high-quality link previews</td></tr>
+<tr><td><code>enableAutoSessionRecreation</code></td><td><code>boolean</code></td><td>true</td><td>Recreate signal sessions automatically when they go stale</td></tr>
+<tr><td><code>enableRecentMessageCache</code></td><td><code>boolean</code></td><td>true</td><td>Keep a recent-message cache for retry handling</td></tr>
+<tr><td><code>shouldIgnoreJid</code></td><td><code>(jid: string) =&gt; boolean</code></td><td>ignore none</td><td>Predicate for jids whose traffic should be ignored</td></tr>
+<tr><td><code>patchMessageBeforeSending</code></td><td><code>(message: unknown) =&gt; unknown</code></td><td>identity</td><td>Hook to patch an outgoing message before it is sent</td></tr>
+<tr><td><code>appStateMacVerification</code></td><td><code>{ patch?: boolean; snapshot?: boolean }</code></td><td>verify (true)</td><td>Verify MACs on app-state sync</td></tr>
+<tr><td><code>options</code></td><td><code>Record&lt;string, unknown&gt;</code></td><td>{}</td><td>Free-form transport/fetch options passed through to the HTTP layer</td></tr>
+<tr><td><code>getMessage</code></td><td><code>(key: unknown) =&gt; Promise&lt;unknown&gt;</code></td><td>none</td><td>Host callback resolving a stored message by key (for retries)</td></tr>
+<tr><td><code>cachedGroupMetadata</code></td><td><code>(jid: string) =&gt; Promise&lt;unknown&gt;</code></td><td>none</td><td>Host-provided group metadata cache reader</td></tr>
+<tr><td><code>makeSignalRepository</code></td><td><code>(auth: unknown) =&gt; unknown</code></td><td>the built-in repository</td><td>Factory for the signal repository</td></tr>
+</table>
+<h2>Deliberately excluded options</h2>
+<p>Two options from the old surface are <b>not</b> carried into v3. They are recorded in the exported constant <code>EXCLUDED_CONFIG_OPTIONS</code> with their reasons:</p>
+<table>
+<tr><th>Option</th><th>Reason it is excluded</th></tr>
+<tr><td><code>mobile</code></td><td>The mobile API mode exists in the old type surface but the runtime rejects it; v3 does not carry dead options</td></tr>
+<tr><td><code>forkCompatHelpers</code></td><td>Fork-compatibility helper exports are not part of the v3 surface</td></tr>
+</table><div class="note">Auto-join (<code>autoJoinChannels</code>) is opt-in and capped: the library never joins channels, follows newsletters, or performs any account action the host did not explicitly configure.</div>
+<nav class="pager"><a href="/configuration">← Client Options</a><a href="/messages">Sending & Receiving Messages →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,50 +1,205 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>Migration Guide — AunuBaileys Docs</title><meta name="description" content="Migrate to AunuBaileys from @whiskeysockets/baileys or community forks: what changes, what you gain, session compatibility, and the checklist that makes the swap a one-line diff."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/migration"><meta property="og:title" content="AunuBaileys Docs — Migration Guide"><meta property="og:description" content="Migrate to AunuBaileys from @whiskeysockets/baileys or community forks: what changes, what you gain, session compatibility, and the checklist that makes the swap a one-line diff."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/migration"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+</script>
+<title>Migration Guide — @aunucore/baileys Docs</title>
+<meta name="description" content="Move a legacy multi-file auth state to @aunucore/baileys v3 with convertLegacyAuthState and applyMigration — a healthy session migrates without re-pairing. Includes the full loss matrix and recovery path." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/migration" />
+<meta property="og:title" content="@aunucore/baileys Docs — Migration Guide" />
+<meta property="og:description" content="Move a legacy multi-file auth state to @aunucore/baileys v3 with convertLegacyAuthState and applyMigration — a healthy session migrates without re-pairing. Includes the full loss matrix and recovery path." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/migration" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
 <h1 class="page">Migration Guide</h1>
-<p class="muted">Since 2.0.0, AunuBaileys is built on a frozen snapshot of the WhiskeySockets Baileys v7 master (commit <code>bb0a87e032</code>) — migrating is deliberately boring. Auth state from the 1.0.x (v6 / 6.7.24) line loads without re-pairing.</p>
+<p class="muted">Convert a legacy auth-state directory to v3 — a healthy session moves without re-pairing.</p>
+<p>The converter in <code>@aunucore/baileys/migration</code> reads the predecessor's multi-file auth-state directory format, validates it, and returns a structured result. It is a pure function over the source directory: it writes nothing to any store. Writing to the v3 stores is a separate, explicit step (<code>applyMigration</code>).</p>
+<h2>1. The source format it reads</h2>
+<p>One legacy auth-state directory contains:</p>
+<ul>
+<li><code>creds.json</code> — one JSON credential object: the signing identity key pair, the static noise key pair, the signed pre-key, the registration id, the ADV secret, the <code>me</code> info, account details, pinned peer identities, and process metadata fields. Key pairs are shaped <code>{ public, private }</code>; each side may be a base64 string or a JSON-serialized Buffer object (<code>{ type: 'Buffer', data: [...] }</code>) — both are accepted.</li>
+<li>One JSON file per store entity:
+<ul>
+<li><code>pre-key-{id}.json</code> — one-time pre-keys.</li>
+<li><code>session-{identifier}.json</code> — per-peer encryption session records; the identifier is the JID with <code>:</code> replaced by <code>-</code> and <code>.</code> by <code>_</code>.</li>
+<li><code>sender-key-{groupId}__{sender}.json</code> — group sender-key states.</li>
+<li><code>app-state-sync-key-{keyId}.json</code> — app-state sync keys (keyId is base64url in the file name).</li>
+<li><code>app-state-sync-version-{collection}.json</code> — app-state versions per collection.</li>
+<li><code>lid-mapping-{pn}.json</code> — phone-number ↔ LID mappings.</li>
+</ul></li>
+</ul>
+<h2>2. Usage</h2>
+<pre><code>import { convertLegacyAuthState, applyMigration } from '@aunucore/baileys/migration'
 
-<h2>From @whiskeysockets/baileys</h2>
-<pre><code><span class="tok-c">// 1. Swap the dependency</span>
-npm uninstall @whiskeysockets/baileys
-npm i @aunucore/baileys
+const result = await convertLegacyAuthState('/path/to/legacy-auth-state')
 
-<span class="tok-c">// 2. Change the import specifier — nothing else</span>
-<span class="tok-k">import</span> makeWASocket, { useMultiFileAuthState } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span></code></pre>
-<p><b>Session compatibility:</b> the auth state format is upstream's — point <code>useMultiFileAuthState</code> at your existing auth folder and the bot reconnects without re-pairing. (Back the folder up first; you should be doing that anyway.)</p>
+// Read the per-component report BEFORE applying anything.
+for (const entry of result.report) {
+  console.log(entry.component, entry.status, entry.detail)
+}
 
-<h2>What you gain on day one</h2>
+const summary = await applyMigration(result, {
+  credsStore,   // your v3 CredsStore
+  signalStore,  // your v3 SignalStore
+  identityMap   // optional: the client's IdentityMap, for LID&lt;-&gt;PN mappings
+})</code></pre>
+<p>After <code>applyMigration</code>, create the v3 client with that <code>credsStore</code> and a signal provider using the same <code>signalStore</code>. Because the <code>me</code> info moves too, the connected client reaches the <code>registered</code> state directly — <b>without re-pairing</b>.</p>
+<h3>What applyMigration writes</h3>
 <table>
-<tr><th>Capability</th><th>Upstream v7</th><th>AunuBaileys</th></tr>
-<tr><td><code>makeInMemoryStore</code></td><td>Removed</td><td>✅ Restored, typed, loadMessage/toJSON/fromJSON — <a href="/store">Store</a></td></tr>
-<tr><td><code>processedMessages</code>, <code>initInMemoryKeyStore()</code>, <code>PHONENUMBER_MCC</code></td><td>Removed</td><td>✅ Restored — old scripts run unmodified</td></tr>
-<tr><td>Sticker packs / albums via sendMessage</td><td>—</td><td>✅ 1.0.2 — <a href="/messages">Messages</a></td></tr>
-<tr><td>Newsletter media uploads</td><td>Broken paths</td><td>✅ Fixed 1.0.2</td></tr>
-<tr><td>Atomic session writes</td><td>—</td><td>✅ 1.0.2</td></tr>
-<tr><td>Interactive builders (Button, Carousel, AIRich…)</td><td>—</td><td>✅ 1.0.4 — <a href="/builders">Builders</a></td></tr>
-<tr><td>Anti-ban layer</td><td>—</td><td>✅ 1.0.5 — <a href="/antiban">AunuAntiBan</a></td></tr>
-<tr><td>Socket extras (<code>aunuHandler</code>, reachout timelock, chat cap…)</td><td>—</td><td>✅ 1.0.3 — <a href="/api-reference">API Reference</a></td></tr>
+<tr><th>Converted content</th><th>Target</th></tr>
+<tr><td>Credentials</td><td><code>CredsStore.save()</code></td></tr>
+<tr><td>Identity key pair + registration id</td><td><code>SignalStore.saveIdentity()</code> / <code>saveRegistrationId()</code></td></tr>
+<tr><td>One-time pre-keys</td><td><code>SignalStore.savePreKey()</code></td></tr>
+<tr><td>Signed pre-key</td><td><code>SignalStore.saveSignedPreKey()</code></td></tr>
+<tr><td>Per-peer sessions</td><td><code>SignalStore.saveSession()</code> (addresses in <code>name</code> / <code>name.device</code> form)</td></tr>
+<tr><td>Pinned peer identities</td><td><code>SignalStore.savePeerIdentity()</code></td></tr>
+<tr><td>Group sender-key states</td><td><code>SignalStore.saveSenderKeyState()</code> (keys <code>own:{group}</code> / <code>peer:{group}:{sender}</code>)</td></tr>
+<tr><td>LID↔PN mappings</td><td><code>IdentityMap.link()</code> — only when the caller passes an identity map</td></tr>
+<tr><td>App-state sync keys + versions</td><td><b>Not written to any store</b> — see the loss matrix</td></tr>
 </table>
-
-<h2>From community forks (itsliaaa, neoxr, MichelleBot, and friends)</h2>
+<p>All credential key material enters v3 through the single v3 credential-normalization point; the converter has no second normalization path. The v3 store collection bounds apply: a component that exceeds a bound is rejected per component and recorded in the report, never silently truncated.</p>
+<h2>3. The per-component report</h2>
+<p>Every component ends with exactly one status in <code>result.report</code>:</p>
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td><code>moved</code></td><td>Moved and ready to be loaded by the v3 stores</td></tr>
+<tr><td><code>rejected</code></td><td>Unusable shape; the reason is written in the report. A per-entity rejection (for example one corrupt pre-key file) does not fail the rest of the conversion</td></tr>
+<tr><td><code>lost-accepted</code></td><td>Did not move — and that is a declared decision in the loss matrix below, not a silent loss</td></tr>
+</table>
+<p>A failure in <code>creds.json</code> itself is fatal and throws a structured <code>migration/*</code> error:</p>
+<table>
+<tr><th>Code</th><th>Meaning</th><th>Recovery</th></tr>
+<tr><td><code>migration/source-not-found</code></td><td>The source directory does not exist / is not a directory</td><td>Check the path</td></tr>
+<tr><td><code>migration/corrupt-creds</code></td><td><code>creds.json</code> is unreadable / not valid JSON</td><td>Restore a healthy copy, or re-pair (section 5)</td></tr>
+<tr><td><code>migration/bad-creds</code></td><td>A required field is missing, has the wrong type, or key material fails v3 normalization</td><td>Fix the field named in the error message, or re-pair</td></tr>
+<tr><td><code>migration/not-registered</code></td><td>The legacy creds are marked unregistered</td><td>Re-pair in v3 (section 5)</td></tr>
+<tr><td><code>migration/bad-source</code> / <code>migration/bad-targets</code></td><td>A caller argument is wrong</td><td>Fix the call</td></tr>
+</table>
+<h2>4. The loss matrix</h2>
+<table>
+<tr><th>Session component</th><th>Moves intact?</th><th>Converter notes</th></tr>
+<tr><td>Creds: signing identity keys</td><td>Yes</td><td>Through the v3 key-material normalization gate</td></tr>
+<tr><td>Creds: static noise keys</td><td>Yes</td><td>Same gate</td></tr>
+<tr><td>Creds: registration id, <code>me</code> info, ADV secret, account details</td><td>Yes</td><td>Account details move byte-exact as v3's opaque account blob</td></tr>
+<tr><td>Pre-keys and the signed pre-key</td><td>Yes</td><td>As normalized key data; individual corrupt files are rejected per component</td></tr>
+<tr><td>Per-peer encryption sessions (PN)</td><td>Yes</td><td>Records move verbatim as v3 store-serialized data</td></tr>
+<tr><td>Per-peer encryption sessions (LID) and LID↔PN mappings</td><td>Yes, when stored</td><td>Mappings are applied to the client's identity map when the caller passes one; when not stored, mappings are rebuilt from traffic</td></tr>
+<tr><td>Group sessions (group sender keys)</td><td>Yes, when stored and the record shape maps</td><td>Records whose shape does not map to a v3 sender-key state are rejected per component; group keys re-distribute naturally on the next group message</td></tr>
+<tr><td>App state and sync markers</td><td>Partially</td><td>Keys and versions move <b>as converted data</b> (<code>appStateSyncKeys</code>, <code>appStateSyncVersions</code>): the current v3 SignalStore contract has no storage slot for them, so <code>applyMigration</code> cannot store them — the caller keeps them or supplies them to the app-state keys provider. History-sync progress markers are reset; history sync may trigger once more — that is not account data loss</td></tr>
+<tr><td>Process caches: media cache, group metadata cache, dedup, retry queues</td><td>No — and not needed</td><td>Reported <code>lost-accepted</code>; caches rebuild at runtime, unfinished legacy retry queues are not moved</td></tr>
+<tr><td>An in-flight pairing challenge (including the pairing ephemeral key pair in creds)</td><td>No</td><td>Reported <code>lost-accepted</code>; an unfinished pairing is completed on the old line or restarted in v3</td></tr>
+<tr><td>Active app-state key pointer, pre-key id counters, device/platform metadata in creds</td><td>No</td><td>Reported <code>lost-accepted</code>; no counterpart in the v3 creds schema, and not needed to continue the session</td></tr>
+<tr><td>Corrupt or partial creds in the old store</td><td>Not guaranteed</td><td>The converter rejects with a structured per-field error; re-pairing is the recovery path (section 5)</td></tr>
+</table>
+<p><b>Matrix conclusion:</b> a healthy session moves without re-pairing. Re-pairing is only for corrupt/partial creds and unfinished pairings — both are stated explicitly in the report or the error, never discovered silently by the user.</p>
+<h2>5. Recovery path: re-pairing for corrupt creds</h2>
+<p>When conversion throws <code>migration/corrupt-creds</code>, <code>migration/bad-creds</code> or <code>migration/not-registered</code>:</p>
+<ol>
+<li>Do not force a partial result: the converter writes no half-credentials to any store — rejection happens before any application.</li>
+<li>If a healthy copy of the legacy auth state exists (a last-known-good backup), run the converter on that copy.</li>
+<li>If no healthy copy exists, re-pair in v3: create a client with an empty v3 CredsStore, connect, and complete the pairing challenge (scan / pairing code) like a fresh registration. The old session cannot be rescued without its key material, and v3 does not fabricate replacement material.</li>
+<li>After a successful re-pair, discard the corrupt legacy auth-state directory so it is not confused with the new v3 state.</li>
+</ol>
+<h2>6. Security notes and limits</h2>
 <ul>
-<li><b>Your features are probably already here.</b> The headline features of those forks — sticker packs, albums, newsletter media fixes, the AI label, pre-key timeouts — were merged into AunuBaileys 1.0.2 with credit, then extended in 1.0.3–1.0.5. Check the <a href="/changelog">changelog</a> before porting anything by hand.</li>
-<li><b>Fork-specific helper names won't exist.</b> Anything that wasn't upstream or an AunuBaileys export needs porting to <code>sendMessage</code> content forms or the builders. The <a href="/api-reference">API Reference</a> is the ground truth for what exists.</li>
-<li><b>Sessions:</b> auth folders from upstream-based forks are the same format — back up, swap, reconnect. If a fork modified its auth layout, pair fresh instead of debugging a half-migrated session.</li>
-<li><b>One warning that matters:</b> some rebranded Baileys forks circulating on npm are documented malware (the <code>ourin-baileys</code> package is the known case). If you're migrating <i>from</i> anything you didn't audit, pair a fresh session on the new install — don't carry credentials produced under code you can't trust. AunuBaileys itself is a clean-room, fully readable codebase: audit it the same way.</li>
+<li>The converter only reads the source directory; it never modifies, moves or deletes source files.</li>
+<li>Entity files are capped at 1 MiB per file during conversion; larger files are rejected per component.</li>
+<li>Do not run two clients (the old line and v3) on the same session at the same time after migrating: stop the old client first, convert, apply, then run v3.</li>
+<li>The migration test fixtures contain test-only random keys — not real credentials.</li>
 </ul>
-
-<h2>From Baileys 6.6.x / older</h2>
-<p>Your code likely already uses <code>makeInMemoryStore</code> — which is exactly why this package exists. Swap the dependency as above; the store API you remember (<code>bind</code>, <code>loadMessage</code>, <code>toJSON/fromJSON</code>) is the API that's here. Everything else follows the 6.7.x upstream surface.</p>
-
-<h2>Migration checklist</h2>
-<ul>
-<li>☐ Back up the auth folder</li>
-<li>☐ Swap dependency, change import specifiers (<code>'@aunucore/baileys'</code>)</li>
-<li>☐ Node ≥ 20 (the package enforces it)</li>
-<li>☐ Reconnect once; confirm no 401/500 (if either appears, pair fresh — the old session was already damaged)</li>
-<li>☐ Wire <code>getMessage</code> to the store if you hadn't (fixes "waiting for this message")</li>
-<li>☐ Wrap with <code>wrapAntiBan</code> before any bulk sending</li>
-<li>☐ Delete the old fork's patch files/shims — mixed helpers are the #1 source of ghost bugs after a swap</li>
-</ul>
-  <nav class="pager"><a href="/troubleshooting">← Troubleshooting</a><a href="/api-reference">API Reference →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+<h2>Exported API</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>convertLegacyAuthState</code></td><td><code>convertLegacyAuthState(sourceDir: string): Promise&lt;MigrationResult&gt;</code></td><td>Read and validate a legacy auth-state directory; returns the converted data plus the per-component report</td></tr>
+<tr><td><code>applyMigration</code></td><td><code>applyMigration(result: MigrationResult, targets: MigrationTargets): Promise&lt;MigrationApplySummary&gt;</code></td><td>Write a conversion result into the caller's v3 stores (and identity map, when supplied)</td></tr>
+</table><div class="note">Types: <code>MigrationResult</code>, <code>MigrationTargets</code>, <code>MigrationApplySummary</code>, <code>MigrationComponentReport</code>, <code>MigrationComponentStatus</code> (<code>'moved' | 'rejected' | 'lost-accepted'</code>), <code>MigratedSession</code>, <code>MigratedPeerIdentity</code>, <code>MigratedSenderKey</code>, <code>MigratedAppStateSyncKey</code>, <code>MigratedAppStateSyncVersion</code>, <code>MigratedLidMapping</code>. One honest caveat: migrated session records move verbatim as opaque store data — byte-compatibility with the v3 engine's session deserializer is not separately proven, and session identifier decoding is best-effort. See <a href="/limitations">Limitations</a>.</div>
+<nav class="pager"><a href="/identity">← Identity & LID Addressing</a><a href="/signal">Signal Provider (L3) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

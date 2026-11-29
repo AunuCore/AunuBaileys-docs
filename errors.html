@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Error Codes Reference — @aunucore/baileys Docs</title>
+<meta name="description" content="All 175 structured error codes of @aunucore/baileys v3, grouped by family (codec, transport, session, signal, config, content, service, messages, iq, groups, identity, diagnostics, bus, migration) with meanings." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/errors" />
+<meta property="og:title" content="@aunucore/baileys Docs — Error Codes Reference" />
+<meta property="og:description" content="All 175 structured error codes of @aunucore/baileys v3, grouped by family (codec, transport, session, signal, config, content, service, messages, iq, groups, identity, diagnostics, bus, migration) with meanings." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/errors" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Error Codes Reference</h1>
+<p class="muted">Every structured error code in the library — 175 codes, grouped by family.</p>
+<p>Every failure that crosses a layer boundary is an instance of <code>KernelError</code> (or a subclass) carrying a stable, machine-readable <code>code</code> and an optional structured <code>context</code>. Raw <code>TypeError</code>/<code>Error</code> throws for wire, network or session failures do not occur: callers branch on <code>code</code>, never on message text.</p>
+<h2>The error classes</h2>
+<table>
+<tr><th>Class</th><th>Code prefix</th><th>Raised by</th></tr>
+<tr><td><code>KernelError</code></td><td>(the code as thrown)</td><td>The base class; also thrown directly with full codes by the service, content, messages, iq, groups, identity, diagnostics, bus and migration families</td></tr>
+<tr><td><code>CodecError</code></td><td><code>codec/</code></td><td>The binary node codec (L1)</td></tr>
+<tr><td><code>TransportError</code></td><td><code>transport/</code></td><td>The transport layer (L0)</td></tr>
+<tr><td><code>SessionError</code></td><td><code>session/</code></td><td>The session layer (L2): handshake, certificates, credentials, pairing</td></tr>
+<tr><td><code>SignalError</code></td><td><code>signal/</code></td><td>The Signal provider layer (L3)</td></tr>
+<tr><td><code>ConfigError</code></td><td><code>config/</code></td><td>Host configuration validation</td></tr>
+</table><h2>Codec errors — CodecError (21)</h2><p>Binary node codec failures: malformed frames, bad tokens, end-of-stream, decompression bombs.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>codec/depth-exceeded</code></td><td>A stanza's node nesting exceeds the codec depth cap (MAX_NODE_DEPTH = 512).</td></tr>
+<tr><td><code>codec/empty-frame</code></td><td>cannot decode an empty frame.</td></tr>
+<tr><td><code>codec/end-of-stream</code></td><td>unexpected end of frame while reading a byte.</td></tr>
+<tr><td><code>codec/inflate-failed</code></td><td>compressed stanza could not be inflated within the size cap.</td></tr>
+<tr><td><code>codec/invalid-attrs</code></td><td>A node's attribute map is malformed.</td></tr>
+<tr><td><code>codec/invalid-content</code></td><td>A node's content has an invalid form (not bytes, a string, or child nodes).</td></tr>
+<tr><td><code>codec/invalid-domain-type</code></td><td>A JID domain-type value is not one of the recorded domain types.</td></tr>
+<tr><td><code>codec/invalid-double-token</code></td><td>A double-byte token reference is out of range.</td></tr>
+<tr><td><code>codec/invalid-fb-jid</code></td><td>FB JID without a server part.</td></tr>
+<tr><td><code>codec/invalid-frame</code></td><td>a frame must be a Uint8Array of wire bytes.</td></tr>
+<tr><td><code>codec/invalid-hex</code></td><td>A hex string field is malformed.</td></tr>
+<tr><td><code>codec/invalid-jid</code></td><td>a JID requires a string user part and a non-empty string server part.</td></tr>
+<tr><td><code>codec/invalid-jid-device</code></td><td>A JID device component is not a valid non-negative integer.</td></tr>
+<tr><td><code>codec/invalid-jid-pair</code></td><td>JID pair without a server part.</td></tr>
+<tr><td><code>codec/invalid-list-tag</code></td><td>A list header carries an unknown list tag.</td></tr>
+<tr><td><code>codec/invalid-nibble</code></td><td>A packed nibble value is out of range.</td></tr>
+<tr><td><code>codec/invalid-node</code></td><td>a node requires a non-empty string tag.</td></tr>
+<tr><td><code>codec/invalid-string-tag</code></td><td>A string header carries an unknown string tag.</td></tr>
+<tr><td><code>codec/list-too-large</code></td><td>A list declares more children than the codec limit allows.</td></tr>
+<tr><td><code>codec/string-too-large</code></td><td>A string exceeds the codec size limit.</td></tr>
+<tr><td><code>codec/trailing-bytes</code></td><td>Extra bytes remain after a complete node was decoded.</td></tr>
+</table><h2>Transport errors — TransportError (5)</h2><p>Connect, send-on-closed, framing and state failures of the transport layer.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>transport/bad-state</code></td><td>A transport operation was attempted in a state that forbids it (for example connect while already connecting).</td></tr>
+<tr><td><code>transport/closed-before-open</code></td><td>connection closed before it opened.</td></tr>
+<tr><td><code>transport/connect-timeout</code></td><td>The transport connect exceeded the connect timeout.</td></tr>
+<tr><td><code>transport/disposed</code></td><td>transport has been disposed.</td></tr>
+<tr><td><code>transport/not-open</code></td><td>A send was attempted on a transport that is not open.</td></tr>
+</table><h2>Session errors — SessionError (52)</h2><p>Handshake, certificate, credentials and pairing failures.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>session/attempts-exhausted</code></td><td>The pairing attempt budget is exhausted; the machine stays in failed until resetPairing().</td></tr>
+<tr><td><code>session/bad-certificate</code></td><td>noise certificate is missing details or signature.</td></tr>
+<tr><td><code>session/bad-challenge</code></td><td>a pairing challenge needs a kind (qr|code) and a non-empty value.</td></tr>
+<tr><td><code>session/bad-challenge-state</code></td><td>A pairing challenge was supplied in a machine state that does not accept it.</td></tr>
+<tr><td><code>session/bad-cipher-iv</code></td><td>A session cipher IV has the wrong length.</td></tr>
+<tr><td><code>session/bad-cipher-key</code></td><td>A session cipher key has the wrong length.</td></tr>
+<tr><td><code>session/bad-client-payload-options</code></td><td>appVersion must be an object with primary, secondary and tertiary parts.</td></tr>
+<tr><td><code>session/bad-counter</code></td><td>A transport cipher counter value is invalid.</td></tr>
+<tr><td><code>session/bad-credentials</code></td><td>credentials are missing or not an object.</td></tr>
+<tr><td><code>session/bad-frame</code></td><td>a frame chunk must be a Uint8Array of wire bytes.</td></tr>
+<tr><td><code>session/bad-handshake</code></td><td>client hello without an ephemeral key.</td></tr>
+<tr><td><code>session/bad-hkdf-length</code></td><td>An HKDF output-length request is invalid.</td></tr>
+<tr><td><code>session/bad-key-material</code></td><td>Key material failed normalization (wrong type or length).</td></tr>
+<tr><td><code>session/bad-pairing-config</code></td><td>The pairing configuration is invalid.</td></tr>
+<tr><td><code>session/bad-peer-key</code></td><td>A peer's handshake public key is malformed.</td></tr>
+<tr><td><code>session/bad-protobuf</code></td><td>a protobuf payload must be a Uint8Array of wire bytes.</td></tr>
+<tr><td><code>session/bad-protobuf-value</code></td><td>varint requires a finite safe integer, got a non-integer or out-of-range number.</td></tr>
+<tr><td><code>session/bad-routing-info</code></td><td>Routing info exceeds the stream-intro size limit.</td></tr>
+<tr><td><code>session/cert-bad-key</code></td><td>certificate details carry a non-32-byte key.</td></tr>
+<tr><td><code>session/cert-expired</code></td><td>noise leaf certificate has expired.</td></tr>
+<tr><td><code>session/cert-intermediate-signature</code></td><td>noise intermediate certificate signature is invalid.</td></tr>
+<tr><td><code>session/cert-issuer-serial</code></td><td>intermediate certificate was not issued by the pinned root.</td></tr>
+<tr><td><code>session/cert-key-mismatch</code></td><td>the decrypted server static key does not match the key certified by the leaf certificate.</td></tr>
+<tr><td><code>session/cert-leaf-signature</code></td><td>noise leaf certificate signature is invalid.</td></tr>
+<tr><td><code>session/client-closed</code></td><td>the client has been closed.</td></tr>
+<tr><td><code>session/connect-failed</code></td><td>the connection attempt failed.</td></tr>
+<tr><td><code>session/counter-exhausted</code></td><td>transport send counter is exhausted — negotiate a new session instead of reusing a nonce.</td></tr>
+<tr><td><code>session/creds-save-failed</code></td><td>Saving credentials to the store failed.</td></tr>
+<tr><td><code>session/dh-failed</code></td><td>X25519 key agreement failed — the peer public key is not a valid curve point.</td></tr>
+<tr><td><code>session/duplicate-query-id</code></td><td>A query id is already in flight.</td></tr>
+<tr><td><code>session/frame-error</code></td><td>incoming framing failed.</td></tr>
+<tr><td><code>session/frame-too-large</code></td><td>A frame exceeds the maximum frame size (10 MiB).</td></tr>
+<tr><td><code>session/gcm-auth-failed</code></td><td>AES-GCM authentication failed — ciphertext, key, or associated data mismatch.</td></tr>
+<tr><td><code>session/gcm-encrypt-failed</code></td><td>AES-GCM encryption failed.</td></tr>
+<tr><td><code>session/gcm-too-short</code></td><td>AES-GCM ciphertext is shorter than its authentication tag.</td></tr>
+<tr><td><code>session/handshake-frame-failed</code></td><td>an encrypted frame received during the handshake could not be processed.</td></tr>
+<tr><td><code>session/handshake-state</code></td><td>An operation was attempted in the wrong handshake state.</td></tr>
+<tr><td><code>session/handshake-timeout</code></td><td>The handshake did not complete within the connect timeout.</td></tr>
+<tr><td><code>session/hkdf-failed</code></td><td>HKDF-SHA256 derivation failed — key material, salt, or info is unusable.</td></tr>
+<tr><td><code>session/illegal-transition</code></td><td>A pairing-machine event is not allowed in the current state.</td></tr>
+<tr><td><code>session/key-export-failed</code></td><td>generated key pair could not be exported as raw bytes.</td></tr>
+<tr><td><code>session/malformed-handshake</code></td><td>serverHello.payload is empty.</td></tr>
+<tr><td><code>session/no-credentials</code></td><td>credentials were not loaded before the handshake.</td></tr>
+<tr><td><code>session/not-open</code></td><td>The session is not open — the operation required the registered/open state.</td></tr>
+<tr><td><code>session/pairing-in-progress</code></td><td>a pairing completion is already in flight.</td></tr>
+<tr><td><code>session/pairing-not-awaiting</code></td><td>completePairing was called while the machine is not in an awaiting or validating state.</td></tr>
+<tr><td><code>session/pairing-not-failed</code></td><td>resetPairing was called while the machine is not in the failed state.</td></tr>
+<tr><td><code>session/query-evicted</code></td><td>A pending query was evicted from the bounded pending-query map before its response arrived (reported on session/query-evicted semantics, never swallowed silently).</td></tr>
+<tr><td><code>session/query-timeout</code></td><td>A query exceeded its timeout.</td></tr>
+<tr><td><code>session/send-failed</code></td><td>the tracked send failed.</td></tr>
+<tr><td><code>session/sign-failed</code></td><td>Ed25519 signing failed — the signing key pair is malformed.</td></tr>
+<tr><td><code>session/transport-closed</code></td><td>the client was closed with tracked sends still pending.</td></tr>
+</table><h2>Signal errors — SignalError (23)</h2><p>Signal provider failures, including 'no engine connected yet'.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>signal/corrupt-identity</code></td><td>stored identity key pair is malformed (expected a 33-byte prefixed public key and a 32-byte private key).</td></tr>
+<tr><td><code>signal/corrupt-sender-key-state</code></td><td>A stored sender-key state is malformed.</td></tr>
+<tr><td><code>signal/corrupt-session</code></td><td>A stored session record is malformed.</td></tr>
+<tr><td><code>signal/corrupt-signed-pre-key</code></td><td>stored signed pre-key record is malformed.</td></tr>
+<tr><td><code>signal/decrypt-failed</code></td><td>group ciphertext was made under a different sender key than the stored one.</td></tr>
+<tr><td><code>signal/distribution-mismatch</code></td><td>group distribution reuses an existing sender key id with a different signing key.</td></tr>
+<tr><td><code>signal/distribution-stale</code></td><td>group distribution iteration is behind the stored chain.</td></tr>
+<tr><td><code>signal/encrypt-failed</code></td><td>engine returned a non-binary ciphertext body.</td></tr>
+<tr><td><code>signal/group-crypto-failed</code></td><td>engine key derivation returned an incomplete result.</td></tr>
+<tr><td><code>signal/group-encrypt-failed</code></td><td>Group (sender-key) encryption failed.</td></tr>
+<tr><td><code>signal/identity-failed</code></td><td>An identity-key operation failed.</td></tr>
+<tr><td><code>signal/invalid-argument</code></td><td>generatePreKeys: startId must be an integer in [0, 2147483647].</td></tr>
+<tr><td><code>signal/invalid-bundle</code></td><td>A peer pre-key bundle failed validation (including an out-of-range one-time pre-key id).</td></tr>
+<tr><td><code>signal/invalid-ciphertext</code></td><td>A ciphertext is malformed for its kind.</td></tr>
+<tr><td><code>signal/invalid-distribution</code></td><td>group distribution message has an unsupported shape or version.</td></tr>
+<tr><td><code>signal/invalid-group-id</code></td><td>groupId must be a non-empty string of at most 256 characters.</td></tr>
+<tr><td><code>signal/invalid-peer-id</code></td><td>peerId must be a string in the form "name" or "name.device".</td></tr>
+<tr><td><code>signal/missing-signed-pre-key</code></td><td>no signed pre-key is stored for this identity.</td></tr>
+<tr><td><code>signal/no-sender-key</code></td><td>encryptForGroup: no sender-key state exists for this group; call createGroupSession first.</td></tr>
+<tr><td><code>signal/not-connected</code></td><td>The SignalProvider is the unconnected placeholder — no engine is wired.</td></tr>
+<tr><td><code>signal/prekey-failed</code></td><td>A pre-key operation failed.</td></tr>
+<tr><td><code>signal/session-init-failed</code></td><td>Establishing a session from a peer bundle failed.</td></tr>
+<tr><td><code>signal/unsupported-kind</code></td><td>decryptFromPeer: sender-key ciphertext (skmsg) is not valid on the 1:1 path; use decryptFromGroup.</td></tr>
+</table><h2>Configuration errors — ConfigError (11)</h2><p>Invalid options supplied by the host.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>config/bad-client-options</code></td><td>createClient requires a non-empty url.</td></tr>
+<tr><td><code>config/duplicate-service</code></td><td>The same service was registered with a ServiceHost twice.</td></tr>
+<tr><td><code>config/invalid-bus</code></td><td>BlackBoxRecorder.attach requires a typed bus.</td></tr>
+<tr><td><code>config/invalid-clock</code></td><td>BoundedMap now must be a function returning milliseconds.</td></tr>
+<tr><td><code>config/invalid-event</code></td><td>BlackBoxRecorder.record requires a non-empty event name.</td></tr>
+<tr><td><code>config/invalid-events</code></td><td>BlackBoxRecorder.attach requires a non-empty events list.</td></tr>
+<tr><td><code>config/invalid-eviction-hook</code></td><td>InMemorySignalStore onEvict must be a function.</td></tr>
+<tr><td><code>config/invalid-max-entries</code></td><td>A maxEntries option is not a positive finite number.</td></tr>
+<tr><td><code>config/invalid-options</code></td><td>BoundedMap requires an options object.</td></tr>
+<tr><td><code>config/invalid-service</code></td><td>a service must be an object with a non-empty string name and start/dispose functions.</td></tr>
+<tr><td><code>config/invalid-ttl</code></td><td>A TTL option is not a positive finite number.</td></tr>
+</table><h2>Content errors — KernelError (content/*) (27)</h2><p>Content build/parse validation failures from the shared message builder.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>content/address-held</code></td><td>A PN-only content kind was addressed to a LID and the PN form is unknown, so the send is held.</td></tr>
+<tr><td><code>content/depth-exceeded</code></td><td>Content nesting exceeds the 32-level safety cap (MAX_CONTENT_DEPTH), on build or on parse.</td></tr>
+<tr><td><code>content/empty-message</code></td><td>message proto bytes must be a non-empty Uint8Array.</td></tr>
+<tr><td><code>content/invalid-album</code></td><td>album.items must be a non-empty array when present.</td></tr>
+<tr><td><code>content/invalid-boolean</code></td><td>A content field that must be a boolean is not.</td></tr>
+<tr><td><code>content/invalid-bytes</code></td><td>A content field that must be bytes is not.</td></tr>
+<tr><td><code>content/invalid-contacts</code></td><td>contacts.list must be a non-empty array of contact cards.</td></tr>
+<tr><td><code>content/invalid-content</code></td><td>content must be an object with exactly one shape key.</td></tr>
+<tr><td><code>content/invalid-forward</code></td><td>forward.content is required.</td></tr>
+<tr><td><code>content/invalid-interactive</code></td><td>buttons.buttons must be a non-empty array.</td></tr>
+<tr><td><code>content/invalid-limit-sharing</code></td><td>limitSharing.sharingLimited is required.</td></tr>
+<tr><td><code>content/invalid-location</code></td><td>location coordinates are out of range.</td></tr>
+<tr><td><code>content/invalid-mentions</code></td><td>mentions must be an array of strings.</td></tr>
+<tr><td><code>content/invalid-message-key</code></td><td>A message key (chat, id, participant) is incomplete or malformed.</td></tr>
+<tr><td><code>content/invalid-message-secret</code></td><td>a message secret must be a 32-byte Uint8Array.</td></tr>
+<tr><td><code>content/invalid-number</code></td><td>A content field that must be a finite number is not.</td></tr>
+<tr><td><code>content/invalid-pin</code></td><td>pin.type must be "pin" or "unpin".</td></tr>
+<tr><td><code>content/invalid-poll-options</code></td><td>pollCreation.options must be a non-empty array of option names.</td></tr>
+<tr><td><code>content/invalid-poll-result</code></td><td>pollResult.votes must be an array.</td></tr>
+<tr><td><code>content/invalid-quote-key</code></td><td>a quoted reference needs a complete key: non-empty id, chat and sender strings.</td></tr>
+<tr><td><code>content/invalid-shape</code></td><td>A content value does not match the expected shape layout.</td></tr>
+<tr><td><code>content/invalid-sound-sticker</code></td><td>stickerAudio.soundSha256 must be 64 hex characters.</td></tr>
+<tr><td><code>content/invalid-sticker-pack</code></td><td>stickerPack.stickers must be a non-empty array.</td></tr>
+<tr><td><code>content/invalid-string</code></td><td>A content field that must be a non-empty string is not.</td></tr>
+<tr><td><code>content/invalid-text</code></td><td>text content must be a non-empty string.</td></tr>
+<tr><td><code>content/invalid-view-once</code></td><td>view-once wrapper carries no inner message.</td></tr>
+<tr><td><code>content/unknown-shape</code></td><td>Parsed bytes carry no recognizable content shape.</td></tr>
+</table><h2>Service errors — KernelError (service/*) (11)</h2><p>Domain-service failures: media, app-state keys, unsupported surfaces.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>service/download-failed</code></td><td>A media download failed.</td></tr>
+<tr><td><code>service/invalid-request</code></td><td>resync needs a non-empty collection name.</td></tr>
+<tr><td><code>service/invalid-response</code></td><td>mex response carried no result body.</td></tr>
+<tr><td><code>service/media-decrypt-failed</code></td><td>media decryption failed after MAC verification.</td></tr>
+<tr><td><code>service/media-mac-mismatch</code></td><td>media MAC verification failed; refusing to decrypt.</td></tr>
+<tr><td><code>service/media-timeout</code></td><td>A media HTTP fetch exceeded its time bound (whole fetch, including body reads).</td></tr>
+<tr><td><code>service/media-too-large</code></td><td>Downloaded media exceeds the size cap (default 256 MiB, or the server-advertised per-host limit when smaller).</td></tr>
+<tr><td><code>service/not-authenticated</code></td><td>cannot send a chatstate before the session identity is known.</td></tr>
+<tr><td><code>service/requires-app-state-keys</code></td><td>app-state patches need app-state sync keys, which the v3 credentials do not carry yet; supply an AppStateKeysProvider to enable this surface.</td></tr>
+<tr><td><code>service/unsupported</code></td><td>The called surface is declared but not implemented — no recorded protocol facts exist for it.</td></tr>
+<tr><td><code>service/upload-failed</code></td><td>A media upload failed on every host within the attempt budget (8 attempts).</td></tr>
+</table><h2>Message pipeline errors — KernelError (messages/*) (11)</h2><p>Send/receive pipeline failures: locks, sessions, polls.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>messages/disposed</code></td><td>the messages service was disposed while waiting for a chat lock.</td></tr>
+<tr><td><code>messages/group-members-required</code></td><td>a group send requires groupMembers: the sender-key distribution is encrypted per recipient and is never broadcast in the clear.</td></tr>
+<tr><td><code>messages/invalid-input</code></td><td>send requires a non-empty chat JID.</td></tr>
+<tr><td><code>messages/invalid-poll</code></td><td>createPoll requires a non-empty poll name.</td></tr>
+<tr><td><code>messages/invalid-vote</code></td><td>ingestDecodedVote requires pollId, voter and a selectedHashes array.</td></tr>
+<tr><td><code>messages/lock-timeout</code></td><td>A per-chat lock wait exceeded its bound.</td></tr>
+<tr><td><code>messages/no-session</code></td><td>A send needs an established Signal session that does not exist (for example a group send to a member the distribution never reached).</td></tr>
+<tr><td><code>messages/poll-creator-missing</code></td><td>decrypting a poll vote needs the poll creator JID.</td></tr>
+<tr><td><code>messages/poll-decrypt-failed</code></td><td>A poll vote could not be decrypted.</td></tr>
+<tr><td><code>messages/poll-not-found</code></td><td>No poll with the given id is registered.</td></tr>
+<tr><td><code>messages/poll-secret-missing</code></td><td>The poll's message secret / encryption key is not available.</td></tr>
+</table><h2>IQ errors — KernelError (iq/*) (2)</h2><p>Stanza query failures.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>iq/error</code></td><td>app-state patch was rejected by the server.</td></tr>
+<tr><td><code>iq/invalid-response</code></td><td>An iq response stanza is malformed or missing its result payload.</td></tr>
+</table><h2>Group errors — KernelError (groups/*) (1)</h2><p>Group service response failures.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>groups/invalid-response</code></td><td>group response carried no group node.</td></tr>
+</table><h2>Identity errors — KernelError (identity/*) (2)</h2><p>Addressing and identity-map failures.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>identity/invalid-link</code></td><td>link requires a phone-number-form address first and a LID-form address second.</td></tr>
+<tr><td><code>identity/invalid-outbound-input</code></td><td>outbound address input must be an object with a non-empty string address and a string contentKind.</td></tr>
+</table><h2>Diagnostics errors — KernelError (diagnostics/*) (2)</h2><p>BlackBox recorder failures.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>diagnostics/bad-stanza</code></td><td>recordStanza requires a stanza object with a non-empty tag.</td></tr>
+<tr><td><code>diagnostics/disposed</code></td><td>cannot attach a disposed BlackBoxRecorder.</td></tr>
+</table><h2>Bus errors — KernelError (bus/*) (1)</h2><p>Event bus lifecycle failures.</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>bus/disposed</code></td><td>cannot subscribe on a disposed bus.</td></tr>
+</table><h2>Migration errors — KernelError (migration/*) (6)</h2><p>Fatal converter failures (per-component problems are reported, not thrown — see the Migration Guide).</p><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>migration/bad-creds</code></td><td>A required field is missing, has the wrong type, or its key material fails v3 normalization.</td></tr>
+<tr><td><code>migration/bad-source</code></td><td>A caller argument about the source is invalid.</td></tr>
+<tr><td><code>migration/bad-targets</code></td><td>A caller argument about the migration targets is invalid.</td></tr>
+<tr><td><code>migration/corrupt-creds</code></td><td>creds.json is unreadable or not valid JSON.</td></tr>
+<tr><td><code>migration/not-registered</code></td><td>The legacy credentials are marked unregistered.</td></tr>
+<tr><td><code>migration/source-not-found</code></td><td>The source directory does not exist or is not a directory.</td></tr>
+</table>
+<nav class="pager"><a href="/api-reference">← API Reference — Every Export</a><a href="/limitations">Limitations & Honest Debts →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

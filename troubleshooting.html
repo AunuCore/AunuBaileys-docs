@@ -1,48 +1,137 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>Troubleshooting — AunuBaileys Docs</title><meta name="description" content="Fix the failures AunuBaileys bots actually hit: disconnect codes 401/403/411/428/440/500/515, waiting-for-this-message, pairing code rejections, iOS buttons, newsletter media, and store amnesia."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/troubleshooting"><meta property="og:title" content="AunuBaileys Docs — Troubleshooting"><meta property="og:description" content="Fix the failures AunuBaileys bots actually hit: disconnect codes 401/403/411/428/440/500/515, waiting-for-this-message, pairing code rejections, iOS buttons, newsletter media, and store amnesia."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/troubleshooting"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+</script>
+<title>Troubleshooting — @aunucore/baileys Docs</title>
+<meta name="description" content="Symptom-to-cause map for @aunucore/baileys v3: error codes to check first, what each pattern means, and the BlackBox workflow for production incidents." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/troubleshooting" />
+<meta property="og:title" content="@aunucore/baileys Docs — Troubleshooting" />
+<meta property="og:description" content="Symptom-to-cause map for @aunucore/baileys v3: error codes to check first, what each pattern means, and the BlackBox workflow for production incidents." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/troubleshooting" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
 <h1 class="page">Troubleshooting</h1>
-<p class="muted">Diagnose by symptom. Almost everything below maps to a disconnect code or a wiring mistake — both are fixable in minutes once you know which.</p>
-
-<h2>Disconnect codes — the master table</h2>
-<p>Read the code from <code>lastDisconnect.error.output.statusCode</code>, or let <code>classifyDisconnect()</code> do it (<a href="/antiban">full table</a>). The codes themselves:</p>
+<p class="muted">Start from the error code — every failure in this library has one.</p>
+<h2>Connection & pairing</h2>
 <table>
-<tr><th>Code</th><th>Name</th><th>Cause</th><th>Fix</th></tr>
-<tr><td><code>401</code></td><td>loggedOut</td><td>The phone unlinked the device, or the session was invalidated</td><td>Pair again. Delete stale creds first if it repeats. <b>Do not</b> auto-reconnect — you'll loop forever</td></tr>
-<tr><td><code>403</code></td><td>forbidden</td><td>Account restricted/banned, or the number is blocked from the platform</td><td>Stop everything. Check the account in the phone app; appeal there if applicable</td></tr>
-<tr><td><code>408</code></td><td>timedOut / connectionLost</td><td>Network drop, server hiccup, or the host slept</td><td>Reconnect with a delay. If constant, check the host's network and keep-alive settings</td></tr>
-<tr><td><code>411</code></td><td>multideviceMismatch</td><td>Session/device data out of sync with the account</td><td>Delete auth state, pair again</td></tr>
-<tr><td><code>428</code></td><td>connectionClosed</td><td>The server closed the socket (very common, usually transient)</td><td>Reconnect with a small delay</td></tr>
-<tr><td><code>440</code></td><td>connectionReplaced</td><td>Another process/session connected with the same creds</td><td>Find and kill the other instance. Two bots sharing one auth folder will fight forever</td></tr>
-<tr><td><code>500</code></td><td>badSession</td><td>Corrupt session files (often a process killed mid-write — atomic writes since v1.0.2 prevent new cases)</td><td>Delete auth state, pair again, update to ≥ 1.0.2</td></tr>
-<tr><td><code>515</code></td><td>restartRequired</td><td>Server requests a fresh connection — normal right after pairing</td><td>Reconnect once. Only a problem if it loops (then treat as badSession)</td></tr>
-<tr><td><code>503</code></td><td>unavailableService</td><td>WhatsApp-side outage/degradation</td><td>Back off and wait it out</td></tr>
+<tr><th>Symptom / code</th><th>What it means</th><th>What to do</th></tr>
+<tr><td><code>transport/connect-timeout</code></td><td>The socket did not open within <code>connectTimeoutMs</code> (default 30 s)</td><td>Check the endpoint URL and network path; if you raised the timeout above ~24.8 days it is clamped, not ignored</td></tr>
+<tr><td><code>session/handshake-timeout</code></td><td>The socket opened but the Noise handshake did not finish in time</td><td>Check for a middlebox mangling frames; capture a BlackBox snapshot</td></tr>
+<tr><td><code>session/attempts-exhausted</code></td><td>The pairing attempt budget ran out; the machine is in <code>failed</code></td><td>Fix the cause (bad challenge, expired code), then call <code>client.resetPairing()</code></td></tr>
+<tr><td><code>session/illegal-transition</code></td><td>A pairing operation was called in the wrong state</td><td>Drive pairing through the client API, not the machine directly; check <code>client.state</code> first</td></tr>
+<tr><td><code>session/creds-save-failed</code></td><td>Your CredsStore's save() threw</td><td>Fix the store; credentials are never half-saved silently — the error carries the cause</td></tr>
+<tr><td>Connects loop every ~1 ms</td><td>A timer option overflowed the platform timer maximum</td><td>Fixed for <code>connectTimeoutMs</code>/<code>keepAliveMs</code> by clamping; if you construct WsTransport directly with extreme values, keep them under 2,147,483,647 ms</td></tr>
 </table>
+<h2>Sending & receiving</h2>
+<table>
+<tr><th>Symptom / code</th><th>What it means</th><th>What to do</th></tr>
+<tr><td><code>messages/no-session</code></td><td>A send needs a Signal session that does not exist — typically a group send to a member the sender-key distribution never reached, or a 1:1 send before bundle processing</td><td>Let the distribution/retry flow run; check the peer bundle was processed (<code>processPeerBundle</code>)</td></tr>
+<tr><td><code>content/address-held</code></td><td>An interactive/a2ui/album send was addressed to a LID and the PN form is unknown</td><td>Learn the mapping first (traffic or <code>identityMap.link</code>), or pass <code>allowLidWhenPnUnknown: true</code> knowing the content may not render</td></tr>
+<tr><td><code>content/depth-exceeded</code></td><td>Content nested deeper than 32 levels, on build or parse</td><td>Flatten the content; deeply nested or cyclic host objects are rejected by design</td></tr>
+<tr><td><code>signal/decrypt-failed</code></td><td>A message could not be decrypted — commonly a stale pre-key bundle whose one-time key was already consumed</td><td>Fetch a fresh bundle from the peer; bundles minted by this library never re-issue consumed key ids</td></tr>
+<tr><td><code>signal/not-connected</code></td><td>The client is running with the placeholder provider</td><td>Wire a real SignalProvider (the engine provider) before connecting</td></tr>
+<tr><td><code>messages/lock-timeout</code></td><td>A per-chat lock wait exceeded its bound under contention</td><td>Usually a symptom of a stalled handler; the watchdog logs the holder — inspect before raising bounds</td></tr>
+</table>
+<h2>Media & app state</h2>
+<table>
+<tr><th>Symptom / code</th><th>What it means</th><th>What to do</th></tr>
+<tr><td><code>service/upload-failed</code></td><td>Upload failed on every host within the 8-attempt budget</td><td>Check media host reachability and file size/type; the budget is per uploadMedia call</td></tr>
+<tr><td><code>service/media-timeout</code></td><td>A media fetch exceeded its bound — the bound covers the whole fetch, including body reads</td><td>Raise <code>timeoutMs</code> on MediaServiceOptions for legitimately slow hosts</td></tr>
+<tr><td><code>service/media-too-large</code></td><td>Download exceeded the 256 MiB default cap (or a smaller server-advertised host limit)</td><td>Raise <code>maxDownloadBytes</code> if the content is expected</td></tr>
+<tr><td><code>service/requires-app-state-keys</code></td><td>No (or malformed) app-state keys: the value-encryption key must be exactly 32 bytes</td><td>Supply keys via your AppStateKeysProvider; after migration, feed the converted keys from the MigrationResult</td></tr>
+<tr><td><code>service/unsupported</code></td><td>The surface is declared but not implemented</td><td>Check the <a href="/unsupported">Unsupported Surfaces</a> page — it is a documented gap, not a bug</td></tr>
+</table>
+<h2>The BlackBox workflow</h2>
+<p>For anything not covered above: attach a <code>BlackBoxRecorder</code> to the client and service buses, reproduce, and read <code>snapshot()</code>. You get the ordered event shapes, stanza summaries and redaction markers — enough to diagnose ordering and lifecycle bugs without ever logging a message body or a key. See <a href="/blackbox">BlackBox Diagnostics</a>.</p>
 
-<h2>"Waiting for this message" on recipients' phones</h2>
-<p><b>Cause:</b> the recipient's client asked your bot to re-send a message it couldn't decrypt, and your socket has no <code>getMessage</code> hook (or the store didn't have the message). <b>Fix:</b> wire the store as shown in <a href="/store">Store &amp; Sessions</a>, and make sure <code>store.bind(sock.ev)</code> runs for every socket you create — including after reconnects.</p>
-
-<h2>Pairing code rejected, QR works</h2>
-<p><b>Causes, in order:</b> (1) the number isn't in clean international format — digits only, no <code>+</code>, no leading 0, no spaces; (2) the code was requested before the socket was ready or entered after it expired — request a fresh one and enter it promptly; (3) an ancient base version with the old key derivation. AunuBaileys' derivation is PBKDF2 per the current protocol (verified against the reference), so on a current release, check the number format first.</p>
-
-<h2>Bot replies to old messages / replies twice</h2>
-<p><b>Cause:</b> you're handling <code>messages.upsert</code> with <code>type: 'append'</code> (history catch-up) as if it were live, or a previous socket is still connected after a reconnect. <b>Fix:</b> filter <code>type !== 'notify'</code>, and on reconnect, end/destroy the old socket (<code>sock.ev.destroy()</code>, <code>sock.end()</code>) before creating the new one. Full discussion on the <a href="/events">Events</a> page.</p>
-
-<h2>Buttons don't render for some users</h2>
-<p><b>Cause:</b> interactive/native-flow content renders inconsistently on iOS-paired devices. <b>Fix:</b> send builder output through <code>sock.aunuHandler.sendInteractive()</code> — it detects <code>creds.platform === 'ios'</code> and falls back to plain text automatically, and accepts <code>{ forceFallback: true, fallbackText }</code> when you want to force it. Details on the <a href="/builders">Builders</a> page.</p>
-
-<h2>Channel (newsletter) media arrives broken</h2>
-<p><b>Cause:</b> pre-1.0.2 upload paths. <b>Fix:</b> update to ≥ 1.0.2 — channel media now uses the dedicated newsletter paths with server thumbnail/transcode. See <a href="/newsletters">Newsletters</a>.</p>
-
-<h2>Socket hangs during connect / pre-key upload stalls</h2>
-<p><b>Cause:</b> fixed in v1.0.2 — pre-key uploads gained a 30-second timeout. On older bases the socket could wait forever. Update.</p>
-
-<h2>Store is empty after every restart</h2>
-<p><b>Cause:</b> the store is in-memory by design — nothing persists unless you save it. <b>Fix:</b> persist <code>store.toJSON()</code> on an interval and <code>store.fromJSON()</code> at startup; the exact pattern is on the <a href="/store">Store</a> page. Your <i>session</i> persisting fine while the store resets is expected — they're different things.</p>
-
-<h2>Group adds throw 429 with AunuAntiBan</h2>
-<p><b>Cause:</b> that's the guard working (default 3 adds per group per 10 minutes). <b>Fix:</b> space the adds out, or deliberately raise <code>groupAddMax</code>/<code>groupCreateMax</code> in the AntiBan options. Don't remove the wrapper to make the error go away — the platform's version of this limit doesn't come with an error message.</p>
-
-<h2>Everything works locally, dies on the server</h2>
-<p><b>Usual causes:</b> the host suspends the process (keep-alive + a process manager like PM2/systemd), the auth folder isn't on persistent disk (containers!), or two deployments share one session (→ 440). Persist the auth folder, run one instance, supervise the process.</p>
-  <nav class="pager"><a href="/recipes">← Recipes</a><a href="/migration">Migration Guide →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+<nav class="pager"><a href="/limitations">← Limitations & Honest Debts</a><a href="/changelog">Changelog →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

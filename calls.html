@@ -1,49 +1,124 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>Calls &amp; Call Signaling — AunuBaileys Docs</title><meta name="description" content="WhatsApp call handling in AunuBaileys: the raw call event, rejecting calls, creating call links, and the standalone CallSignalingTracker that turns raw signaling into normalized sessions, missed-call detection, auto-reject/auto-message actions and SDP diagnostics."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/calls"><meta property="og:title" content="AunuBaileys Docs — Calls &#38; Call Signaling"><meta property="og:description" content="WhatsApp call handling in AunuBaileys: the raw call event, rejecting calls, creating call links, and the standalone CallSignalingTracker that turns raw signaling into normalized sessions, missed-call detection, auto-reject/auto-message actions and SDP diagnostics."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/calls"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
-<h1 class="page">Calls &amp; Call Signaling</h1>
-<p class="muted">AunuBaileys exposes call <b>signaling</b>, not a media stack: the library surfaces incoming call offers and their lifecycle, lets you reject a call and mint call links, and ships a standalone tracker that normalizes the raw signaling stream into sessions. There is deliberately <b>no</b> <code>offerCall</code>-style API — WhatsApp calls are placed by the official clients; a bot account observes and reacts to them.</p>
-
-<h2>On the socket</h2>
-<table>
-<tr><th>Surface</th><th>Notes</th></tr>
-<tr><td><code>sock.ev.on('call', handler)</code></td><td>The raw signaling feed → <code>WACallEvent[]</code>. Each event: <code>{ chatId, from, id, status, offline, isVideo?, isGroup?, groupJid? }</code> where <code>status</code> is a <code>WACallUpdateType</code> (<code>'offer'</code>, <code>'ringing'</code>, <code>'accept'</code>, <code>'reject'</code>, <code>'terminate'</code>, …). <code>offline: true</code> marks events replayed from the offline queue after a reconnect</td></tr>
-<tr><td><code>rejectCall(callId, callFrom)</code></td><td>Reject one incoming call by its id and the caller's JID. Throws Boom <code>'Not authenticated'</code> when the socket has no paired identity yet</td></tr>
-<tr><td><code>createCallLink(type, event?, timeoutMs?)</code></td><td>Mint a shareable call link → the link token (<code>string | undefined</code>). <code>type</code> is <code>'audio' | 'video'</code>; <code>event: { startTime }</code> schedules the call (epoch ms)</td></tr>
-</table>
-<pre><code><span class="tok-c">// The minimal call bot: log offers, reject everything, hand out links</span>
-sock.ev.on(<span class="tok-s">'call'</span>, <span class="tok-k">async</span> (calls) =&gt; {
-  <span class="tok-k">for</span> (<span class="tok-k">const</span> call <span class="tok-k">of</span> calls) {
-    <span class="tok-k">if</span> (call.status === <span class="tok-s">'offer'</span>) <span class="tok-k">await</span> sock.rejectCall(call.id, call.from)
-  }
-})
-<span class="tok-k">const</span> token = <span class="tok-k">await</span> sock.createCallLink(<span class="tok-s">'video'</span>)</code></pre>
-
-<h2>CallSignalingTracker — normalized sessions</h2>
-<p><code>CallSignalingTracker</code> (exported from the package root, with the factories <code>monitorCallSignaling(sock, options?, actions?)</code> and <code>createCallSignalingTracker(options?)</code>) consumes the raw <code>call</code> feed and maintains one <code>CallSession</code> per call id: <code>{ id, chatId, from, callerPn?, isGroup?, groupJid?, isVideo?, offline, state, startedAt, updatedAt, answeredAt?, endedAt?, endReason?, latencyMs?, history }</code>. Raw statuses are normalized to <code>'incoming' | 'ringing' | 'latency' | 'accepted' | 'missed' | 'ended'</code>; the session <code>state</code> is <code>'ringing' | 'accepted' | 'missed' | 'ended'</code>.</p>
-<table>
-<tr><th>Member</th><th>Notes</th></tr>
-<tr><td><code>tracker.attach(sock, actions?)</code> / <code>detachSocket()</code></td><td>Subscribe/unsubscribe to a socket's <code>call</code> event. <code>monitorCallSignaling</code> does this for you</td></tr>
-<tr><td><code>tracker.ingest(eventOrEvents)</code></td><td>Feed <code>WACallEvent</code>(s) manually (tests, replays) → the <code>NormalizedCallEvent[]</code> produced</td></tr>
-<tr><td><code>tracker.getCall(id)</code> / <code>getActiveCalls()</code> / <code>getAllCalls()</code> / <code>snapshot()</code></td><td>Session lookups; <code>snapshot()</code> → <code>{ at, active, total, calls }</code></td></tr>
-<tr><td><code>tracker.checkMissed(now?)</code></td><td>Force the missed-call sweep → ids newly marked missed. A call still <code>ringing</code> after <code>missedAfterMs</code> (default 45 s; <code>0</code> disables) counts as missed</td></tr>
-<tr><td><code>tracker.setActions(actions)</code></td><td>Wire host actions: <code>{ rejectCall?, sendMessage? }</code> — the tracker never touches a socket itself, it calls these</td></tr>
-<tr><td><code>tracker.diagnoseSdp(sdp, callId?)</code> / <code>parseSdp(sdp)</code></td><td>Standalone SDP analysis → <code>SdpDiagnostics</code> (media sections, candidate types, DTLS/ICE fingerprints presence, …) for debugging call-setup failures</td></tr>
-<tr><td><code>tracker.whenIdle()</code> / <code>forget(id)</code> / <code>stop()</code></td><td>Drain pending action promises, drop one session, shut the tracker down (clears timers)</td></tr>
-<tr><td>Events: <code>'call.event'</code>, <code>'call.diagnostic'</code></td><td>The tracker is an <code>EventEmitter</code>: <code>call.event</code> carries each <code>NormalizedCallEvent</code>; <code>call.diagnostic</code> carries <code>{ kind, callId?, at, detail? }</code> (kinds include the normalized types plus <code>'auto-reject'</code>, <code>'auto-message'</code>, <code>'sdp'</code>, <code>'evict'</code>, <code>'error'</code>)</td></tr>
-</table>
-<h2>Auto-reject &amp; auto-message</h2>
-<pre><code><span class="tok-k">import</span> { monitorCallSignaling } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
-
-<span class="tok-k">const</span> tracker = monitorCallSignaling(sock, {
-  autoReject: (call) =&gt; !call.isGroup,              <span class="tok-c">// reject 1:1 calls only</span>
-  autoMessageText: <span class="tok-s">'Sorry, this number is a bot and cannot take calls.'</span>,
-  missedAfterMs: 45_000,
-  maxCalls: 1000                                     <span class="tok-c">// session cap (default 1000)</span>
-}, {
-  rejectCall: (call) =&gt; sock.rejectCall(call.id, call.from),
-  sendMessage: (jid, text) =&gt; sock.sendMessage(jid, { text })
-})
-tracker.on(<span class="tok-s">'call.event'</span>, (e) =&gt; console.log(e.type, e.call.id, e.call.state))</code></pre>
-<div class="note"><b>Design note:</b> the tracker is transport-free on purpose — auto-reject and auto-message only fire when you wire the matching action, and both are opt-in (<code>autoReject</code> defaults to off). Clock and timer functions are injectable via options (<code>now</code>, <code>setTimeoutFn</code>, <code>clearTimeoutFn</code>) for deterministic tests.</div>
-  <nav class="pager"><a href="/privacy-mex">← Privacy (Mex) & Text Status</a><a href="/lid-identity">LID & Identity →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+</script>
+<title>Calls &amp; Anti-Tele Guard — @aunucore/baileys Docs</title>
+<meta name="description" content="The CallsService (inbound call events and call rejection) and the AntiTeleGuard (automatic rejection of unsolicited calls with cooldown and optional auto-reply)." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/calls" />
+<meta property="og:title" content="@aunucore/baileys Docs — Calls &amp; Anti-Tele Guard" />
+<meta property="og:description" content="The CallsService (inbound call events and call rejection) and the AntiTeleGuard (automatic rejection of unsolicited calls with cooldown and optional auto-reply)." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/calls" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Calls &amp; Anti-Tele Guard</h1>
+<p class="muted">Inbound call signalling, rejection, and an automatic guard against unsolicited calls.</p><h2>CallsService</h2><p>The service subscribes to inbound <code>call</code> stanzas and surfaces each child element (offer, accept, reject, terminate, …) as the generic <code>call</code> service event — one call-state transition per child, carrying its recorded call-id. Children without a call-id, and stanzas without a caller, are not events.</p><table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>buildRejectNode</code></td><td><code>buildRejectNode(fromJid: string, callId: string): BinaryNode</code></td><td>Build the reject stanza for a call offer (without sending it)</td></tr>
+<tr><td><code>rejectCall</code></td><td><code>rejectCall(fromJid: string, callId: string): Promise&lt;void&gt;</code></td><td>Reject an inbound call offer</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Subscribe the inbound call-stanza handler</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Unsubscribe</td></tr>
+</table><h2>AntiTeleGuard</h2><p>A guard service (built on CallsService) that automatically rejects unsolicited inbound calls — the classic "tele" spam-call pattern — and optionally answers the caller with one text message. Every rejection is announced on its own bus as <code>call.rejected</code> with a <code>CallRejectedEvent</code> payload: <code>{ from: string; callId: string; video: boolean; replied: boolean }</code>.</p><h3>AntiTeleGuardOptions</h3><table>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>enabled</code></td><td>true</td><td>Master switch</td></tr>
+<tr><td><code>rejectVideo</code></td><td>true</td><td>Also reject video calls (voice calls are always rejected when enabled)</td></tr>
+<tr><td><code>autoReplyText</code></td><td>none</td><td>Text sent once per caller (subject to cooldown) after a rejection</td></tr>
+<tr><td><code>cooldownMs</code></td><td>sanitized positive value</td><td>Per-caller cooldown window for the auto-reply</td></tr>
+<tr><td><code>now</code></td><td>system clock</td><td>Clock override</td></tr>
+<tr><td><code>sendText</code></td><td>host-supplied</td><td>The host's text-send function used for the auto-reply</td></tr>
+</table><table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>trackedCallers</code></td><td><code>get trackedCallers(): number</code></td><td>How many callers are currently inside a cooldown window (test-visible)</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Subscribe the guard to inbound call stanzas</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Unsubscribe and clear cooldown state</td></tr>
+</table><div class="note">The guard only ever acts on inbound call offers, and only rejects — it never places calls. The <code>call</code> event remains available for hosts that want their own policy instead.</div>
+<nav class="pager"><a href="/business">← Business & Catalog</a><a href="/media">Media Pipeline →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

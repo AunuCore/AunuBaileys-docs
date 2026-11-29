@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Polls — @aunucore/baileys Docs</title>
+<meta name="description" content="The PollManager: creating polls, registering received polls, ingesting and decrypting votes, encrypting your vote, and reading results." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/polls" />
+<meta property="og:title" content="@aunucore/baileys Docs — Polls" />
+<meta property="og:description" content="The PollManager: creating polls, registering received polls, ingesting and decrypting votes, encrypting your vote, and reading results." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/polls" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Polls</h1>
+<p class="muted">Poll bookkeeping on top of the poll content shapes: creation, vote ingestion and tallying.</p><h2>Methods</h2><table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>createPoll</code></td><td><code>createPoll(chatId: string, name: string, options: string[], opts?: {...}): Promise&lt;...&gt;</code></td><td>Create a poll for a chat: generates the poll record (and its encryption key) that the <code>pollCreation</code> content shape is built from</td></tr>
+<tr><td><code>registerPoll</code></td><td><code>registerPoll(poll: StoredPoll-ish): void</code></td><td>Register a poll created elsewhere (for example received) so votes against it can be ingested</td></tr>
+<tr><td><code>getPoll</code></td><td><code>getPoll(pollId: string): StoredPoll | undefined</code></td><td>Look up a stored poll</td></tr>
+<tr><td><code>ingestDecodedVote</code></td><td><code>ingestDecodedVote(input: {...}): void</code></td><td>Ingest an already-decoded vote into the poll's tally</td></tr>
+<tr><td><code>getResults</code></td><td><code>getResults(pollId: string): PollResults | undefined</code></td><td>Current results for a poll (per-option counts and voters)</td></tr>
+<tr><td><code>decryptVote</code></td><td><code>decryptVote(enc: {...}): ...</code></td><td>Decrypt an encrypted poll vote (payload + IV against the poll's key)</td></tr>
+<tr><td><code>encryptVote</code></td><td><code>encryptVote(selectedHashes: string[], pollId: string, voterJid: string, pollCreatorJid: string, encKey: Uint8Array): {...}</code></td><td>Encrypt a vote selection for sending as a <code>pollVote</code> content shape</td></tr>
+</table><div class="note">Vote encryption binds the poll creation message: the poll's <code>messageSecret</code> stamp is kept equal to its encryption key, and decryption failures surface as structured <code>messages/poll-*</code> errors (<code>poll-not-found</code>, <code>poll-secret-missing</code>, <code>poll-creator-missing</code>, <code>poll-decrypt-failed</code>). The wire shapes are on <a href="/content-structured">Structured Shapes</a>.</div>
+<nav class="pager"><a href="/app-state">← App-State Sync</a><a href="/notifications">Notifications →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

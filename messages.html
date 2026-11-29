@@ -1,65 +1,178 @@
-<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
-</script><title>Sending Messages — AunuBaileys Docs</title><meta name="description" content="Send text, images, stickers, sticker packs, photo/video albums, polls, and AI-labelled messages with AunuBaileys sendMessage."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/messages"><meta property="og:title" content="AunuBaileys Docs — Sending Messages"><meta property="og:description" content="Send text, images, stickers, sticker packs, photo/video albums, polls, and AI-labelled messages with AunuBaileys sendMessage."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/messages"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
-<h1 class="page">Sending Messages</h1>
-<p class="muted">Everything goes through one door: <code>sock.sendMessage(jid, content, options?)</code>. Private JID: <code>12125550123@s.whatsapp.net</code> · group: <code>120363xxx@g.us</code> · newsletter: <code>120363xxx@newsletter</code>.</p>
-
-<h2>Text, images, documents</h2>
-<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, { text: <span class="tok-s">'Hello!'</span> })
-<span class="tok-k">await</span> sock.sendMessage(jid, {
-  image: { url: <span class="tok-s">'https://example.com/image.jpg'</span> },
-  caption: <span class="tok-s">'An image caption'</span>
-})
-<span class="tok-k">await</span> sock.sendMessage(jid, {
-  document: { url: <span class="tok-s">'https://example.com/file.pdf'</span> },
-  mimetype: <span class="tok-s">'application/pdf'</span>,
-  fileName: <span class="tok-s">'file.pdf'</span>
-})
-<span class="tok-c">// Reply / quote a message:</span>
-<span class="tok-k">await</span> sock.sendMessage(jid, { text: <span class="tok-s">'On it!'</span> }, { quoted: m })
-<span class="tok-c">// Reaction:</span>
-<span class="tok-k">await</span> sock.sendMessage(jid, { react: { text: <span class="tok-s">'🖤'</span>, key: m.key } })</code></pre>
-
-<h2>StickerPack — AunuBaileys exclusive (v1.0.2+)</h2>
-<p>Send a complete sticker pack — a cover plus up to 60 stickers — in a single call, using the <code>stickerPack</code> content form:</p>
-<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, {
-  stickerPack: {
-    name: <span class="tok-s">'AunuCore Pack'</span>,
-    publisher: <span class="tok-s">'AunuCore'</span>,
-    cover: { url: <span class="tok-s">'https://example.com/cover.webp'</span> },
-    stickers: [
-      { data: { url: <span class="tok-s">'https://example.com/s1.webp'</span> }, emojis: [<span class="tok-s">'🖤'</span>, <span class="tok-s">'🔥'</span>] },
-      { data: { url: <span class="tok-s">'https://example.com/s2.webp'</span> }, emojis: [<span class="tok-s">'😂'</span>] }
-    ]
-  }
-})</code></pre>
-<p>A flat form is also accepted: <code>{ stickers: [...], cover, name, publisher, description }</code> directly at the top level of the content.</p>
-
-<h2>Photo / video albums (v1.0.2+)</h2>
-<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, {
-  album: [
-    { image: { url: <span class="tok-s">'https://example.com/1.jpg'</span> }, caption: <span class="tok-s">'First'</span> },
-    { image: { url: <span class="tok-s">'https://example.com/2.jpg'</span> } },
-    { video: { url: <span class="tok-s">'https://example.com/3.mp4'</span> } }
-  ]
-})</code></pre>
-
-<h2>AI label (v1.0.2+)</h2>
-<p>Mark bot replies with the AI label — private chats only:</p>
-<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, { text: <span class="tok-s">'An AI-generated answer'</span>, ai: <span class="tok-k">true</span> })</code></pre>
-
-<h2>Polls / quizzes</h2>
-<pre><code><span class="tok-k">await</span> sock.sendMessage(jid, {
-  poll: {
-    name: <span class="tok-s">'Next feature?'</span>,
-    values: [<span class="tok-s">'Music'</span>, <span class="tok-s">'Games'</span>, <span class="tok-s">'Tools'</span>],
-    selectableCount: 1
-  }
-})</code></pre>
-<p>Since v1.0.3 the codebase also carries quiz poll types for newsletters, poll result snapshots, and poll updates.</p>
-
-<h2>Newsletters / channels</h2>
-<p>Media sent to channels uses the dedicated newsletter upload paths (fixed in v1.0.2 — previously the root cause of failed channel media). Normalize a channel JID with the helper:</p>
-<pre><code><span class="tok-k">const</span> handler = sock.aunuHandler <span class="tok-c">// attached to every socket (v1.0.3+)</span>
-<span class="tok-k">const</span> channelJid = handler.newsletterId(jid)</code></pre>
-  <nav class="pager"><a href="/connection">← Connection & Pairing</a><a href="/builders">Builders & Interactive →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>
+</script>
+<title>Sending &amp; Receiving Messages — @aunucore/baileys Docs</title>
+<meta name="description" content="The MessagesService in full: send pipeline, per-chat locks, receive ordering, retry receipts for 1:1 and group chats, the message store, dead letters, and every send option." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/messages" />
+<meta property="og:title" content="@aunucore/baileys Docs — Sending &amp; Receiving Messages" />
+<meta property="og:description" content="The MessagesService in full: send pipeline, per-chat locks, receive ordering, retry receipts for 1:1 and group chats, the message store, dead letters, and every send option." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/messages" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Sending &amp; Receiving Messages</h1>
+<p class="muted">The MessagesService: one locked pipeline in each direction, with observable failure at every step.</p>
+<h2>Methods</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>send</code></td><td><code>send(chatJid: string, content: ContentInput, opts?: SendOptions): Promise&lt;StoredMessage&gt;</code></td><td>Build, encrypt and send one message; resolves with the stored record. See the send pipeline below</td></tr>
+<tr><td><code>readMessages</code></td><td><code>readMessages(chatId: string, ids: string[]): number</code></td><td>Send read receipts for the given message ids; returns how many receipts were sent. The receipt type follows the current <code>readreceipts</code> privacy setting (kept current via <code>settings.update</code>; until a value is known the service behaves as if it were <code>all</code>)</td></tr>
+<tr><td><code>deadLetters</code></td><td><code>deadLetters(): DeadLetterEntry[]</code></td><td>The bounded dead-letter list: sends that exhausted their attempts, each with chat, content, error code, attempt count and timestamp</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Subscribe the inbound stanza handlers</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Unsubscribe everything and drop queued inbound stanzas</td></tr>
+</table>
+<h2>SendOptions</h2>
+<table>
+<tr><th>Option</th><th>Type</th><th>Meaning</th></tr>
+<tr><td><code>messageId</code></td><td>string</td><td>Caller-chosen message id; default is a generated id (16 random bytes, upper-case hex)</td></tr>
+<tr><td><code>messageSecret</code></td><td>Uint8Array</td><td>The message secret stamped for biz-family content; must be exactly 32 bytes where required (<code>content/invalid-message-secret</code> otherwise)</td></tr>
+<tr><td><code>peerBundle</code></td><td>PeerPreKeyBundle</td><td>A peer's pre-key bundle, used to establish a 1:1 session inline when none exists</td></tr>
+<tr><td><code>alternateAddress</code></td><td>string</td><td>The alternate (PN/LID) form of the peer address, used by the addressing rules</td></tr>
+<tr><td><code>allowLidWhenPnUnknown</code></td><td>boolean</td><td>Recorded exception to the PN-only rule: let a PN-only kind proceed to a LID address when the PN form is unknown (the decision is reported, not silent)</td></tr>
+<tr><td><code>viewOnce</code></td><td>ViewOnceVersion</td><td>Wrap the content as view-once (v1 / v2 / v2 extension)</td></tr>
+<tr><td><code>aiLabel</code></td><td>boolean</td><td>Mark the message as AI/bot output (the aiLabel modifier)</td></tr>
+<tr><td><code>secureMetaServiceLabel</code></td><td>boolean</td><td>Force the interactive-family relay requirements (biz node + messageSecret stamp) onto any content kind</td></tr>
+<tr><td><code>groupMembers</code></td><td>string[]</td><td>Group sends only: the member JIDs the sender-key distribution must be encrypted for, one authenticated 1:1 stanza each. A group send without members is a structured error — the distribution is never broadcast to the group in the clear</td></tr>
+<tr><td><code>groupPeerBundles</code></td><td>Record&lt;string, PeerPreKeyBundle&gt;</td><td>Pre-key bundles for group members without an established 1:1 session, keyed by peer id (<code>peerIdFromJid(member)</code>)</td></tr>
+</table>
+<h2>MessagesServiceOptions</h2>
+<table>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>store</code></td><td><code>MemoryMessageStore</code></td><td>The message store (<code>MessageStore</code> interface: <code>upsert</code> / <code>get</code> per chat)</td></tr>
+<tr><td><code>sleep</code></td><td>real timer sleep</td><td>Injectable sleep for retry backoff (tests pass an instant one)</td></tr>
+<tr><td><code>lockTimeoutMs</code></td><td>30000</td><td>Per-chat lock bound in ms; a waiter that exceeds it continues with a <code>messages.lock-watchdog</code> event — the holder is never killed</td></tr>
+<tr><td><code>now</code></td><td>system clock</td><td>Clock override</td></tr>
+<tr><td><code>readReceiptsPrivacy</code></td><td>unset (behaves as <code>all</code>)</td><td>Initial cached value of the <code>readreceipts</code> privacy setting, when the host already knows it</td></tr>
+</table>
+<h2>The send pipeline</h2>
+<ol>
+<li><b>Addressing.</b> The content kind and the chat address go through the identity layer's addressing rules (<a href="/identity">Identity &amp; LID Addressing</a>): PN-only kinds addressed to a LID are rewritten to the PN form when known, and held with a structured error when not.</li>
+<li><b>Build.</b> <code>buildOutgoing</code> produces the message proto through the same builder the relay path uses, stamping <code>messageSecret</code> and marking biz-required kinds.</li>
+<li><b>Per-chat lock.</b> Sends to one chat are serialized under a per-chat lock (bounded wait, watchdog event on timeout). Different chats proceed in parallel.</li>
+<li><b>Encrypt &amp; send.</b> 1:1 chats encrypt through the peer session; group chats encrypt with the sender key after ensuring every listed member holds the distribution (sent encrypted, per member, over 1:1 stanzas).</li>
+<li><b>Delivery confirmation.</b> Where the transport supports it, the send settles with the socket write itself (<code>sendNodeTracked</code>). Note the honest limit: a write confirmation is not a server receipt.</li>
+<li><b>Retries.</b> A failed send is retried up to 3 attempts (<code>MAX_SEND_ATTEMPTS</code>). The sender-key distribution has its own separate budget (3 attempts) so distribution trouble never consumes the message budget. A send that exhausts its attempts is dead-lettered and announced on <code>messages.dead-letter</code> — never silently dropped.</li>
+</ol>
+<h2>The receive pipeline</h2>
+<ol>
+<li><b>Per-sender queue.</b> Inbound stanzas are serialized per sender, so a sender-key distribution is always committed before the group ciphertext that follows it is decrypted. (Without this, a group message arriving back-to-back after its distribution was lost with <code>signal/no-sender-key</code>.) The queue is bounded at 1,000 senders; beyond that, senders share one overflow chain — serialization coarsens, nothing is dropped.</li>
+<li><b>Decrypt → commit → receipt.</b> The order is locked: decrypt, store the message, then send the receipt. A decrypt failure emits <code>messages.decrypt-failure</code> with the structured code.</li>
+<li><b>Dedup.</b> Inbound duplicates are detected on a bounded dedup set (10,000 entries, keyed by chat + sender + direction + id).</li>
+</ol>
+<h2>Retry receipts</h2>
+<p>When a peer cannot decrypt, it answers with a retry receipt, and the service re-sends from the store:</p>
+<ul>
+<li><b>1:1 chats:</b> the original message is re-sent (view-once wrapping, message secret and AI label are preserved on the re-send). A per-message budget of 5 re-sends applies; beyond it — or when the message is not in the store — the service answers with <code>messages.retry-not-found</code> (<code>reason: 'not-in-store' | 'retry-limit'</code>) instead of another copy.</li>
+<li><b>Group chats:</b> the sender-key distribution is re-sent to the requesting member. The delivery record (<code>distributionDelivered</code>) is written only <i>after</i> the re-send resolves, so a failed re-send never marks a member as served; the next group send retries the distribution and fails loudly (<code>messages/no-session</code> + dead letter) if it still cannot be delivered. A second retry receipt from the same member self-heals the record.</li>
+</ul>
+<h2>Bounds (all written, all enforced)</h2>
+<table>
+<tr><th>Bound</th><th>Value</th><th>What it caps</th></tr>
+<tr><td>Send attempts</td><td>3</td><td>Retries of one message send</td></tr>
+<tr><td>Distribution attempts</td><td>3</td><td>Retries of one sender-key distribution (separate budget)</td></tr>
+<tr><td>Retry re-sends per message</td><td>5</td><td>Answers to 1:1 retry receipts for one message</td></tr>
+<tr><td>Dedup set</td><td>10,000</td><td>Inbound duplicate-detection entries</td></tr>
+<tr><td>Dead letters</td><td>500</td><td>Retained dead-letter entries</td></tr>
+<tr><td>Distribution records</td><td>1,000 groups</td><td>Groups with a delivery record (oldest evicted first; re-sending a distribution is always safe)</td></tr>
+<tr><td>Retry counters</td><td>1,000</td><td>Per-message retry bookkeeping</td></tr>
+<tr><td>Receive queues</td><td>1,000 senders</td><td>Per-sender inbound serialization queues before the shared overflow chain</td></tr>
+<tr><td>Per-chat lock wait</td><td>30 s default</td><td>Watchdog bound; processing continues, holder never killed</td></tr>
+</table>
+<h2>Helpers</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>generateMessageId</code></td><td><code>generateMessageId(): string</code></td><td>One message id: 16 random bytes as upper-case hex</td></tr>
+<tr><td><code>peerIdFromJid</code></td><td><code>peerIdFromJid(jid: string): string</code></td><td>The signal peer id for a JID (the key used for <code>groupPeerBundles</code>)</td></tr>
+<tr><td><code>MemoryMessageStore</code></td><td><code>class MemoryMessageStore implements MessageStore</code></td><td>In-memory per-chat message store (<code>upsert(chatId, message)</code> / <code>get(chatId, id)</code>)</td></tr>
+</table><div class="note">The service's own events (<code>messages.upsert</code>, <code>messages.decrypt-failure</code>, <code>messages.dead-letter</code>, <code>messages.receipt-failed</code>, <code>messages.lock-watchdog</code>, <code>messages.distribution-failed</code>, <code>messages.retry-not-found</code>) are listed with payloads in the <a href="/events">Events Reference</a>.</div>
+<nav class="pager"><a href="/service-config">← Service Configuration</a><a href="/events">Events Reference →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

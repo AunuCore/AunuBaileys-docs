@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Transport (L0) — @aunucore/baileys Docs</title>
+<meta name="description" content="The Transport contract, WsTransport, deterministic reconnect backoff and the ReconnectTimer — including the tracked-send guarantee behind delivery confirmation." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/transport" />
+<meta property="og:title" content="@aunucore/baileys Docs — Transport (L0)" />
+<meta property="og:description" content="The Transport contract, WsTransport, deterministic reconnect backoff and the ReconnectTimer — including the tracked-send guarantee behind delivery confirmation." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/transport" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Transport (L0)</h1>
+<p class="muted">One socket, explicit states, no orphan timers.</p>
+<h2>The Transport contract</h2>
+<p>A <code>Transport</code> has a <code>state</code> (<code>TransportState</code>: <code>'idle' | 'connecting' | 'open' | 'closing' | 'closed'</code>) and:</p>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>connect</code></td><td><code>connect(): Promise&lt;void&gt;</code></td><td>Open the connection; resolves once the transport can send. A connect that exceeds the connect timeout fails with <code>transport/connect-timeout</code></td></tr>
+<tr><td><code>send</code></td><td><code>send(data: Uint8Array): void</code></td><td>Send one message; throws <code>transport/not-open</code> unless open. Cannot observe an asynchronous write failure — see sendTracked</td></tr>
+<tr><td><code>sendTracked</code></td><td><code>sendTracked(data: Uint8Array): Promise&lt;void&gt;</code></td><td>Send and settle with the write itself: resolves only when the socket confirms the write, rejects with <code>transport/send-failed</code> on write failure. Callers that commit state on a successful send must use this form — it is the mechanism behind delivery confirmation (a write confirmation, honestly not a server receipt)</td></tr>
+<tr><td><code>close</code></td><td><code>close(): Promise&lt;void&gt;</code></td><td>Close; idempotent, resolves when fully closed</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Release every timer and listener this transport owns; idempotent</td></tr>
+<tr><td><code>onData / onClose / onError</code></td><td><code>Subscribe to inbound bytes, closes (&lt;code&gt;TransportCloseInfo&lt;/code&gt; — &lt;code&gt;{ code?, reason?, unexpected }&lt;/code&gt;) and errors; each returns an unsubscribe function</code></td><td></td></tr>
+</table>
+<h2>WsTransport</h2>
+<p>The bundled WebSocket transport. <code>WsTransportOptions</code>:</p>
+<table>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>url</code></td><td>— (required)</td><td>Endpoint URL</td></tr>
+<tr><td><code>headers</code></td><td>—</td><td>Extra handshake headers</td></tr>
+<tr><td><code>connectTimeoutMs</code></td><td>30 s</td><td>Abort a connect attempt that has not opened within this budget. Values above the platform timer maximum (2,147,483,647 ms) are clamped to it — an unclamped value would overflow to ~1 ms and abort connects immediately</td></tr>
+<tr><td><code>keepAliveMs</code></td><td>0 (disabled)</td><td>Protocol-level ping interval; also clamped to the timer maximum (and, at the client layer, to 1 hour)</td></tr>
+<tr><td><code>reconnect</code></td><td>—</td><td>A <code>BackoffOptions</code> object enables deterministic-backoff reconnect on unexpected closes; <code>false</code>/absent disables it</td></tr>
+</table>
+<h2>Backoff & ReconnectTimer</h2>
+<p><code>backoffDelay(attempt, options?)</code> is a pure function: <code>delay = min(cap, base × factor^attempt)</code> — deterministic, no jitter, so the schedule can be asserted exactly in tests and reasoned about in incident review. <code>BackoffOptions</code>: <code>baseMs</code>, <code>factor</code>, <code>maxMs</code>; every field is sanitized at the boundary (a NaN/negative base, a sub-1 factor or a NaN cap cannot produce a pathological schedule). <code>ReconnectTimer</code> owns the single reconnect timer for a transport: <code>schedule()</code>, <code>reset()</code> (zeroes the attempt count and re-arms), <code>stop()</code> (clears the pending timer and disarms — after stop, the callback can never fire).</p>
+<div class="note">One honest observation, recorded in the v3 follow-up work: <code>ReconnectTimer</code>'s own <code>baseMs</code>/<code>maxMs</code> options are sanitized for sign and finiteness but were not probe-proven to clamp against the platform timer maximum the way <code>connectTimeoutMs</code>/<code>keepAliveMs</code> are. It is queued for adjudication, not silently fixed — see <a href="/limitations">Limitations</a>.</div>
+<nav class="pager"><a href="/codec">← Binary Codec (L1)</a><a href="/bus-store">Event Bus & Bounded Store →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

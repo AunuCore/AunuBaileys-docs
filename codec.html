@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Binary Codec (L1) — @aunucore/baileys Docs</title>
+<meta name="description" content="The stanza binary codec: encodeNode/decodeNode, the token dictionaries, JID parsing and the codec&#x27;s hard limits (512 node depth, 128 MiB decompressed)." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/codec" />
+<meta property="og:title" content="@aunucore/baileys Docs — Binary Codec (L1)" />
+<meta property="og:description" content="The stanza binary codec: encodeNode/decodeNode, the token dictionaries, JID parsing and the codec&#x27;s hard limits (512 node depth, 128 MiB decompressed)." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/codec" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Binary Codec (L1)</h1>
+<p class="muted">Stanzas to bytes and back — with hard limits at every step.</p>
+<p>The codec converts <code>BinaryNode</code> trees (<code>{ tag, attrs, content? }</code>) to and from the wire's binary XML form. It is exported from the root (<code>encodeNode</code>, <code>decodeNode</code>, <code>BinaryNode</code>) and in full from <code>@aunucore/baileys/codec</code>.</p>
+<h2>Limits</h2>
+<table>
+<tr><th>Constant</th><th>Value</th><th>Failure when exceeded</th></tr>
+<tr><td><code>MAX_NODE_DEPTH</code></td><td>512</td><td><code>codec/depth-exceeded</code></td></tr>
+<tr><td><code>MAX_DECOMPRESSED_SIZE</code></td><td>128 MiB (134,217,728 bytes)</td><td><code>codec/decompressed-too-large</code></td></tr>
+</table>
+<p>Every structural problem is a <code>CodecError</code> with a specific code — truncated input (<code>codec/unexpected-eof</code>), unknown tags (<code>codec/unknown-tag</code>), bad tokens, trailing bytes after a complete node (<code>codec/trailing-bytes</code>), oversized lists and strings — see the <a href="/errors">Error Codes Reference</a>. The decoder never guesses: malformed input fails, it is not repaired.</p>
+<h2>JID helpers</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>parseJid</code></td><td><code>parseJid(jid: string): ParsedJid | undefined</code></td><td>Split a JID into user, server, device and agent parts</td></tr>
+<tr><td><code>formatJid</code></td><td><code>formatJid(parts): string</code></td><td>Reassemble a JID from its parts</td></tr>
+<tr><td><code>isJid</code></td><td><code>isJid(value): boolean</code></td><td>Shape check</td></tr>
+<tr><td><code>JID_DOMAIN / serverForDomainType</code></td><td><code>The domain-type ↔ server mapping used by the codec's JID encoding</code></td><td>Out-of-range domain types fail with <code>codec/invalid-domain-type</code>; bad device components with <code>codec/invalid-jid-device</code></td></tr>
+</table>
+<h2>Token dictionaries</h2>
+<p><code>SINGLE_TOKENS</code>, <code>DOUBLE_TOKENS</code>, <code>TOKEN_LOOKUP</code> and <code>TAG</code> are the codec's token tables — protocol constants, exported for tooling and tests. Treat them as read-only.</p>
+
+<nav class="pager"><a href="/session">← Session & Pairing (L2)</a><a href="/transport">Transport (L0) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

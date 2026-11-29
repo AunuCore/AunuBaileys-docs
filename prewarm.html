@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Prewarm — @aunucore/baileys Docs</title>
+<meta name="description" content="Client.prewarm(): schedule the single warm-up job so the first real connect or send reuses a warmed session — lifecycle, replacement and cancellation semantics, and the prewarm event." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/prewarm" />
+<meta property="og:title" content="@aunucore/baileys Docs — Prewarm" />
+<meta property="og:description" content="Client.prewarm(): schedule the single warm-up job so the first real connect or send reuses a warmed session — lifecycle, replacement and cancellation semantics, and the prewarm event." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/prewarm" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Prewarm</h1>
+<p class="muted">Pay the connect cost before you need it: one scheduled warm-up job, fully observable.</p>
+<p><code>client.prewarm()</code> schedules the client's single warm-up job. After <code>prewarmDelayMs</code> (default 0), the job runs <b>one ordinary connect attempt</b> — the same transport build, handshake, pairing-machine transitions and attempt budget as <code>connect()</code> — so a later <code>connect()</code> or first send reuses the warmed session instead of paying the full connect cost.</p>
+<h2>Semantics</h2>
+<ul>
+<li><b>Exactly one job is active at a time.</b> Calling <code>prewarm()</code> again while a job is still scheduled replaces it — the old job is cancelled observably on the <code>prewarm</code> event (<code>reason: 'replaced'</code>). The scheduling delay is what makes a not-yet-started job replaceable.</li>
+<li>Calling <code>prewarm()</code> while a job is <i>running</i> returns the in-flight job; calling it while the session is already open resolves at once.</li>
+<li>A <code>connect()</code> call supersedes a not-yet-started job (<code>reason: 'superseded-by-connect'</code>) and starts immediately.</li>
+<li>Ending the client cancels a pending job (<code>reason: 'client-ended'</code>).</li>
+<li>The returned promise resolves when the job settles (ready, failed or cancelled) and <b>never rejects for an attempt failure</b> — outcomes are reported on the event. It rejects only with <code>session/client-closed</code> when the client has already ended, exactly like <code>connect()</code>.</li>
+<li>A failed warm-up does not consume anything extra: the attempt is an ordinary connect attempt, so its failure handling (attempt budget, reconnect scheduling) is unchanged.</li>
+</ul>
+<h2>The prewarm event</h2>
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td><code>scheduled</code></td><td>The job was scheduled and is waiting out <code>prewarmDelayMs</code></td></tr>
+<tr><td><code>started</code></td><td>The job's connect attempt began</td></tr>
+<tr><td><code>ready</code></td><td>The attempt settled with the session warmed</td></tr>
+<tr><td><code>failed</code></td><td>The attempt failed; the event carries the structured error <code>code</code> of the attempt</td></tr>
+<tr><td><code>cancelled</code></td><td>The job was cancelled before starting; <code>reason</code> is <code>'replaced'</code>, <code>'superseded-by-connect'</code> or <code>'client-ended'</code></td></tr>
+</table><pre><code>const client = createClient({ url, prewarmDelayMs: 250 })
+client.events.on('prewarm', (e) =&gt; console.log('prewarm:', e.status, e.reason ?? ''))
+await client.prewarm()   // resolves when the job settles
+await client.connect()   // reuses the warmed session</code></pre>
+<nav class="pager"><a href="/blackbox">← BlackBox Diagnostics</a><a href="/identity">Identity & LID Addressing →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script><title>Connection &amp; Pairing — AunuBaileys Docs</title><meta name="description" content="How to connect AunuBaileys: terminal QR, custom pairing codes, the connection.update event, and safe reconnects with classifyDisconnect."><link rel="canonical" href="https://docsjs.aunucore.eu.cc/connection"><meta property="og:title" content="AunuBaileys Docs — Connection &#38; Pairing"><meta property="og:description" content="How to connect AunuBaileys: terminal QR, custom pairing codes, the connection.update event, and safe reconnects with classifyDisconnect."><meta property="og:type" content="website"><meta property="og:url" content="https://docsjs.aunucore.eu.cc/connection"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>"><link rel="stylesheet" href="/style.css"></head> <body> <header class="topbar"> <div class="topbar-inner"> <button class="burger" aria-label="Menu">☰</button> <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">AunuBaileys<small>Documentation</small></span></a> <div class="search" role="search"> <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg> <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off"> <kbd class="search-kbd">⌘K</kbd> </div> <nav class="top-links"> <span class="ver-chip">npm latest v<span class="npm-latest">2.3.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span> <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a> <a class="hide-m" href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub</a> <a class="hide-m" href="/changelog">Changelog</a> <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme"> <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg> </button> </nav> </div> </header> <div class="layout"> <aside class="sidebar"> <h4>Guide</h4><a href="/">Overview</a><a href="/getting-started">Getting Started</a><a href="/connection">Connection &amp; Pairing</a><a href="/messages">Sending Messages</a><a href="/builders">Builders &amp; Interactive</a><a href="/antiban">AunuAntiBan</a><a href="/store">Store &amp; Sessions</a><a href="/events">Handling Events</a><a href="/socket-config">Socket Configuration</a><h4>Features</h4><a href="/groups">Groups</a><a href="/newsletters">Newsletters</a><a href="/chats">Chats, Presence &amp; Privacy</a><a href="/media">Media</a><a href="/business">Business &amp; Catalog</a><h4>Cookbook</h4><a href="/recipes">Recipes</a><a href="/troubleshooting">Troubleshooting</a><a href="/migration">Migration Guide</a><h4>Reference</h4><a href="/api-reference">API Reference</a><a href="/changelog">Changelog</a><h4>Links</h4> <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a> <a href="https://github.com/AunuHost/AunuBaileys-lib" target="_blank" rel="noopener">GitHub ↗</a> <a href="https://registry.npmjs.org/@aunucore/baileys/-/baileys-2.3.0.tgz" data-tarball>Download .tgz (v<span class="npm-latest">2.3.0</span>)</a> </aside> <main>  
+<h1 class="page">Connection &amp; Pairing</h1>
+<p class="muted">Two ways in: scan a QR code, or use an 8-character pairing code — both fully supported.</p>
+
+<h2>Option 1 — QR in the terminal</h2>
+<pre><code><span class="tok-k">const</span> sock = makeWASocket({
+  auth: state,
+  printQRInTerminal: <span class="tok-k">true</span>
+})</code></pre>
+<p>Scan it from WhatsApp on the phone: <b>Settings → Linked devices → Link a device</b>.</p>
+
+<h2>Option 2 — Pairing code</h2>
+<pre><code><span class="tok-k">const</span> sock = makeWASocket({ auth: state })
+
+<span class="tok-k">if</span> (!sock.authState.creds.registered) {
+  <span class="tok-c">// international format without '+', e.g. US: 12125550123</span>
+  <span class="tok-k">const</span> code = <span class="tok-k">await</span> sock.requestPairingCode(<span class="tok-s">'12125550123'</span>)
+  console.log(<span class="tok-s">'Pairing code:'</span>, code)
+}</code></pre>
+<p>Enter the code on the phone via <b>Link a device → Link with phone number instead</b>. The pairing key derivation matches WhatsApp's protocol (PBKDF2) — verified in this codebase.</p>
+
+<h2>Handling connection state</h2>
+<pre><code>sock.ev.on(<span class="tok-s">'connection.update'</span>, (update) =&gt; {
+  <span class="tok-k">const</span> { connection, lastDisconnect, qr } = update
+  <span class="tok-k">if</span> (qr) { <span class="tok-c">/* render your own QR if you prefer */</span> }
+  <span class="tok-k">if</span> (connection === <span class="tok-s">'open'</span>) console.log(<span class="tok-s">'Connected as'</span>, sock.user?.id)
+  <span class="tok-k">if</span> (connection === <span class="tok-s">'close'</span>) { <span class="tok-c">/* decide: reconnect / stop */</span> }
+})</code></pre>
+
+<h2>Safe reconnects</h2>
+<p>Since v1.0.5, use AunuAntiBan's <code>classifyDisconnect()</code> to decide what to do — don't guess from raw codes:</p>
+<pre><code><span class="tok-k">import</span> { classifyDisconnect } <span class="tok-k">from</span> <span class="tok-s">'@aunucore/baileys'</span>
+
+sock.ev.on(<span class="tok-s">'connection.update'</span>, ({ connection, lastDisconnect }) =&gt; {
+  <span class="tok-k">if</span> (connection !== <span class="tok-s">'close'</span>) <span class="tok-k">return</span>
+  <span class="tok-k">const</span> info = classifyDisconnect(lastDisconnect?.error)
+  <span class="tok-c">// info: { category, action: 'stop' | 'restart' | 'reconnect' | 'backoff', detail }</span>
+  <span class="tok-k">if</span> (info.action === <span class="tok-s">'reconnect'</span>) start()
+  <span class="tok-k">else if</span> (info.action === <span class="tok-s">'backoff'</span>) setTimeout(start, 15000)
+  <span class="tok-k">else</span> console.log(<span class="tok-s">'Stopping:'</span>, info.detail) <span class="tok-c">// e.g. logged out → pair again</span>
+})</code></pre>
+
+<h2>Socket end handlers (v1.0.3+)</h2>
+<pre><code>sock.registerSocketEndHandler(() =&gt; {
+  console.log(<span class="tok-s">'Socket ended — clean up resources here'</span>)
+})</code></pre>
+<p>And for full teardown when closing a socket, the event emitter now has a real <code>sock.ev.destroy()</code> (v1.0.4).</p>
+
+<h2>Ending a session: <code>end()</code> vs <code>logout()</code></h2>
+<table>
+<tr><th>Call</th><th>Effect</th></tr>
+<tr><td><code>await sock.end()</code></td><td>Closes the connection and tears the socket down. The session stays valid — reconnect later with the same auth state and you are paired again</td></tr>
+<tr><td><code>await sock.logout(msg?)</code></td><td><b>Invalidates the session server-side</b>: sends the <code>remove-companion-device</code> IQ so WhatsApp unlinks this companion device, then ends the socket. The socket always ends, even if that IQ throws (2.1.0). Afterwards the stored creds are dead — delete the auth folder before pairing again. Surfaces as a <code>connection.update</code> close with <code>DisconnectReason.loggedOut</code></td></tr>
+</table>
+<p>Use <code>end()</code> for shutdowns and reconnect cycles; use <code>logout()</code> only when the number should be unlinked for good (account migration, decommissioning a bot).</p>
+
+<div class="warn"><b>Never reconnect in a tight loop.</b> Aggressive reconnects are the easiest way to get an account restricted. Combine backoff with <a href="/antiban">AunuAntiBan</a>.</div>
+  <nav class="pager"><a href="/getting-started">← Getting Started</a><a href="/messages">Sending Messages →</a></nav> </main> <aside class="toc" aria-label="On this page"> <div class="toc-title">On this page</div> <nav class="toc-nav"></nav> </aside> </div> <footer><div class="footer-inner">🖤 AunuBaileys — by <b>AunuCore Creative Network</b> · Built on WhiskeySockets/Baileys · MIT License · Documentation for the <code>@aunucore/baileys</code> package · latest v<span class="npm-latest">2.3.0</span></div></footer> <script src="/app.js"></script> </body> </html>

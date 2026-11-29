@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Content: Replies, Wrappers &amp; Operations — @aunucore/baileys Docs</title>
+<meta name="description" content="Reply shapes (reactions, button/list replies), wrappers (forward, view-once), and operation shapes (delete, pin, group invite, phone-number share/request, disappearing setting, limit sharing) in @aunucore/baileys v3, plus the cross-shape modifiers." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/content-operations" />
+<meta property="og:title" content="@aunucore/baileys Docs — Content: Replies, Wrappers &amp; Operations" />
+<meta property="og:description" content="Reply shapes (reactions, button/list replies), wrappers (forward, view-once), and operation shapes (delete, pin, group invite, phone-number share/request, disappearing setting, limit sharing) in @aunucore/baileys v3, plus the cross-shape modifiers." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/content-operations" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Content: Replies, Wrappers &amp; Operations</h1>
+<p class="muted">Small shapes with exact rules — and the three cross-shape modifiers.</p><table>
+<tr><th>Content key</th><th>Proto shape (message field)</th><th>Generate rules &amp; notes</th></tr>
+<tr><td><code>reaction</code></td><td>Reaction message (field 46): key 1 (message key), text 2, senderTimestampMs 4</td><td>The target key must be complete (chat + id); the reaction text must be non-empty. A reaction is not a full store message. Golden vector <code>reaction-basic</code></td></tr>
+<tr><td><code>buttonReply</code></td><td>Template button reply message (field 29): selectedId 1, selectedDisplayText 2, contextInfo 3</td><td><code>selectedButtonId</code> must be non-empty. A reply to a legacy buttons message. Golden vector <code>button-reply-basic</code></td></tr>
+<tr><td><code>listReply</code></td><td>List reply message (field 39): title 1, listType 2 (=1), singleSelectReply 3 (selectedRowId 1), contextInfo 4, description 5</td><td><code>selectedRowId</code> must be non-empty. A reply to a legacy list message. Golden vector <code>list-reply-basic</code></td></tr>
+<tr><td><code>groupInvite</code></td><td>Group invite message (field 28): groupJid 1, inviteCode 2, inviteExpiration 3, groupName 4, jpegThumbnail 5, caption 6, contextInfo 7</td><td>groupJid and inviteCode must be non-empty. Golden vector <code>group-invite-basic</code></td></tr>
+<tr><td><code>pin</code></td><td>Pin message (field 63): key 1 (message key), type 2 (1 = pin, 2 = unpin), senderTimestampMs 3</td><td><code>type</code> must be pin or unpin; the target key must be complete. Golden vector <code>pin-basic</code></td></tr>
+<tr><td><code>sharePhoneNumber</code></td><td>Protocol message (field 12) with type 11 (share phone number)</td><td>The shape value is the marker <code>true</code>; no other payload. Shares your own number. Golden vector <code>share-phone-basic</code></td></tr>
+<tr><td><code>requestPhoneNumber</code></td><td>Request phone number message (field 54): contextInfo 1 (empty on this v3 surface)</td><td>The shape value is the marker <code>true</code>. Asks the peer for their number. Golden vector <code>request-phone-basic</code></td></tr>
+<tr><td><code>forward</code></td><td>Wrapper: the inner shape as-is, with its contextInfo stamped isForwarded (field 22) and forwardingScore (field 21); plain text forwards through the extended-text shape</td><td><code>content</code> is required; the score is optional and non-negative. The forwarding marks are carried as-is, never fabricated. Relay requirements follow the inner shape. Parsing unwraps and returns the inner shape plus the forwarded mark. Golden vector <code>forward-basic</code></td></tr>
+<tr><td><code>delete</code></td><td>Protocol message (field 12): key 1 (message key), type 2 (=0 REVOKE)</td><td>The target key must be complete and shape-validated. Golden vector <code>delete-basic</code></td></tr>
+<tr><td><code>disappearingSetting</code></td><td>Protocol message (field 12): type 2 (=3 ephemeral setting), ephemeralExpiration 4 (seconds), ephemeralSettingTimestamp 5</td><td><code>expirationSeconds</code> must be non-negative. Sets the chat's disappearing-message duration. Golden vector <code>disappearing-setting-basic</code></td></tr>
+<tr><td><code>limitSharing</code></td><td>Protocol message (field 12): type 2 (=27), limitSharing 24 (sharingLimited 1, trigger 2, initiatedByMe 4)</td><td><code>sharingLimited</code> must be a boolean. Golden vector <code>limit-sharing-basic</code></td></tr>
+<tr><td><code>senderKeyDistribution</code></td><td>Distribution message (field 2): groupId 1, distribution 2</td><td>Built by <code>buildSenderKeyDistributionProto</code> and sent (encrypted per member over 1:1 stanzas) before the first group ciphertext — it is a pipeline companion shape, not a chat content shape. Golden vector <code>distribution-basic</code></td></tr>
+</table>
+<h2>Cross-shape modifiers</h2>
+<p>Modifiers are not shapes of their own; the shared builder applies them, and each has its own golden vectors.</p>
+<h3>View-once wrapper</h3>
+<p>A future-proof wrapper: the inner message sits on the wrapper's field 1. Variants: V1 on message field 37, V2 on field 55, V2 extension on field 59. Image and video shapes also carry a built-in view-once flag. Parsing unwraps and reports <code>viewOnce</code> on the result. Set it via the <code>viewOnce</code> send option or the shape's own flag. Golden vectors <code>viewonce-v2-basic</code>, <code>viewonce-v2ext-basic</code>. A 1:1 retry re-send preserves the view-once wrapping of the original.</p>
+<h3>AI label (aiLabel)</h3>
+<p>The presence of a bot-metadata submessage (field 7) on <code>messageContextInfo</code> (message field 35) marks the message as AI/bot output; parsing reports <code>aiLabel: true</code>. Set via the <code>aiLabel</code> send option. Golden vector <code>ai-label-basic</code>.</p>
+<h3>Secure meta service label (secureMetaServiceLabel)</h3>
+<p>Not a proto field: this label forces the interactive-family relay requirements onto any shape — a <code>&lt;biz&gt;</code> node on the stanza and a <code>messageSecret</code> stamp by the shared builder. Set via the <code>secureMetaServiceLabel</code> send option; retry re-sends preserve it. Golden vector <code>secure-meta-label-basic</code>.</p>
+
+<nav class="pager"><a href="/content-rich">← Content: Rich & Interactive Shapes</a><a href="/groups">Groups →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

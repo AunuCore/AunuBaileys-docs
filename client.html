@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>The Client Facade — @aunucore/baileys Docs</title>
+<meta name="description" content="The Client interface in full: connect, prewarm, the pairing ports, signed pre-key rotation, shutdown, the SessionPort services build on, and the client&#x27;s own event map." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/client" />
+<meta property="og:title" content="@aunucore/baileys Docs — The Client Facade" />
+<meta property="og:description" content="The Client interface in full: connect, prewarm, the pairing ports, signed pre-key rotation, shutdown, the SessionPort services build on, and the client&#x27;s own event map." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/client" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">The Client Facade</h1>
+<p class="muted">&lt;code&gt;createClient&lt;/code&gt; composes L0–L3 into one object: transport, handshake, pairing, credentials.</p>
+<h2>Creating a client</h2>
+<pre><code>import { createClient } from '@aunucore/baileys'
+
+const client = createClient({
+  url: 'wss://&lt;your-endpoint&gt;',
+  // credsStore: myStore,          // default: in-memory MemoryCredsStore
+  // initialCreds: rawCreds,       // seed credentials; win over the store
+  // signalProvider: myProvider,   // default: EngineSignalProvider
+  reconnect: { enabled: true }
+})</code></pre>
+<p>See <a href="/configuration">Client Options</a> for every <code>ClientOptions</code> field. An empty or missing <code>url</code> fails fast with <code>config/bad-client-options</code>.</p>
+<h2>The Client interface</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>events</code></td><td><code>readonly events: TypedBus&lt;ClientEventMap&gt;</code></td><td>The client's typed event bus (see the event map below)</td></tr>
+<tr><td><code>session</code></td><td><code>readonly session: SessionPort</code></td><td>The port domain services use once the session is open</td></tr>
+<tr><td><code>connect</code></td><td><code>connect(): Promise&lt;void&gt;</code></td><td>Open the transport, run the Noise handshake and the pairing flow; resolves when the flow settles (registered, or awaiting a challenge)</td></tr>
+<tr><td><code>prewarm</code></td><td><code>prewarm(): Promise&lt;void&gt;</code></td><td>Schedule the single warm-up job — see <a href="/prewarm">Prewarm</a></td></tr>
+<tr><td><code>supplyChallenge</code></td><td><code>supplyChallenge(challenge: PairingChallenge): void</code></td><td>Internal pairing port: a verified wire adapter calls this when the server issues or re-issues a challenge. Only valid in the matching awaiting state</td></tr>
+<tr><td><code>completePairing</code></td><td><code>completePairing(rawCreds: RawCredentials): Promise&lt;void&gt;</code></td><td>Internal pairing port: completes pairing with the server-issued credentials. Creds are normalized, snapshotted and saved <i>before</i> the <code>creds</code> event fires and before the machine enters <code>registered</code></td></tr>
+<tr><td><code>resetPairing</code></td><td><code>resetPairing(): void</code></td><td>Explicit reset out of <code>failed</code>: clears the attempt budget and the reconnect timer. Only valid while failed; other states raise a structured <code>SessionError</code></td></tr>
+<tr><td><code>rotateSignedPreKey</code></td><td><code>rotateSignedPreKey(): Promise&lt;void&gt;</code></td><td>Rotate the local signed pre-key now and, when the session is open, upload the replacement bundle. Never throws — failures are reported on <code>prekeys.upload</code></td></tr>
+<tr><td><code>end</code></td><td><code>end(): Promise&lt;void&gt;</code></td><td>Idempotent close: rejects pending queries, stops timers, closes the transport, moves the machine to <code>closed</code></td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): Promise&lt;void&gt;</code></td><td><code>end()</code> plus bus disposal</td></tr>
+</table>
+<h2>SessionPort — the services' view</h2>
+<p>Every domain service is built on this port. Sending before <code>registered</code> is a structured <code>SessionError</code>, never a silent drop.</p>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>sendNode</code></td><td><code>sendNode(node: BinaryNode): void</code></td><td>Encode, encrypt and send one stanza. Throws <code>SessionError</code> unless the session is open</td></tr>
+<tr><td><code>sendNodeTracked</code></td><td><code>sendNodeTracked?(node: BinaryNode): Promise&lt;void&gt;</code></td><td>Like <code>sendNode</code>, but the promise settles with the socket write itself: resolves only when the transport confirms the frame was written, rejects when the write fails or the transport closes mid-send. Optional on the port — transports without a tracked send degrade to resolving at handoff</td></tr>
+<tr><td><code>query</code></td><td><code>query(node: BinaryNode, timeoutMs?: number): Promise&lt;BinaryNode&gt;</code></td><td>Send an iq-style stanza and await the response stanza with the matching id</td></tr>
+<tr><td><code>onNode</code></td><td><code>onNode(tag: string, handler: (node: BinaryNode) =&gt; void): () =&gt; void</code></td><td>Route incoming stanzas by tag; returns an unsubscribe function</td></tr>
+<tr><td><code>state</code></td><td><code>state(): PairingState</code></td><td>Current pairing state</td></tr>
+<tr><td><code>signal</code></td><td><code>readonly signal: SignalProvider</code></td><td>The session's Signal provider</td></tr>
+<tr><td><code>identity</code></td><td><code>readonly identity: IdentityMap</code></td><td>The session's LID/PN identity map</td></tr>
+<tr><td><code>creds</code></td><td><code>creds(): Credentials | undefined</code></td><td>The current validated credentials, if any have been loaded or issued</td></tr>
+</table>
+<h2>Client events (ClientEventMap)</h2>
+<p>These eight events live on <code>client.events</code>. The <a href="/events">Events Reference</a> also lists them alongside the service events.</p>
+<table>
+<tr><th>Event</th><th>Payload</th><th>When</th></tr>
+<tr><td><code>connection</code></td><td><code>{ state: ConnectionState; reason?: string }</code></td><td>The connection state changed (<code>connecting</code> / <code>open</code> / <code>reconnecting</code> / <code>closed</code>)</td></tr>
+<tr><td><code>pairingState</code></td><td><code>{ from: PairingState; to: PairingState; event: PairingEvent }</code></td><td>Every pairing-machine transition</td></tr>
+<tr><td><code>qr</code></td><td><code>{ value: string; expiresAt?: number }</code></td><td>A QR challenge was issued or re-issued</td></tr>
+<tr><td><code>pairingCode</code></td><td><code>{ code: string }</code></td><td>A pairing code was issued</td></tr>
+<tr><td><code>creds</code></td><td><code>{ creds: PublicCredentialsView }</code></td><td>Credentials were saved. Emitted only after the store write succeeded; the payload is the redacted public view — private key material and the ADV secret never appear in an event payload</td></tr>
+<tr><td><code>close</code></td><td><code>{ unexpected: boolean; code?: number; reason?: string }</code></td><td>The transport closed</td></tr>
+<tr><td><code>prekeys.upload</code></td><td><code>{ status: 'uploaded' | 'sufficient' | 'failed'; serverCount?: number; uploaded?: number; code?: string }</code></td><td>Outcome of a pre-key replenishment pass — never thrown, always reported here</td></tr>
+<tr><td><code>prewarm</code></td><td><code>{ status: 'scheduled' | 'started' | 'ready' | 'failed' | 'cancelled'; reason?: string; code?: string }</code></td><td>Lifecycle of the scheduled warm-up job — see <a href="/prewarm">Prewarm</a></td></tr>
+</table>
+<h2>PublicCredentialsView</h2>
+<p>The event-safe view of the credentials: <code>registrationId</code>, <code>me</code> (<code>{ id, name? }</code>), <code>identityKeyPublic</code>, <code>noiseKeyPublic</code>, <code>advSecretPresent</code> and <code>accountDetailsPresent</code>. Public keys and presence flags only — secrets are represented by booleans, never by value.</p>
+
+<nav class="pager"><a href="/connection">← Connection & Pairing</a><a href="/configuration">Client Options →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

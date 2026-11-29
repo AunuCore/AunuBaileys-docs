@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Presence &amp; Privacy — @aunucore/baileys Docs</title>
+<meta name="description" content="The PresenceService (presence updates and subscriptions, chat states) and the PrivacyService (all privacy categories and their dedicated setters), plus the privacy surfaces that are not yet implemented." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/presence-privacy" />
+<meta property="og:title" content="@aunucore/baileys Docs — Presence &amp; Privacy" />
+<meta property="og:description" content="The PresenceService (presence updates and subscriptions, chat states) and the PrivacyService (all privacy categories and their dedicated setters), plus the privacy surfaces that are not yet implemented." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/presence-privacy" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Presence &amp; Privacy</h1>
+<p class="muted">Presence, chat states, and every privacy category.</p><h2>PresenceService</h2><table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>sendPresenceUpdate</code></td><td><code>sendPresenceUpdate(type: PresenceType, jid?: string): Promise&lt;void&gt;</code></td><td>Send a presence update. <code>PresenceType</code> is <code>'available' | 'unavailable' | 'composing' | 'recording' | 'paused'</code> — the last three are chat states and take the chat jid</td></tr>
+<tr><td><code>presenceSubscribe</code></td><td><code>presenceSubscribe(jid: string): Promise&lt;void&gt;</code></td><td>Subscribe to a jid's presence; updates arrive as <code>presence.update</code> events</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Subscribe the inbound presence and chat-state stanza handlers (inbound presence and chat states surface as <code>presence.update</code>)</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Unsubscribe everything</td></tr>
+</table><h2>PrivacyService</h2><p>Categories (<code>PrivacyCategory</code>): <code>readreceipts</code>, <code>last</code>, <code>online</code>, <code>profile</code>, <code>status</code>, <code>groupadd</code>, <code>calladd</code>, <code>messages</code>.</p><table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>fetchPrivacySettings</code></td><td><code>fetchPrivacySettings(): Promise&lt;Record&lt;string, string&gt;&gt;</code></td><td>Fetch all privacy settings as a category → value record</td></tr>
+<tr><td><code>setPrivacy</code></td><td><code>setPrivacy(category: PrivacyCategory, value: string): Promise&lt;void&gt;</code></td><td>Set one privacy category</td></tr>
+<tr><td><code>setReadReceiptsPrivacy</code></td><td><code>setReadReceiptsPrivacy(value: string): Promise&lt;void&gt;</code></td><td>Set the <code>readreceipts</code> category (the MessagesService tracks this value for its receipt behaviour)</td></tr>
+<tr><td><code>setLastSeenPrivacy</code></td><td><code>setLastSeenPrivacy(value: string): Promise&lt;void&gt;</code></td><td>Set the <code>last</code> (last-seen) category</td></tr>
+<tr><td><code>setOnlinePrivacy</code></td><td><code>setOnlinePrivacy(value: string): Promise&lt;void&gt;</code></td><td>Set the <code>online</code> category</td></tr>
+<tr><td><code>setProfilePicturePrivacy</code></td><td><code>setProfilePicturePrivacy(value: string): Promise&lt;void&gt;</code></td><td>Set the <code>profile</code> (profile picture) category</td></tr>
+<tr><td><code>setStatusPrivacy</code></td><td><code>setStatusPrivacy(value: string): Promise&lt;void&gt;</code></td><td>Set the <code>status</code> category</td></tr>
+<tr><td><code>setGroupsAddPrivacy</code></td><td><code>setGroupsAddPrivacy(value: string): Promise&lt;void&gt;</code></td><td>Set the <code>groupadd</code> (who can add me to groups) category</td></tr>
+<tr><td><code>setCallPrivacy</code></td><td><code>setCallPrivacy(value: string): Promise&lt;void&gt;</code></td><td>Set the <code>calladd</code> (call privacy) category</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Start the service</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Dispose the service</td></tr>
+</table><h2>Not available on PrivacyService</h2><div class="warn">These methods exist but always throw <code>service/unsupported</code> (<code>Promise&lt;never&gt;</code>), because no Mex query id or payload shape is recorded for them: <code>fetchMexPrivacySettings</code>, <code>setMexPrivacySetting</code>, <code>updateMexPrivacyContactList</code>, <code>getMexPrivacyContactList</code>, <code>updateTextStatus</code>, <code>getTextStatusList</code>, <code>updateUserStatus</code>. See <a href="/unsupported">Not-Yet-Implemented Surfaces</a>.</div>
+<nav class="pager"><a href="/contacts">← Contacts & Blocklist</a><a href="/newsletters">Newsletters →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Service Host &amp; Composition — @aunucore/baileys Docs</title>
+<meta name="description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers and the ClientEventBridge." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/services" />
+<meta property="og:title" content="@aunucore/baileys Docs — Service Host &amp; Composition" />
+<meta property="og:description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers and the ClientEventBridge." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/services" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Service Host &amp; Composition</h1>
+<p class="muted">Explicit composition: services are constructed, registered, started — and their faults are collected, never hidden.</p>
+<h2>The DomainService contract</h2>
+<p>Every service implements the same two-phase contract:</p>
+<pre><code>interface DomainService {
+  readonly name: string
+  start(): void | Promise&lt;void&gt;
+  dispose(): void | Promise&lt;void&gt;
+}</code></pre>
+<h2>ServiceHost</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>register</code></td><td><code>register(service: DomainService): void</code></td><td>Register a service. Registering the same service twice fails with <code>config/duplicate-service</code></td></tr>
+<tr><td><code>startAll</code></td><td><code>startAll(): Promise&lt;ServiceFault[]&gt;</code></td><td>Start every registered service. A service whose start throws does not stop the others: the failure is collected and returned as a <code>ServiceFault</code> (<code>{ service, phase: 'start', error }</code>)</td></tr>
+<tr><td><code>disposeAll</code></td><td><code>disposeAll(): Promise&lt;ServiceFault[]&gt;</code></td><td>Dispose every started service, with the same fault-collection semantics (<code>phase: 'dispose'</code>). A start that resolves after disposal began is never recorded as running</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void | Promise&lt;void&gt;</code></td><td>The host itself is a DomainService-shaped lifecycle participant</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void | Promise&lt;void&gt;</code></td><td>Dispose the host</td></tr>
+</table>
+<h2>IqClient — the stanza query helper</h2>
+<p>Most services are built on <code>IqClient</code>, which wraps the session port's query with the recorded iq conventions:</p>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>queryIq</code></td><td><code>queryIq(request: IqRequest): Promise&lt;BinaryNode&gt;</code></td><td>Send one iq request and await its result; error stanzas are converted to structured errors (<code>iq/error</code> with the parsed <code>StanzaErrorInfo</code>, <code>iq/invalid-response</code> for malformed results)</td></tr>
+<tr><td><code>assertIqOk</code></td><td><code>assertIqOk(node): void</code></td><td>Assert an iq result carries no error child</td></tr>
+<tr><td><code>requireIqResult</code></td><td><code>requireIqResult(node): BinaryNode</code></td><td>Extract the result payload of an iq response, failing structurally when absent</td></tr>
+<tr><td><code>stanzaErrorOf</code></td><td><code>stanzaErrorOf(node): StanzaErrorInfo | undefined</code></td><td>Parse the error information out of a stanza, when present</td></tr>
+</table>
+<p>Node-reading helpers exported alongside: <code>attrOf</code>, <code>childOf</code>, <code>childText</code>, <code>childrenNamed</code>, <code>childrenOf</code>, <code>textOf</code>, plus the sanitizers <code>sanitizeInt</code> and <code>sanitizeLimit</code>, the <code>unsupportedError</code> factory behind every <code>service/unsupported</code>, and the address constants <code>SERVER_JID</code> and <code>GROUP_SERVER_JID</code>.</p>
+<h2>MexTransportService</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>executeMexQuery</code></td><td><code>executeMexQuery&lt;T = unknown&gt;(variables: Record&lt;string, unknown&gt;, queryId: string, dataPath: string): Promise&lt;T&gt;</code></td><td>Run one Mex (GraphQL-style) query through the recorded transport shape and return the payload at <code>data[dataPath]</code>. GraphQL errors, a non-JSON body and a missing data path are structured errors from the shared helper — never fabricated results</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Start the service</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Dispose the service</td></tr>
+</table>
+<h2>Interop helpers (implemented part of the interop family)</h2>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>isInteropJid</code></td><td><code>isInteropJid(value: unknown): boolean</code></td><td>True when the value matches the recorded interop JID string form</td></tr>
+<tr><td><code>parseInteropJid</code></td><td><code>parseInteropJid(value: unknown): ParsedInteropJid | undefined</code></td><td>Parse the recorded interop JID string form into <code>{ integrator, user, server, device? }</code> (integrator and device are uint16 on the wire). Returns undefined for a plain JID, a missing integrator prefix, or an out-of-range integrator/device. A JID whose wire form carries no server gets the recorded default server (<code>INTEROP_DEFAULT_SERVER</code>)</td></tr>
+<tr><td><code>createInteropHelpers</code></td><td><code>createInteropHelpers(): InteropHelpers</code></td><td>Build the interop helper surface as one object</td></tr>
+</table>
+<h2>ClientEventBridge</h2>
+<p><code>ClientEventBridge</code> connects the client's lifecycle bus to the service bus: it forwards the client facts that have service-map names (<code>connection.update</code>, <code>creds.update</code>). Disposing the bridge removes exactly its own subscriptions — three listeners, zero left behind.</p>
+<h2>The services namespace</h2>
+<p>All services are exported from the package root under the <code>services</code> namespace and from the <code>@aunucore/baileys/services</code> module path used in these docs' examples. Nothing is a module-level singleton: two clients in one process each own their services, stores and buses.</p>
+
+<nav class="pager"><a href="/notifications">← Notifications</a><a href="/unsupported">Not-Yet-Implemented Surfaces →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>
