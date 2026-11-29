@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.0 — the independent implementation: full kernel, service parity, migration converter, BlackBox diagnostics and Prewarm." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.2 — maintenance release; 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.0 — the independent implementation: full kernel, service parity, migration converter, BlackBox diagnostics and Prewarm." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.2 — maintenance release; 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -27,7 +27,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.2</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
@@ -92,6 +92,47 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v302">
+<h2><span class="ver-chip">3.0.2</span> 3.0.2 — Maintenance Release</h2>
+<p>A maintenance release fixing verified defects across the Signal store, session recovery, media upload, group retry receipts and the transport layer.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Signal store save boundaries in the in-memory store now reject malformed identity, session, pre-key and sender-key records at the boundary instead of failing later at load.</li>
+<li>A session reset after a decrypt failure now builds its recovery bundle before resetting, so a failed bundle build aborts without a destructive reset.</li>
+<li>Media upload responses are size-bounded (1 MiB).</li>
+<li>Group retry receipts after a sender-key rotation no longer silently drop non-requesting members.</li>
+<li>Deep-scan hardening: media-key derivation, custom upload-host handling, provisional pairing markers across restarts, sender-key migration ranges, the WebSocket inbound size cap (16 MiB) and linear frame reassembly.</li>
+</ul>
+<h3>New surfaces</h3>
+<ul>
+<li>AI rich tag card (<code>richTagCard</code> content kind) with a golden-vector test.</li>
+<li>History-sync on-demand requests reject unrecorded wire shapes by name instead of silently dropping them.</li>
+</ul>
+<p>Proven offline end-to-end (1058 tests against the library's own rigs and golden fixtures).</p>
+</div>
+<div class="ver-block" id="v301">
+<h2><span class="ver-chip">3.0.1</span> 3.0.1 — Maintenance Release</h2>
+<p>A maintenance release fixing 25 verified defects across the services, Signal provider, pairing machine, media pipeline and the migration converter.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Group notifications now dispatch on the wire type the server actually sends.</li>
+<li>Peer bundle signed-pre-key signatures are cryptographically verified before a session is built.</li>
+<li>Sender addresses are canonicalised (LID ↔ phone number) before decryption.</li>
+<li>The pairing attempt budget now follows the specified 10-minute window semantics and persists across restarts.</li>
+<li>Failed group decryption no longer consumes message keys in stores that return live references.</li>
+<li>Migration output addresses are normalised so the provider finds migrated sessions and sender keys.</li>
+</ul>
+<h3>New surfaces</h3>
+<ul>
+<li>Rich-message primitive compiler with a pending-edit flow.</li>
+<li>Meta AI msmsg decryptor feeding the <code>messages.meta-ai</code> event.</li>
+<li>Encrypted message-edit decryptor and a media-download readiness inspector.</li>
+<li>Payment reminder / split-payment builders.</li>
+<li>Public <code>client.switchPairingChannel(mode)</code> for switching between QR and pairing-code flows mid-attempt.</li>
+<li>Decrypt-failure escalation event (<code>messages.decrypt-failure-escalation</code>) after repeated failures from one peer.</li>
+</ul>
+<p>Proven offline end-to-end (563 tests against the library's own rigs and golden fixtures).</p>
+</div>
 <div class="ver-block" id="v300">
 <h2><span class="ver-chip">3.0.0</span> 3.0.0 — The Independent Implementation</h2>
 <p>3.0.0 is a ground-up, independent implementation of the WhatsApp multi-device client protocol, built in phases and hardened by an internal audit program. It replaces the 2.x line as the current release. The 2.x documentation remains available in the <a href="/v2/">v2 archive</a>.</p>
@@ -136,7 +177,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.0</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.2</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

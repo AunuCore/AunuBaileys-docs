@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.0)
+# @aunucore/baileys — complete documentation (v3.0.2)
 
 
 ---
@@ -2771,6 +2771,64 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.2 3.0.2 — Maintenance Release
+
+ A maintenance release fixing verified defects across the Signal store, session recovery, media upload, group retry receipts and the transport layer. 
+
+### Fixes
+
+- Signal store save boundaries in the in-memory store now reject malformed identity, session, pre-key and sender-key records at the boundary instead of failing later at load.
+
+- A session reset after a decrypt failure now builds its recovery bundle before resetting, so a failed bundle build aborts without a destructive reset.
+
+- Media upload responses are size-bounded (1 MiB).
+
+- Group retry receipts after a sender-key rotation no longer silently drop non-requesting members.
+
+- Deep-scan hardening: media-key derivation, custom upload-host handling, provisional pairing markers across restarts, sender-key migration ranges, the WebSocket inbound size cap (16 MiB) and linear frame reassembly.
+
+### New surfaces
+
+- AI rich tag card ( richTagCard content kind) with a golden-vector test.
+
+- History-sync on-demand requests reject unrecorded wire shapes by name instead of silently dropping them.
+
+ Proven offline end-to-end (1058 tests against the library's own rigs and golden fixtures). 
+
+## 3.0.1 3.0.1 — Maintenance Release
+
+ A maintenance release fixing 25 verified defects across the services, Signal provider, pairing machine, media pipeline and the migration converter. 
+
+### Fixes
+
+- Group notifications now dispatch on the wire type the server actually sends.
+
+- Peer bundle signed-pre-key signatures are cryptographically verified before a session is built.
+
+- Sender addresses are canonicalised (LID ↔ phone number) before decryption.
+
+- The pairing attempt budget now follows the specified 10-minute window semantics and persists across restarts.
+
+- Failed group decryption no longer consumes message keys in stores that return live references.
+
+- Migration output addresses are normalised so the provider finds migrated sessions and sender keys.
+
+### New surfaces
+
+- Rich-message primitive compiler with a pending-edit flow.
+
+- Meta AI msmsg decryptor feeding the messages.meta-ai event.
+
+- Encrypted message-edit decryptor and a media-download readiness inspector.
+
+- Payment reminder / split-payment builders.
+
+- Public client.switchPairingChannel(mode) for switching between QR and pairing-code flows mid-attempt.
+
+- Decrypt-failure escalation event ( messages.decrypt-failure-escalation ) after repeated failures from one peer.
+
+ Proven offline end-to-end (563 tests against the library's own rigs and golden fixtures). 
 
 ## 3.0.0 3.0.0 — The Independent Implementation
 
