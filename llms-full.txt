@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.3)
+# @aunucore/baileys — complete documentation (v3.0.4)
 
 
 ---
@@ -2772,6 +2772,24 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.4 3.0.4 — Patch Release
+
+ A patch release completing the 3.0.3 maintenance line, with the final round of verified fixes from the same audit batch. 
+
+### Fixes
+
+- Signal store failures inside an atomic pre-key decrypt are separated from decrypt failures end-to-end: a failed one-time pre-key removal after a successful decrypt, and a failed session-record write inside the decrypt, surface as signal/store-failed with the plaintext preserved; a pre-key removal is deferred while its session write is failing, so a store flake can never strand a peer.
+
+- Group setters validate their inputs at the boundary: an invalid ephemeral duration is rejected instead of silently disabling ephemeral, and wrong-typed group settings are rejected instead of being sent as the opposite wire value.
+
+- A newsletter vote fails structurally when the port does not acknowledge it, instead of issuing a success receipt.
+
+### New surfaces
+
+- Native URL and copy-code buttons are encoded with their recorded wire shapes.
+
+ Proven offline end-to-end (1344 tests against the library's own rigs and golden fixtures). 
+
 ## 3.0.3 3.0.3 — Maintenance Release
 
  A maintenance release fixing verified defects and gaps across the client, the Signal provider, the domain services and the media pipeline. The headline fix is the client payload: the login and pairing payloads are now composed in the complete wire layout the server actually decodes, verified byte-for-byte against golden vectors; routed connections authenticate the Noise handshake with the correct prologue. 
@@ -2804,7 +2822,7 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
 - This documentation is now also available in Bahasa Indonesia — use the EN | ID switcher at the top of any page.
 
- Proven offline end-to-end (1329 tests against the library's own rigs and golden fixtures). 
+ Proven offline end-to-end (1325 tests against the library's own rigs and golden fixtures). 
 
 ## 3.0.2 3.0.2 — Maintenance Release
 

@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.3 — rilis pemeliharaan; 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.4 — rilis patch; 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.3 — rilis pemeliharaan; 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.4 — rilis patch; 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.4</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -99,6 +99,21 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v304">
+<h2><span class="ver-chip">3.0.4</span> 3.0.4 — Rilis Patch</h2>
+<p>Rilis patch yang melengkapi lini pemeliharaan 3.0.3, dengan putaran terakhir perbaikan terverifikasi dari batch audit yang sama.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Kegagalan store Signal di dalam dekripsi pre-key atomik dipisahkan dari kegagalan dekripsi secara end-to-end: gagal-hapus one-time pre-key sesudah dekripsi yang sukses, dan gagal-tulis record sesi di dalam dekripsi, muncul sebagai <code>signal/store-failed</code> dengan plaintext tetap utuh; penghapusan pre-key ditangguhkan selama tulis sesinya gagal, sehingga store yang bermasalah sesaat tidak pernah bisa membuat peer terdampar.</li>
+<li>Setter grup memvalidasi input di batas: durasi ephemeral tak-valid ditolak alih-alih diam-diam mematikan ephemeral, dan setting grup bertipe-salah ditolak alih-alih dikirim sebagai nilai wire yang berlawanan.</li>
+<li>Vote newsletter gagal terstruktur bila port tidak mengakuinya, alih-alih menerbitkan receipt sukses.</li>
+</ul>
+<h3>Surface baru</h3>
+<ul>
+<li>Tombol native URL dan copy-code di-encode dengan bentuk wire yang tercatat.</li>
+</ul>
+<p>Terbukti offline end-to-end (1344 tes terhadap rig dan fixture golden milik library sendiri).</p>
+</div>
 <div class="ver-block" id="v303">
 <h2><span class="ver-chip">3.0.3</span> 3.0.3 — Rilis Pemeliharaan</h2>
 <p>Rilis pemeliharaan yang memperbaiki cacat dan celah terverifikasi di client, penyedia Signal, service domain, dan pipeline media. Perbaikan utamanya adalah payload client: payload login dan pairing kini disusun dalam tata letak wire lengkap yang benar-benar didekode server, terverifikasi byte-per-byte terhadap vektor golden; koneksi routed mengautentikasi handshake Noise dengan prolog yang benar.</p>
@@ -120,7 +135,7 @@
 <li>Mention direkonsiliasi antara bentuk nomor telepon dan LID saat kirim; pesan button dan list warisan dikonversi otomatis ke kartu native-flow saat kirim.</li>
 <li>Dokumentasi ini kini juga tersedia dalam Bahasa Indonesia &mdash; gunakan pengalih EN | ID di bagian atas setiap halaman.</li>
 </ul>
-<p>Terbukti offline end-to-end (1329 tes terhadap rig dan fixture golden milik library sendiri).</p>
+<p>Terbukti offline end-to-end (1325 tes terhadap rig dan fixture golden milik library sendiri).</p>
 </div>
 <div class="ver-block" id="v302">
 <h2><span class="ver-chip">3.0.2</span> 3.0.2 — Rilis Pemeliharaan</h2>
@@ -207,7 +222,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.4</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

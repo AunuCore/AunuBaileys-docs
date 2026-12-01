@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.3)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.4)
 
 
 ---
@@ -2772,6 +2772,24 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.4 3.0.4 — Rilis Patch
+
+ Rilis patch yang melengkapi lini pemeliharaan 3.0.3, dengan putaran terakhir perbaikan terverifikasi dari batch audit yang sama. 
+
+### Perbaikan
+
+- Kegagalan store Signal di dalam dekripsi pre-key atomik dipisahkan dari kegagalan dekripsi secara end-to-end: gagal-hapus one-time pre-key sesudah dekripsi yang sukses, dan gagal-tulis record sesi di dalam dekripsi, muncul sebagai signal/store-failed dengan plaintext tetap utuh; penghapusan pre-key ditangguhkan selama tulis sesinya gagal, sehingga store yang bermasalah sesaat tidak pernah bisa membuat peer terdampar.
+
+- Setter grup memvalidasi input di batas: durasi ephemeral tak-valid ditolak alih-alih diam-diam mematikan ephemeral, dan setting grup bertipe-salah ditolak alih-alih dikirim sebagai nilai wire yang berlawanan.
+
+- Vote newsletter gagal terstruktur bila port tidak mengakuinya, alih-alih menerbitkan receipt sukses.
+
+### Surface baru
+
+- Tombol native URL dan copy-code di-encode dengan bentuk wire yang tercatat.
+
+ Terbukti offline end-to-end (1344 tes terhadap rig dan fixture golden milik library sendiri). 
+
 ## 3.0.3 3.0.3 — Rilis Pemeliharaan
 
  Rilis pemeliharaan yang memperbaiki cacat dan celah terverifikasi di client, penyedia Signal, service domain, dan pipeline media. Perbaikan utamanya adalah payload client: payload login dan pairing kini disusun dalam tata letak wire lengkap yang benar-benar didekode server, terverifikasi byte-per-byte terhadap vektor golden; koneksi routed mengautentikasi handshake Noise dengan prolog yang benar. 
@@ -2804,7 +2822,7 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
 - Dokumentasi ini kini juga tersedia dalam Bahasa Indonesia — gunakan pengalih EN | ID di bagian atas setiap halaman.
 
- Terbukti offline end-to-end (1329 tes terhadap rig dan fixture golden milik library sendiri). 
+ Terbukti offline end-to-end (1325 tes terhadap rig dan fixture golden milik library sendiri). 
 
 ## 3.0.2 3.0.2 — Rilis Pemeliharaan
 

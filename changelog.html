@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.3 — maintenance release; 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.4 — patch release; 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.3 — maintenance release; 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.4 — patch release; 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.4</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -99,6 +99,21 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v304">
+<h2><span class="ver-chip">3.0.4</span> 3.0.4 — Patch Release</h2>
+<p>A patch release completing the 3.0.3 maintenance line, with the final round of verified fixes from the same audit batch.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Signal store failures inside an atomic pre-key decrypt are separated from decrypt failures end-to-end: a failed one-time pre-key removal after a successful decrypt, and a failed session-record write inside the decrypt, surface as <code>signal/store-failed</code> with the plaintext preserved; a pre-key removal is deferred while its session write is failing, so a store flake can never strand a peer.</li>
+<li>Group setters validate their inputs at the boundary: an invalid ephemeral duration is rejected instead of silently disabling ephemeral, and wrong-typed group settings are rejected instead of being sent as the opposite wire value.</li>
+<li>A newsletter vote fails structurally when the port does not acknowledge it, instead of issuing a success receipt.</li>
+</ul>
+<h3>New surfaces</h3>
+<ul>
+<li>Native URL and copy-code buttons are encoded with their recorded wire shapes.</li>
+</ul>
+<p>Proven offline end-to-end (1344 tests against the library's own rigs and golden fixtures).</p>
+</div>
 <div class="ver-block" id="v303">
 <h2><span class="ver-chip">3.0.3</span> 3.0.3 — Maintenance Release</h2>
 <p>A maintenance release fixing verified defects and gaps across the client, the Signal provider, the domain services and the media pipeline. The headline fix is the client payload: the login and pairing payloads are now composed in the complete wire layout the server actually decodes, verified byte-for-byte against golden vectors; routed connections authenticate the Noise handshake with the correct prologue.</p>
@@ -120,7 +135,7 @@
 <li>Mentions reconciled between phone-number and LID forms on send; legacy button and list messages converted to native-flow cards automatically on send.</li>
 <li>This documentation is now also available in Bahasa Indonesia &mdash; use the EN | ID switcher at the top of any page.</li>
 </ul>
-<p>Proven offline end-to-end (1329 tests against the library's own rigs and golden fixtures).</p>
+<p>Proven offline end-to-end (1325 tests against the library's own rigs and golden fixtures).</p>
 </div>
 <div class="ver-block" id="v302">
 <h2><span class="ver-chip">3.0.2</span> 3.0.2 — Maintenance Release</h2>
@@ -207,7 +222,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.3</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.4</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
