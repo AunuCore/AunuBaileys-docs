@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Prewarm — @aunucore/baileys Docs</title>
+<meta name="description" content="Client.prewarm(): jadwalkan satu job pemanasan agar koneksi atau pengiriman nyata pertama menggunakan kembali sesi yang sudah dipanaskan — semantik lifecycle, penggantian, dan pembatalan, serta event prewarm." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/prewarm" />
+<meta property="og:title" content="@aunucore/baileys Docs — Prewarm" />
+<meta property="og:description" content="Client.prewarm(): jadwalkan satu job pemanasan agar koneksi atau pengiriman nyata pertama menggunakan kembali sesi yang sudah dipanaskan — semantik lifecycle, penggantian, dan pembatalan, serta event prewarm." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/prewarm" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/prewarm" hreflang="en">EN</a><a class="active" href="/id/prewarm" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Prewarm</h1>
+<p class="muted">Bayar biaya koneksi sebelum Anda membutuhkannya: satu job pemanasan terjadwal, sepenuhnya dapat diamati.</p>
+<p><code>client.prewarm()</code> menjadwalkan satu job pemanasan milik client. Setelah <code>prewarmDelayMs</code> (default 0), job menjalankan <b>satu percobaan koneksi biasa</b> — build transport, handshake, transisi mesin pairing, dan anggaran percobaan yang sama seperti <code>connect()</code> — sehingga <code>connect()</code> berikutnya atau pengiriman pertama menggunakan kembali sesi yang sudah dipanaskan alih-alih membayar biaya koneksi penuh.</p>
+<h2>Semantik</h2>
+<ul>
+<li><b>Tepat satu job aktif pada satu waktu.</b> Memanggil <code>prewarm()</code> lagi saat sebuah job masih terjadwal akan menggantikannya — job lama dibatalkan secara teramati pada event <code>prewarm</code> (<code>reason: 'replaced'</code>). Jeda penjadwalan inilah yang membuat job yang belum dimulai dapat digantikan.</li>
+<li>Memanggil <code>prewarm()</code> saat sebuah job sedang <i>berjalan</i> mengembalikan job yang sedang berjalan tersebut; memanggilnya saat sesi sudah terbuka langsung selesai.</li>
+<li>Panggilan <code>connect()</code> menggantikan job yang belum dimulai (<code>reason: 'superseded-by-connect'</code>) dan langsung dimulai.</li>
+<li>Mengakhiri client membatalkan job yang tertunda (<code>reason: 'client-ended'</code>).</li>
+<li>Promise yang dikembalikan selesai ketika job tuntas (ready, failed, atau cancelled) dan <b>tidak pernah reject karena kegagalan percobaan</b> — hasil dilaporkan pada event. Ia hanya reject dengan <code>session/client-closed</code> bila client sudah berakhir, persis seperti <code>connect()</code>.</li>
+<li>Pemanasan yang gagal tidak mengonsumsi apa pun ekstra: percobaannya adalah percobaan koneksi biasa, sehingga penanganan kegagalannya (anggaran percobaan, penjadwalan reconnect) tidak berubah.</li>
+</ul>
+<h2>Event prewarm</h2>
+<table>
+<tr><th>Status</th><th>Makna</th></tr>
+<tr><td><code>scheduled</code></td><td>Job dijadwalkan dan sedang menunggu <code>prewarmDelayMs</code></td></tr>
+<tr><td><code>started</code></td><td>Percobaan koneksi job dimulai</td></tr>
+<tr><td><code>ready</code></td><td>Percobaan tuntas dengan sesi yang sudah dipanaskan</td></tr>
+<tr><td><code>failed</code></td><td>Percobaan gagal; event membawa <code>code</code> error terstruktur dari percobaan tersebut</td></tr>
+<tr><td><code>cancelled</code></td><td>Job dibatalkan sebelum dimulai; <code>reason</code> adalah <code>'replaced'</code>, <code>'superseded-by-connect'</code>, atau <code>'client-ended'</code></td></tr>
+</table><pre><code>const client = createClient({ url, prewarmDelayMs: 250 })
+client.events.on('prewarm', (e) =&gt; console.log('prewarm:', e.status, e.reason ?? ''))
+await client.prewarm()   // resolves when the job settles
+await client.connect()   // reuses the warmed session</code></pre>
+<nav class="pager"><a href="/id/blackbox">← Diagnostik BlackBox</a><a href="/id/identity">Identitas & Pengalamatan LID →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

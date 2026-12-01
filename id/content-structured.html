@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Konten: Bentuk Terstruktur — @aunucore/baileys Docs</title>
+<meta name="description" content="Bentuk konten terstruktur di @aunucore/baileys v3: teks polos dan diperluas, event, pembuatan/vote/hasil polling, kartu kontak, dan lokasi — field proto dan aturan generate." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/content-structured" />
+<meta property="og:title" content="@aunucore/baileys Docs — Konten: Bentuk Terstruktur" />
+<meta property="og:description" content="Bentuk konten terstruktur di @aunucore/baileys v3: teks polos dan diperluas, event, pembuatan/vote/hasil polling, kartu kontak, dan lokasi — field proto dan aturan generate." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/content-structured" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/content-structured" hreflang="en">EN</a><a class="active" href="/id/content-structured" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Konten: Bentuk Terstruktur</h1>
+<p class="muted">Teks, event, polling, kontak, dan lokasi.</p><table>
+<tr><th>Kunci konten</th><th>Bentuk proto (field pesan)</th><th>Aturan generate &amp; catatan</th></tr>
+<tr><td><code>text</code></td><td>Conversation text: the message's text field carries the UTF-8 string as-is; no contextInfo unless quoting</td><td>Teks harus berupa string non-kosong; teks kosong ditolak dengan error terstruktur sebelum enkode. Tidak ada pemangkasan atau normalisasi diam-diam. Bentuk paling stabil di setiap client. Vektor emas <code>text-conversation-basic</code></td></tr>
+<tr><td><code>extendedText</code></td><td>Extended text message with contextInfo: quoted message id, quoted participant, the quoted message's proto stub, and the mentions list</td><td>Pesan yang dikutip harus memiliki kunci yang lengkap (id, chat, pengirim) yang lulus validasi bentuk; pengirim non-string dan id kosong ditolak secara struktural. Mention harus berupa array string — elemen non-string ditolak, tidak dibiarkan meledak saat enkode. Ini adalah pembawa kutipan standar; tanda forward hanya diatur ketika aslinya memang diteruskan. Vektor emas <code>text-extended-quoted-basic</code></td></tr>
+<tr><td><code>event</code></td><td>Event message (field 75): contextInfo 1, isCanceled 2, name 3, description 4, location 5 (a location message), joinLink 6, startTime 7, endTime 8, extraGuestsAllowed 9</td><td><code>name</code> wajib dan <code>startTime</code> harus berupa angka; lokasi bersarang menggunakan koordinat double format wire. Agregasi respons event adalah permukaan terpisah dari bentuk ini. Vektor emas <code>event-basic</code></td></tr>
+<tr><td><code>pollCreation</code></td><td>Poll creation message V3 (field 64): encKey 1, name 2, options 3 (optionName 1, optionHash 2 = hex SHA-256 of the option name), selectableOptionsCount 4, contextInfo 5</td><td><code>name</code> wajib; daftar opsi harus non-kosong dengan string non-kosong (daftar kosong ditolak dengan <code>content/invalid-poll-options</code>); selectableCount harus 1..jumlah opsi; encKey, ketika ada, adalah 32 bytes. Relay: dicap dengan messageSecret ketika pemanggil menyediakan rahasia — PollManager menjaga cap tetap sama dengan encKey. Vektor emas <code>poll-creation-basic</code></td></tr>
+<tr><td><code>pollVote</code></td><td>Poll update message (field 50): pollCreationMessageKey 1 (a message key), vote 2 (encrypted value: encPayload 1, encIv 2), senderTimestampMs 4</td><td>Kunci polling harus lengkap; encPayload dan encIv harus byte non-kosong. Vote dienkripsi menurut aturan polling — lihat <a href="/id/polls">Polling</a> untuk helper enkripsi/dekripsi vote. Vektor emas <code>poll-vote-basic</code></td></tr>
+<tr><td><code>pollResult</code></td><td>Poll result snapshot message (field 88): name 1, pollVotes 2 (optionName 1, optionVoteCount 2), contextInfo 3</td><td><code>name</code> wajib; vote adalah array { optionName, jumlah non-negatif }. Vektor emas <code>poll-result-basic</code></td></tr>
+<tr><td><code>contacts</code></td><td>One card: contact message (field 4): displayName 1, vcard 16, contextInfo 17. Several cards: contact array message (field 13): displayName 1, contacts 2, contextInfo 17</td><td>Daftar harus non-kosong; setiap kartu memerlukan displayName dan string vcard non-kosong. Tepat satu kartu menggunakan bentuk tunggal, lebih banyak menggunakan bentuk array. Vektor emas <code>contacts-basic</code>, <code>contact-single-basic</code></td></tr>
+<tr><td><code>location</code></td><td>Location message (field 5): degreesLatitude 1 (double), degreesLongitude 2 (double), name 3, address 4, accuracyInMeters 7, contextInfo 17. Live variant: live location message (field 18): lat 1, lon 2, accuracy 3, caption 6, contextInfo 17</td><td>Koordinat harus terbatas dan dalam rentang Bumi; <code>live: true</code> memilih varian langsung. Vektor emas <code>location-basic</code>, <code>location-live-basic</code></td></tr>
+</table>
+<nav class="pager"><a href="/id/content-media">← Konten: Bentuk Media</a><a href="/id/content-rich">Konten: Bentuk Kaya & Interaktif →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

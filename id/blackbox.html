@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Diagnostik BlackBox — @aunucore/baileys Docs</title>
+<meta name="description" content="BlackBoxRecorder: perekam penerbangan (flight recorder) terbatas dan teredaksi mutlak untuk event client dan service serta shape stanza — ring 2.000 entri / 32 MiB, nol nilai payload." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/blackbox" />
+<meta property="og:title" content="@aunucore/baileys Docs — Diagnostik BlackBox" />
+<meta property="og:description" content="BlackBoxRecorder: perekam penerbangan (flight recorder) terbatas dan teredaksi mutlak untuk event client dan service serta shape stanza — ring 2.000 entri / 32 MiB, nol nilai payload." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/blackbox" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/blackbox" hreflang="en">EN</a><a class="active" href="/id/blackbox" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Diagnostik BlackBox</h1>
+<p class="muted">Perekam penerbangan untuk sesi Anda: hanya shape dan metadata — tidak pernah nilai payload, tidak pernah secret.</p>
+<p>Ketika sesi bermasalah di produksi, pertanyaan yang berguna adalah "apa yang terjadi, dalam urutan apa" — dan jawaban yang berbahaya adalah log yang penuh isi pesan dan material kunci. <code>BlackBoxRecorder</code> (subpath <code>@aunucore/baileys/diagnostics</code>, juga diekspor dari root) merekam <i>shape</i> event: path field dan deskriptor tipe, dengan field sensitif diganti penanda redaksi. Ia tidak pernah menyimpan nilai payload.</p>
+<h2>Batasan</h2>
+<table>
+<tr><th>Batas</th><th>Nilai</th><th>Catatan</th></tr>
+<tr><td><code>BLACKBOX_MAX_ENTRIES</code></td><td>2000</td><td>Kapasitas ring dalam entri; entri tertua dikeluarkan terlebih dahulu</td></tr>
+<tr><td><code>BLACKBOX_MAX_BYTES</code></td><td>32 MiB (33,554,432)</td><td>Kapasitas ring dalam perkiraan byte. Perkiraan byte adalah perkiraan shape, bukan ukuran terserialisasi yang tepat</td></tr>
+<tr><td><code>BLACKBOX_REDACTED</code></td><td><code>'[redacted]'</code></td><td>Penanda yang menggantikan shape field sensitif</td></tr>
+</table>
+<p>Kedua kapasitas dapat diturunkan per perekam (<code>BlackBoxOptions.maxEntries</code> / <code>maxBytes</code>); nilai di atas batas anggaran dijepit (clamp) ke batas tersebut. Entri yang terlalu besar untuk anggaran byte ditolak (dan dihitung sebagai dropped), bukan dipotong ke dalam ring.</p>
+<h2>Apa yang diredaksi</h2>
+<p>Redaksi berdasarkan fragmen nama field, dicocokkan tanpa memperhatikan huruf besar/kecil pada nama yang dinormalisasi, sehingga nama gabungan pun tertangkap: setiap field yang namanya menandainya sebagai material kunci, secret, token, atau konten pembawa pesan akan shape-nya diganti dengan <code>[redacted]</code>, dan seluruh payload event pembawa pesan diganti secara keseluruhan. Setiap entri mencantumkan path field yang diredaksinya (<code>redactedFields</code>), sehingga pembaca dapat melihat <i>bahwa</i> sesuatu disembunyikan tanpa melihatnya. Tidak ada opsi untuk menonaktifkan redaksi.</p>
+<h2>Entri</h2>
+<p>Sebuah <code>BlackBoxEntry</code> membawa: <code>seq</code> (nomor urut monoton dari 1), <code>timestamp</code>, <code>category</code> (salah satu dari <code>'client' | 'pairing' | 'session' | 'service' | 'stanza' | 'generic'</code>), <code>event</code>, <code>shape</code> (path field → deskriptor tipe atau penanda redaksi — tidak pernah nilai), <code>redactedFields</code>, <code>byteEstimate</code>, dan — hanya untuk entri yang direkam melalui <code>recordStanza()</code> — ringkasan <code>stanza</code> (<code>{ tag, childCount, byteLength }</code>).</p>
+<h2>Metode</h2>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>attachClientEvents</code></td><td><code>attachClientEvents(bus: TypedBus&lt;ClientEventMap&gt;, options?): () =&gt; void</code></td><td>Rekam sekumpulan event client pilihan (disebutkan di <code>BlackBoxAttachOptions.events</code>); mengembalikan fungsi unsubscribe</td></tr>
+<tr><td><code>attachServiceEvents</code></td><td><code>attachServiceEvents(bus: TypedBus&lt;ServiceEventMap&gt;, options?): () =&gt; void</code></td><td>Rekam sekumpulan event service pilihan; mengembalikan fungsi unsubscribe</td></tr>
+<tr><td><code>record</code></td><td><code>record(category: BlackBoxCategory, event: string, payload?: unknown): BlackBoxEntry | undefined</code></td><td>Rekam satu shape event secara manual; undefined bila entri ditolak (terlalu besar, atau setelah dispose)</td></tr>
+<tr><td><code>recordStanza</code></td><td><code>recordStanza(node: unknown): BlackBoxEntry | undefined</code></td><td>Rekam shape ringkasan stanza (tag, jumlah anak, panjang byte). Node yang tidak terbentuk dengan benar gagal dengan <code>diagnostics/bad-stanza</code></td></tr>
+<tr><td><code>entries</code></td><td><code>entries(): BlackBoxEntry[]</code></td><td>Entri ring saat ini, tertua terlebih dahulu</td></tr>
+<tr><td><code>snapshot</code></td><td><code>snapshot(): BlackBoxSnapshot</code></td><td>Entri beserta statistik dalam satu objek</td></tr>
+<tr><td><code>stats</code></td><td><code>stats(): BlackBoxStats</code></td><td>Counter: entri saat ini, total tercatat / dikeluarkan / dropped seumur hidup, total field teredaksi seumur hidup, perkiraan byte, dan batas yang dikonfigurasi</td></tr>
+<tr><td><code>clear</code></td><td><code>clear(): void</code></td><td>Kosongkan ring (counter seumur hidup tetap berjalan)</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Buang perekam; percobaan rekam berikutnya ditolak dan dihitung sebagai dropped (semantik <code>diagnostics/disposed</code> untuk subscriber)</td></tr>
+</table><div class="note">Membuang (flush) ring ke sink persisten adalah integrasi host: baca <code>snapshot()</code> dan tulis ke mana pun operasi Anda menyimpan diagnostik. Perekam itu sendiri tidak melakukan I/O.</div>
+<nav class="pager"><a href="/id/unsupported">← Permukaan yang Belum Diimplementasikan</a><a href="/id/prewarm">Prewarm →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

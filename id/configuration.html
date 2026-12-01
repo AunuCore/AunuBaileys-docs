@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Opsi Client — @aunucore/baileys Docs</title>
+<meta name="description" content="Setiap field ClientOptions yang diterima oleh createClient, ditambah ClientReconnectOptions dan ClientPayloadOptions yang membentuk payload login — dengan default dan aturan sanitasinya." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/configuration" />
+<meta property="og:title" content="@aunucore/baileys Docs — Opsi Client" />
+<meta property="og:description" content="Setiap field ClientOptions yang diterima oleh createClient, ditambah ClientReconnectOptions dan ClientPayloadOptions yang membentuk payload login — dengan default dan aturan sanitasinya." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/configuration" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/configuration" hreflang="en">EN</a><a class="active" href="/id/configuration" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Opsi Client</h1>
+<p class="muted">Semua yang diterima &lt;code&gt;createClient&lt;/code&gt; — tanpa opsi tersembunyi, tanpa pemaksaan diam-diam.</p>
+<p>Semua field kecuali <code>url</code> bersifat opsional. Opsi numerik disanitasi di batasnya: nilai non-finit atau di luar rentang di-clamp atau diturunkan ke default yang terdokumentasi — aturan pastinya dinyatakan per field. Nilai timer selalu di-clamp ke rentang timer 32-bit (2,147,483,647 ms) sehingga nilai yang sangat besar tidak pernah meluap menjadi timer ~1 ms.</p>
+<h2>ClientOptions</h2>
+<table>
+<tr><th>Opsi</th><th>Tipe</th><th>Default</th><th>Deskripsi</th></tr>
+<tr><td><code>url</code></td><td><code>string</code></td><td>— (wajib)</td><td>URL endpoint WebSocket. Nilai yang kosong atau hilang gagal dengan cepat dengan <code>config/bad-client-options</code></td></tr>
+<tr><td><code>credsStore</code></td><td><code>CredsStore</code></td><td><code>MemoryCredsStore</code> in-memory</td><td>Credential store tempat client memuat dan menyimpan</td></tr>
+<tr><td><code>initialCreds</code></td><td><code>RawCredentials</code></td><td>tidak ada</td><td>Kredensial seed; ketika ada, ia menang atas isi store. Dinormalisasi melalui satu batas tunggal, seperti semua material kunci</td></tr>
+<tr><td><code>signalProvider</code></td><td><code>SignalProvider</code></td><td><code>EngineSignalProvider</code></td><td>Engine Signal di balik antarmuka provider</td></tr>
+<tr><td><code>transportFactory</code></td><td><code>(url: string) =&gt; Transport</code></td><td>factory transport WebSocket default</td><td>Membangun transport untuk sebuah URL. Factory kustom memiliki keepalive-nya sendiri</td></tr>
+<tr><td><code>routingInfo</code></td><td><code>Uint8Array</code></td><td>tidak ada</td><td>Byte info routing untuk intro stream</td></tr>
+<tr><td><code>payloadOptions</code></td><td><code>ClientPayloadOptions</code></td><td>default di bawah</td><td>Field payload client yang dikirim saat login — lihat tabel payload</td></tr>
+<tr><td><code>pairingMode</code></td><td><code>'scan' | 'code'</code></td><td>'scan'</td><td>Saluran challenge mana yang dimasuki setelah handshake ketika belum terdaftar</td></tr>
+<tr><td><code>connectTimeoutMs</code></td><td><code>number</code></td><td>30000 (default handshake)</td><td>Timeout connect / handshake dalam ms</td></tr>
+<tr><td><code>keepAliveIntervalMs</code></td><td><code>number</code></td><td>25000</td><td>Interval ping protokol yang diserahkan ke factory transport default; disanitasi menjadi nilai finit positif (di-clamp hingga maksimal 1 jam)</td></tr>
+<tr><td><code>signedPreKeyRotationMs</code></td><td><code>number</code></td><td>24 jam</td><td>Periode rotasi signed pre-key. <code>0</code> menonaktifkan rotasi; nilai positif di-clamp ke rentang timer 32-bit</td></tr>
+<tr><td><code>prewarmDelayMs</code></td><td><code>number</code></td><td>0</td><td>Penundaan sebelum job prewarm terjadwal memulai upaya connect-nya. Nilai yang tidak valid atau negatif menurun menjadi 0; nilai positif di-clamp ke rentang timer 32-bit. Penundaan inilah yang membuat job yang belum dimulai dapat digantikan</td></tr>
+<tr><td><code>flushTimeoutMs</code></td><td><code>number</code></td><td>5000</td><td>Batas drain untuk <code>end()</code>, disanitasi ke dalam rentang 0..30000 ms</td></tr>
+<tr><td><code>reconnect</code></td><td><code>ClientReconnectOptions</code></td><td>nonaktif kecuali diaktifkan</td><td><code>{ enabled?: boolean; backoff?: BackoffOptions }</code> — lihat <a href="/id/transport">Transport</a> untuk semantik backoff</td></tr>
+<tr><td><code>certRootPublicKey</code></td><td><code>Uint8Array</code></td><td>wire root yang dipin</td><td>Override root sertifikat untuk rig offline</td></tr>
+<tr><td><code>certRootSerial</code></td><td><code>number</code></td><td>serial root yang dipin</td><td>Override serial root sertifikat, pendamping <code>certRootPublicKey</code></td></tr>
+<tr><td><code>certNowSeconds</code></td><td><code>number</code></td><td>waktu saat ini</td><td>Override jam (detik) untuk pemeriksaan validitas sertifikat — untuk pengujian dan rig yang deterministik</td></tr>
+</table>
+<h2>ClientPayloadOptions</h2>
+<p><code>composeClientPayload(options)</code> membangun payload login dari field-field ini. Composer tidak pernah mengarang klaim identitas: field yang tidak dinyatakan pemanggil dihilangkan dari payload, bukan diisi dengan nilai yang tampak masuk akal.</p>
+<table>
+<tr><th>Opsi</th><th>Tipe</th><th>Default</th><th>Deskripsi</th></tr>
+<tr><td><code>passive</code></td><td><code>boolean</code></td><td>false</td><td>Dikirim sebagai field <code>passive</code> pada payload</td></tr>
+<tr><td><code>appVersion</code></td><td><code>AppVersionData</code></td><td>dihilangkan</td><td>Versi aplikasi yang dipin, disediakan oleh pemanggil. Tidak ada default bawaan: string versi yang dikarang akan menjadi klaim wire yang tidak dapat didukung pustaka, sehingga menghilangkannya berarti menghilangkan field tersebut</td></tr>
+<tr><td><code>platform</code></td><td><code>number</code></td><td>dihilangkan</td><td><code>userAgent.platform</code> — hanya dikirim ketika pemanggil menyatakannya secara eksplisit</td></tr>
+<tr><td><code>mcc</code></td><td><code>string</code></td><td>dihilangkan</td><td><code>userAgent.mcc</code> — hanya eksplisit</td></tr>
+<tr><td><code>mnc</code></td><td><code>string</code></td><td>dihilangkan</td><td><code>userAgent.mnc</code> — hanya eksplisit</td></tr>
+<tr><td><code>osVersion</code></td><td><code>string</code></td><td>dihilangkan</td><td><code>userAgent.osVersion</code> — hanya eksplisit</td></tr>
+<tr><td><code>manufacturer</code></td><td><code>string</code></td><td>dihilangkan</td><td><code>userAgent.manufacturer</code> — hanya eksplisit</td></tr>
+<tr><td><code>device</code></td><td><code>string</code></td><td>dihilangkan</td><td><code>userAgent.device</code> — hanya eksplisit</td></tr>
+<tr><td><code>osBuildNumber</code></td><td><code>string</code></td><td>dihilangkan</td><td><code>userAgent.osBuildNumber</code> — hanya eksplisit</td></tr>
+<tr><td><code>webSubPlatform</code></td><td><code>number</code></td><td>dihilangkan</td><td><code>webInfo.webSubPlatform</code> — hanya eksplisit</td></tr>
+</table><div class="note">Satu subfield payload tetap menjadi utang yang terdokumentasi: <code>issuerSerial</code> sertifikat di dalam komposisi ClientPayload penuh belum memiliki bentuk wire yang terverifikasi dan tidak dikarang. Lihat <a href="/id/limitations">Batasan &amp; Utang yang Jujur</a>.</div>
+<nav class="pager"><a href="/id/client">← Fasad Client</a><a href="/id/service-config">Konfigurasi Layanan →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

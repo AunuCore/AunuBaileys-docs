@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Konten: Balasan, Pembungkus &amp; Operasi — @aunucore/baileys Docs</title>
+<meta name="description" content="Bentuk balasan (reaksi, balasan tombol/daftar), pembungkus (forward, sekali-lihat), dan bentuk operasi (hapus, pin, undangan grup, berbagi/minta nomor telepon, pengaturan menghilang, pembatasan berbagi) di @aunucore/baileys v3, beserta pengubah lintas-bentuk." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/content-operations" />
+<meta property="og:title" content="@aunucore/baileys Docs — Konten: Balasan, Pembungkus &amp; Operasi" />
+<meta property="og:description" content="Bentuk balasan (reaksi, balasan tombol/daftar), pembungkus (forward, sekali-lihat), dan bentuk operasi (hapus, pin, undangan grup, berbagi/minta nomor telepon, pengaturan menghilang, pembatasan berbagi) di @aunucore/baileys v3, beserta pengubah lintas-bentuk." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/content-operations" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/content-operations" hreflang="en">EN</a><a class="active" href="/id/content-operations" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Konten: Balasan, Pembungkus &amp; Operasi</h1>
+<p class="muted">Bentuk-bentuk kecil dengan aturan yang tepat — dan tiga pengubah lintas-bentuk.</p><table>
+<tr><th>Kunci konten</th><th>Bentuk proto (field pesan)</th><th>Aturan generate &amp; catatan</th></tr>
+<tr><td><code>reaction</code></td><td>Reaction message (field 46): key 1 (message key), text 2, senderTimestampMs 4</td><td>Kunci target harus lengkap (chat + id); teks reaksi harus non-kosong. Reaksi bukanlah pesan penyimpanan penuh. Vektor emas <code>reaction-basic</code></td></tr>
+<tr><td><code>buttonReply</code></td><td>Template button reply message (field 29): selectedId 1, selectedDisplayText 2, contextInfo 3</td><td><code>selectedButtonId</code> harus non-kosong. Balasan untuk pesan tombol lama. Vektor emas <code>button-reply-basic</code></td></tr>
+<tr><td><code>listReply</code></td><td>List reply message (field 39): title 1, listType 2 (=1), singleSelectReply 3 (selectedRowId 1), contextInfo 4, description 5</td><td><code>selectedRowId</code> harus non-kosong. Balasan untuk pesan daftar lama. Vektor emas <code>list-reply-basic</code></td></tr>
+<tr><td><code>groupInvite</code></td><td>Group invite message (field 28): groupJid 1, inviteCode 2, inviteExpiration 3, groupName 4, jpegThumbnail 5, caption 6, contextInfo 7</td><td>groupJid dan inviteCode harus non-kosong. Vektor emas <code>group-invite-basic</code></td></tr>
+<tr><td><code>pin</code></td><td>Pin message (field 63): key 1 (message key), type 2 (1 = pin, 2 = unpin), senderTimestampMs 3</td><td><code>type</code> harus pin atau unpin; kunci target harus lengkap. Vektor emas <code>pin-basic</code></td></tr>
+<tr><td><code>sharePhoneNumber</code></td><td>Protocol message (field 12) with type 11 (share phone number)</td><td>Nilai bentuk adalah penanda <code>true</code>; tanpa payload lain. Membagikan nomor Anda sendiri. Vektor emas <code>share-phone-basic</code></td></tr>
+<tr><td><code>requestPhoneNumber</code></td><td>Request phone number message (field 54): contextInfo 1 (empty on this v3 surface)</td><td>Nilai bentuk adalah penanda <code>true</code>. Meminta nomor kepada peer. Vektor emas <code>request-phone-basic</code></td></tr>
+<tr><td><code>forward</code></td><td>Wrapper: the inner shape as-is, with its contextInfo stamped isForwarded (field 22) and forwardingScore (field 21); plain text forwards through the extended-text shape</td><td><code>content</code> wajib; skor bersifat opsional dan non-negatif. Tanda forward dibawa apa adanya, tidak pernah direkayasa. Persyaratan relay mengikuti bentuk dalam. Parsing membuka bungkus dan mengembalikan bentuk dalam beserta tanda diteruskan. Vektor emas <code>forward-basic</code></td></tr>
+<tr><td><code>delete</code></td><td>Protocol message (field 12): key 1 (message key), type 2 (=0 REVOKE)</td><td>Kunci target harus lengkap dan tervalidasi bentuknya. Vektor emas <code>delete-basic</code></td></tr>
+<tr><td><code>disappearingSetting</code></td><td>Protocol message (field 12): type 2 (=3 ephemeral setting), ephemeralExpiration 4 (seconds), ephemeralSettingTimestamp 5</td><td><code>expirationSeconds</code> harus non-negatif. Mengatur durasi pesan menghilang chat. Vektor emas <code>disappearing-setting-basic</code></td></tr>
+<tr><td><code>limitSharing</code></td><td>Protocol message (field 12): type 2 (=27), limitSharing 24 (sharingLimited 1, trigger 2, initiatedByMe 4)</td><td><code>sharingLimited</code> harus berupa boolean. Vektor emas <code>limit-sharing-basic</code></td></tr>
+<tr><td><code>senderKeyDistribution</code></td><td>Distribution message (field 2): groupId 1, distribution 2</td><td>Dibangun oleh <code>buildSenderKeyDistributionProto</code> dan dikirim (terenkripsi per anggota melalui stanza 1:1) sebelum ciphertext grup pertama — ini adalah bentuk pendamping pipeline, bukan bentuk konten chat. Vektor emas <code>distribution-basic</code></td></tr>
+</table>
+<h2>Pengubah lintas-bentuk</h2>
+<p>Pengubah bukanlah bentuk tersendiri; builder bersama menerapkannya, dan masing-masing memiliki vektor emasnya sendiri.</p>
+<h3>Pembungkus sekali-lihat</h3>
+<p>Pembungkus yang tahan masa depan: pesan dalam berada pada field 1 pembungkus. Varian: V1 pada field pesan 37, V2 pada field 55, ekstensi V2 pada field 59. Bentuk gambar dan video juga membawa flag sekali-lihat bawaan. Parsing membuka bungkus dan melaporkan <code>viewOnce</code> pada hasil. Atur melalui opsi pengiriman <code>viewOnce</code> atau flag bentuk itu sendiri. Vektor emas <code>viewonce-v2-basic</code>, <code>viewonce-v2ext-basic</code>. Pengiriman ulang retry 1:1 mempertahankan pembungkus sekali-lihat aslinya.</p>
+<h3>Label AI (aiLabel)</h3>
+<p>Kehadiran submessage metadata bot (field 7) pada <code>messageContextInfo</code> (field pesan 35) menandai pesan sebagai output AI/bot; parsing melaporkan <code>aiLabel: true</code>. Atur melalui opsi pengiriman <code>aiLabel</code>. Vektor emas <code>ai-label-basic</code>.</p>
+<h3>Label meta service aman (secureMetaServiceLabel)</h3>
+<p>Bukan field proto: label ini memaksakan persyaratan relay keluarga interaktif ke bentuk apa pun — node <code>&lt;biz&gt;</code> pada stanza dan cap <code>messageSecret</code> oleh builder bersama. Atur melalui opsi pengiriman <code>secureMetaServiceLabel</code>; pengiriman ulang retry mempertahankannya. Vektor emas <code>secure-meta-label-basic</code>.</p>
+
+<nav class="pager"><a href="/id/content-rich">← Konten: Bentuk Kaya & Interaktif</a><a href="/id/groups">Grup →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

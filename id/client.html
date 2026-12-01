@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Fasad Client — @aunucore/baileys Docs</title>
+<meta name="description" content="Antarmuka Client secara lengkap: connect, prewarm, pairing port, rotasi signed pre-key, shutdown, SessionPort tempat service dibangun, dan peta event client sendiri." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/client" />
+<meta property="og:title" content="@aunucore/baileys Docs — Fasad Client" />
+<meta property="og:description" content="Antarmuka Client secara lengkap: connect, prewarm, pairing port, rotasi signed pre-key, shutdown, SessionPort tempat service dibangun, dan peta event client sendiri." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/client" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/client" hreflang="en">EN</a><a class="active" href="/id/client" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Fasad Client</h1>
+<p class="muted">&lt;code&gt;createClient&lt;/code&gt; menyusun L0–L3 menjadi satu objek: transport, handshake, pairing, kredensial.</p>
+<h2>Membuat client</h2>
+<pre><code>import { createClient } from '@aunucore/baileys'
+
+const client = createClient({
+  url: 'wss://&lt;your-endpoint&gt;',
+  // credsStore: myStore,          // default: in-memory MemoryCredsStore
+  // initialCreds: rawCreds,       // seed credentials; win over the store
+  // signalProvider: myProvider,   // default: EngineSignalProvider
+  reconnect: { enabled: true }
+})</code></pre>
+<p>Lihat <a href="/id/configuration">Opsi Client</a> untuk setiap field <code>ClientOptions</code>. <code>url</code> yang kosong atau hilang gagal dengan cepat dengan <code>config/bad-client-options</code>.</p>
+<h2>Antarmuka Client</h2>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>events</code></td><td><code>readonly events: TypedBus&lt;ClientEventMap&gt;</code></td><td>Bus event bertipe milik client (lihat peta event di bawah)</td></tr>
+<tr><td><code>session</code></td><td><code>readonly session: SessionPort</code></td><td>Port yang digunakan service domain setelah sesi terbuka</td></tr>
+<tr><td><code>connect</code></td><td><code>connect(): Promise&lt;void&gt;</code></td><td>Membuka transport, menjalankan handshake Noise dan alur pairing; selesai ketika alur tuntas (registered, atau menunggu challenge)</td></tr>
+<tr><td><code>prewarm</code></td><td><code>prewarm(): Promise&lt;void&gt;</code></td><td>Menjadwalkan satu job warm-up — lihat <a href="/id/prewarm">Prewarm</a></td></tr>
+<tr><td><code>supplyChallenge</code></td><td><code>supplyChallenge(challenge: PairingChallenge): void</code></td><td>Pairing port internal: adapter wire yang terverifikasi memanggil ini ketika server menerbitkan atau menerbitkan ulang sebuah challenge. Hanya valid dalam state menunggu yang cocok</td></tr>
+<tr><td><code>completePairing</code></td><td><code>completePairing(rawCreds: RawCredentials): Promise&lt;void&gt;</code></td><td>Pairing port internal: menyelesaikan pairing dengan kredensial yang diterbitkan server. Kredensial dinormalisasi, di-snapshot, dan disimpan <i>sebelum</i> event <code>creds</code> terpicu dan sebelum mesin memasuki <code>registered</code></td></tr>
+<tr><td><code>resetPairing</code></td><td><code>resetPairing(): void</code></td><td>Reset eksplisit keluar dari <code>failed</code>: membersihkan anggaran upaya dan timer reconnect. Hanya valid ketika failed; state lain memunculkan <code>SessionError</code> terstruktur</td></tr>
+<tr><td><code>rotateSignedPreKey</code></td><td><code>rotateSignedPreKey(): Promise&lt;void&gt;</code></td><td>Merotasi signed pre-key lokal sekarang dan, ketika sesi terbuka, mengunggah bundle penggantinya. Tidak pernah melempar error — kegagalan dilaporkan pada <code>prekeys.upload</code></td></tr>
+<tr><td><code>end</code></td><td><code>end(): Promise&lt;void&gt;</code></td><td>Penutupan idempoten: menolak query yang tertunda, menghentikan timer, menutup transport, memindahkan mesin ke <code>closed</code></td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): Promise&lt;void&gt;</code></td><td><code>end()</code> ditambah pembuangan bus</td></tr>
+</table>
+<h2>SessionPort — pandangan service</h2>
+<p>Setiap service domain dibangun di atas port ini. Mengirim sebelum <code>registered</code> adalah <code>SessionError</code> terstruktur, tidak pernah berupa pembuangan diam-diam.</p>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>sendNode</code></td><td><code>sendNode(node: BinaryNode): void</code></td><td>Meng-encode, mengenkripsi, dan mengirim satu stanza. Melempar <code>SessionError</code> kecuali sesi terbuka</td></tr>
+<tr><td><code>sendNodeTracked</code></td><td><code>sendNodeTracked?(node: BinaryNode): Promise&lt;void&gt;</code></td><td>Seperti <code>sendNode</code>, tetapi promise-nya tuntas bersama penulisan socket itu sendiri: selesai hanya ketika transport mengonfirmasi frame telah ditulis, ditolak ketika penulisan gagal atau transport tertutup di tengah pengiriman. Opsional pada port — transport tanpa tracked send menurun menjadi selesai saat penyerahan</td></tr>
+<tr><td><code>query</code></td><td><code>query(node: BinaryNode, timeoutMs?: number): Promise&lt;BinaryNode&gt;</code></td><td>Mengirim stanza bergaya iq dan menunggu stanza respons dengan id yang cocok</td></tr>
+<tr><td><code>onNode</code></td><td><code>onNode(tag: string, handler: (node: BinaryNode) =&gt; void): () =&gt; void</code></td><td>Merutekan stanza masuk berdasarkan tag; mengembalikan fungsi unsubscribe</td></tr>
+<tr><td><code>state</code></td><td><code>state(): PairingState</code></td><td>State pairing saat ini</td></tr>
+<tr><td><code>signal</code></td><td><code>readonly signal: SignalProvider</code></td><td>Signal provider milik sesi</td></tr>
+<tr><td><code>identity</code></td><td><code>readonly identity: IdentityMap</code></td><td>Peta identitas LID/PN milik sesi</td></tr>
+<tr><td><code>creds</code></td><td><code>creds(): Credentials | undefined</code></td><td>Kredensial tervalidasi saat ini, jika ada yang telah dimuat atau diterbitkan</td></tr>
+</table>
+<h2>Event client (ClientEventMap)</h2>
+<p>Kedelapan event ini berada di <code>client.events</code>. <a href="/id/events">Referensi Event</a> juga mencantumkannya di samping event service.</p>
+<table>
+<tr><th>Event</th><th>Payload</th><th>Kapan</th></tr>
+<tr><td><code>connection</code></td><td><code>{ state: ConnectionState; reason?: string }</code></td><td>State koneksi berubah (<code>connecting</code> / <code>open</code> / <code>reconnecting</code> / <code>closed</code>)</td></tr>
+<tr><td><code>pairingState</code></td><td><code>{ from: PairingState; to: PairingState; event: PairingEvent }</code></td><td>Setiap transisi mesin pairing</td></tr>
+<tr><td><code>qr</code></td><td><code>{ value: string; expiresAt?: number }</code></td><td>Challenge QR diterbitkan atau diterbitkan ulang</td></tr>
+<tr><td><code>pairingCode</code></td><td><code>{ code: string }</code></td><td>Kode pairing diterbitkan</td></tr>
+<tr><td><code>creds</code></td><td><code>{ creds: PublicCredentialsView }</code></td><td>Kredensial disimpan. Diemit hanya setelah penulisan store berhasil; payload-nya adalah tampilan publik yang teredaksi — material kunci privat dan ADV secret tidak pernah muncul dalam payload event</td></tr>
+<tr><td><code>close</code></td><td><code>{ unexpected: boolean; code?: number; reason?: string }</code></td><td>Transport tertutup</td></tr>
+<tr><td><code>prekeys.upload</code></td><td><code>{ status: 'uploaded' | 'sufficient' | 'failed'; serverCount?: number; uploaded?: number; code?: string }</code></td><td>Hasil proses pengisian ulang pre-key — tidak pernah dilempar, selalu dilaporkan di sini</td></tr>
+<tr><td><code>prewarm</code></td><td><code>{ status: 'scheduled' | 'started' | 'ready' | 'failed' | 'cancelled'; reason?: string; code?: string }</code></td><td>Siklus hidup job warm-up yang terjadwal — lihat <a href="/id/prewarm">Prewarm</a></td></tr>
+</table>
+<h2>PublicCredentialsView</h2>
+<p>Tampilan kredensial yang aman untuk event: <code>registrationId</code>, <code>me</code> (<code>{ id, name? }</code>), <code>identityKeyPublic</code>, <code>noiseKeyPublic</code>, <code>advSecretPresent</code>, dan <code>accountDetailsPresent</code>. Hanya kunci publik dan flag keberadaan — rahasia direpresentasikan oleh boolean, tidak pernah oleh nilainya.</p>
+
+<nav class="pager"><a href="/id/connection">← Koneksi & Pairing</a><a href="/id/configuration">Opsi Client →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

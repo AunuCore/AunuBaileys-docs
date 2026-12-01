@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.2)
+# @aunucore/baileys — complete documentation (v3.0.3)
 
 
 ---
@@ -2771,6 +2771,40 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.3 3.0.3 — Maintenance Release
+
+ A maintenance release fixing verified defects and gaps across the client, the Signal provider, the domain services and the media pipeline. The headline fix is the client payload: the login and pairing payloads are now composed in the complete wire layout the server actually decodes, verified byte-for-byte against golden vectors; routed connections authenticate the Noise handshake with the correct prologue. 
+
+### Fixes
+
+- WhatsApp Web version resolved at connect time from live sources with cross-validation and a bundled floor of [2, 3000, 1056665813] ; pairing reset clears the memoized resolution so the next connect re-resolves, and pinned version components are sanitised at the boundary.
+
+- Send/receive machinery hardened around dispose and restart: lock watchdog timers owned and cleared on dispose, detached locks guarded by a generation counter, parked lock waiters settled on dispose, no frames sent after disposal, and a stale frame-reassembler timer can no longer close a healthy reconnected transport.
+
+- Signal store failures separated from decrypt failures ( signal/store-failed ): a failed session-record or sender-key write — or a failed one-time pre-key removal after a successful pre-key decrypt — no longer discards the plaintext or counts toward session-reset escalation; redeliveries of parse- or commit-failed messages no longer escalate against a healthy session.
+
+- Group retry receipts and group distribution canonicalise LID ↔ phone-number forms, so LID-only members are served from their live sessions; grouped receipts keep per-participant message ids.
+
+- Auth-state capacity cap no longer evicts the record that was just saved, eviction failures never fail a successful save, and evictions are surfaced through a hook and counters.
+
+- Media pipeline: raw body-phase download errors wrapped as structured download failures; the upload host skip-set is cleared when the media connection refreshes; body-phase upload transport errors fail over to the next host instead of terminating as invalid responses.
+
+- Partial-frame reassembly is bounded by a 30-second deadline, so a partial frame plus keepalive pongs can no longer wedge a session open.
+
+### New surfaces
+
+- Unencrypted media downloads (plain hash equal to encrypted hash, verified against the plain hash) and a Group History media download type.
+
+- Newsletter metadata query-id rotation, plus fetchInsights and fetchPendingInvites queries.
+
+- New message envelopes unwrapped and classified: lottie sticker, audio sticker, group mention and spoiler.
+
+- Mentions reconciled between phone-number and LID forms on send; legacy button and list messages converted to native-flow cards automatically on send.
+
+- This documentation is now also available in Bahasa Indonesia — use the EN | ID switcher at the top of any page.
+
+ Proven offline end-to-end (1329 tests against the library's own rigs and golden fixtures). 
 
 ## 3.0.2 3.0.2 — Maintenance Release
 

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Penyedia Signal (L3) — @aunucore/baileys Docs</title>
+<meta name="description" content="Kontrak SignalProvider, penyedia engine bawaan, antarmuka SignalStore, dan store in-memory terbatas — sesi, pre-key, sender key, dan kepercayaan identitas." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/signal" />
+<meta property="og:title" content="@aunucore/baileys Docs — Penyedia Signal (L3)" />
+<meta property="og:description" content="Kontrak SignalProvider, penyedia engine bawaan, antarmuka SignalStore, dan store in-memory terbatas — sesi, pre-key, sender key, dan kepercayaan identitas." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/signal" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/signal" hreflang="en">EN</a><a class="active" href="/id/signal" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Penyedia Signal (L3)</h1>
+<p class="muted">Enkripsi end-to-end di balik satu kontrak yang dapat diganti.</p>
+<p>Semua pekerjaan protokol Signal berada di balik antarmuka <code>SignalProvider</code>. <code>EngineSignalProvider</code> bawaan mengimplementasikannya di atas dependensi engine protokol Signal (lihat <code>NOTICE</code> paket untuk lisensinya); engine tersebut tidak memiliki API grup, sehingga kriptografi sender-key (grup) diimplementasikan di dalam tree terhadap kontrak store yang sama. Host dapat mengganti penyedianya sendiri — client dan service hanya pernah melihat antarmuka ini.</p>
+<h2>SignalProvider</h2>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>identityKeyPair</code></td><td><code>identityKeyPair(): Promise&lt;{ publicKey: Uint8Array; privateKey: Uint8Array }&gt;</code></td><td>Pasangan kunci identitas perangkat ini</td></tr>
+<tr><td><code>registrationId</code></td><td><code>registrationId(): Promise&lt;number&gt;</code></td><td>Registration id perangkat ini</td></tr>
+<tr><td><code>generatePreKeys</code></td><td><code>generatePreKeys(startId: number, count: number): Promise&lt;PreKeyRecord[]&gt;</code></td><td>Buat one-time pre-key; id divalidasi terhadap jangkauan key-id 31-bit sebelum pembuatan</td></tr>
+<tr><td><code>generateSignedPreKey</code></td><td><code>generateSignedPreKey(keyId: number): Promise&lt;SignedPreKeyRecord&gt;</code></td><td>Buat signed pre-key</td></tr>
+<tr><td><code>ownPreKeyBundle</code></td><td><code>ownPreKeyBundle(): Promise&lt;OwnPreKeyBundle&gt;</code></td><td>Rakit bundle perangkat ini yang dapat dipublikasikan. Alokasi tidak pernah menerbitkan ulang id one-time pre-key yang sudah terpakai: tanda high-water one-time maju melewati setiap batch yang dibuat (termasuk batch yang dibuat sebelum restart, yang diserap dari store)</td></tr>
+<tr><td><code>processPeerBundle</code></td><td><code>processPeerBundle(bundle: PeerPreKeyBundle): Promise&lt;void&gt;</code></td><td>Validasi dan konsumsi bundle yang dipublikasikan peer untuk membentuk sesi</td></tr>
+<tr><td><code>encryptForPeer</code></td><td><code>encryptForPeer(peerId: string, plaintext: Uint8Array): Promise&lt;{ kind: CiphertextKind; body: Uint8Array }&gt;</code></td><td>Enkripsi ke satu peer. Jenis ciphertext: <code>'pkmsg'</code> (pesan pre-key), <code>'msg'</code> (sesi yang sudah terbentuk), <code>'skmsg'</code> (pesan sender-key)</td></tr>
+<tr><td><code>decryptFromPeer</code></td><td><code>decryptFromPeer(peerId: string, kind: CiphertextKind, body: Uint8Array): Promise&lt;Uint8Array&gt;</code></td><td>Dekripsi dari satu peer; dekripsi pre-key yang berhasil mengonsumsi one-time pre-key tersebut</td></tr>
+<tr><td><code>createGroupSession</code></td><td><code>createGroupSession(groupId: string): Promise&lt;{ distribution: Uint8Array; keyId: number }&gt;</code></td><td>Buat sesi sender-key perangkat ini untuk sebuah grup dan kembalikan pesan distribusinya</td></tr>
+<tr><td><code>processGroupDistribution</code></td><td><code>processGroupDistribution(groupId: string, senderId: string, distribution: Uint8Array): Promise&lt;void&gt;</code></td><td>Pasang distribusi sender-key seorang anggota</td></tr>
+<tr><td><code>encryptForGroup</code></td><td><code>encryptForGroup(groupId: string, plaintext: Uint8Array): Promise&lt;{ keyId: number; body: Uint8Array }&gt;</code></td><td>Enkripsi ke grup dengan sender key perangkat ini</td></tr>
+<tr><td><code>decryptFromGroup</code></td><td><code>decryptFromGroup(groupId: string, senderId: string, keyId: number, body: Uint8Array): Promise&lt;Uint8Array&gt;</code></td><td>Dekripsi pesan grup dari seorang anggota</td></tr>
+</table>
+<p>Operasi penyedia yang dapat berlomba diserialisasi per ruang kunci di dalam penyedia engine: pembuatan pre-key bersamaan tidak dapat bertabrakan pada key id, dan enkripsi/dekripsi grup tidak dapat saling menyela menjadi state sender-key yang robek.</p>
+<h2>UnconnectedSignalProvider</h2>
+<p>Penyedia placeholder yang digunakan bila tidak ada engine yang terpasang: setiap operasi gagal dengan <code>signal/not-connected</code>. Ia ada agar client dapat dibangun dan diperiksa sebelum penyedia asli dipasang — operasi kriptografi gagal dengan keras, tidak pernah diam-diam.</p>
+<h2>SignalStore</h2>
+<p>Kontrak persistensi di balik penyedia. <code>InMemorySignalStore</code> adalah implementasi bawaan; host produksi mengimplementasikan antarmuka yang sama di atas penyimpanan yang tahan lama.</p>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>loadIdentity / saveIdentity</code></td><td><code>loadIdentity(): Promise&lt;StoredIdentityKeyPair | undefined&gt;; saveIdentity(pair)</code></td><td>Pasangan kunci identitas perangkat ini</td></tr>
+<tr><td><code>loadRegistrationId / saveRegistrationId</code></td><td><code>loadRegistrationId(): Promise&lt;number | undefined&gt;; saveRegistrationId(id)</code></td><td>Registration id perangkat ini</td></tr>
+<tr><td><code>loadPreKey / savePreKey / removePreKey / preKeyIds</code></td><td><code>One-time pre-key records by id</code></td><td>Pre-key yang terpakai dihapus setelah dekripsi pre-key yang berhasil</td></tr>
+<tr><td><code>loadSignedPreKey / saveSignedPreKey</code></td><td><code>Signed pre-key records by id</code></td><td></td></tr>
+<tr><td><code>loadSession / saveSession</code></td><td><code>Per-peer session records by peer id</code></td><td></td></tr>
+<tr><td><code>loadPeerIdentity / savePeerIdentity</code></td><td><code>Pinned peer identity public keys by peer id</code></td><td>Pemasangan pin trust-on-first-use: identitas peer yang berubah adalah kegagalan kelas <code>signal/identity-changed</code> di layer penyedia, tidak pernah pemasangan pin ulang diam-diam</td></tr>
+<tr><td><code>loadSenderKeyState / saveSenderKeyState</code></td><td><code>Sender-key states by &lt;code&gt;own:{group}&lt;/code&gt; / &lt;code&gt;peer:{group}:{sender}&lt;/code&gt; key</code></td><td>Sebuah state membawa key id, iterasi, chain key, kunci penandatanganan, message key yang dilewati, dan snapshot immutable dari pesan distribusinya</td></tr>
+</table>
+<p><code>InMemorySignalStore</code> dibatasi per jenis dengan pengeluaran berdasarkan kapasitas. Pengeluaran dapat diamati: berikan <code>InMemorySignalStoreOptions.onEvict</code> untuk diberitahu per pengeluaran (sebuah <code>SignalStoreEviction</code> dengan <code>kind</code> — <code>'preKey' | 'signedPreKey' | 'session' | 'peerIdentity' | 'senderKey'</code> — dan <code>key</code>); store juga menyimpan jumlah pengeluaran per jenis (<code>SignalStoreEvictionKind</code>). Hook yang melempar ditelan: pencatatan pengeluaran tidak pernah merusak penyimpanan.</p>
+<h2>parsePeerId</h2>
+<p><code>parsePeerId(peerId)</code> memecah peer id kanonis (<code>name</code> atau <code>name.device</code>) menjadi bagian-bagiannya; peer id adalah satu-satunya bentuk pengalamatan yang digunakan di seluruh layer penyedia dan store.</p>
+
+<nav class="pager"><a href="/id/migration">← Panduan Migrasi</a><a href="/id/session">Sesi & Pairing (L2) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

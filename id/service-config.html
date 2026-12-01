@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Konfigurasi Layanan — @aunucore/baileys Docs</title>
+<meta name="description" content="Permukaan ClientConfigOptions 45 opsi dari lapisan service v3 dengan setiap default, ditambah dua opsi yang sengaja dikecualikan dari v3 dan alasannya." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/service-config" />
+<meta property="og:title" content="@aunucore/baileys Docs — Konfigurasi Layanan" />
+<meta property="og:description" content="Permukaan ClientConfigOptions 45 opsi dari lapisan service v3 dengan setiap default, ditambah dua opsi yang sengaja dikecualikan dari v3 dan alasannya." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/service-config" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/service-config" hreflang="en">EN</a><a class="active" href="/id/service-config" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Konfigurasi Layanan</h1>
+<p class="muted">Kosakata konfigurasi 45 opsi dari lapisan service — dan dua opsi yang sengaja tidak dibawa v3.</p>
+<p><code>ClientConfigOptions</code> mencatat permukaan konfigurasi lengkap dari lapisan service: 45 opsi bernama yang dibawa dari inventaris generasi sebelumnya, masing-masing dengan default-nya. Service mengonsumsi subset yang mereka miliki melalui objek opsi mereka sendiri (misalnya <code>MediaServiceOptions</code> atau <code>MessagesServiceOptions</code>); opsi fasad client sendiri adalah <a href="/id/configuration">ClientOptions</a>. Setiap field bersifat opsional.</p>
+<h2>45 opsi</h2>
+<table>
+<tr><th>Opsi</th><th>Tipe</th><th>Default</th><th>Deskripsi</th></tr>
+<tr><td><code>websocketUrl</code></td><td><code>string</code></td><td>endpoint produksi</td><td>URL endpoint WebSocket</td></tr>
+<tr><td><code>connectTimeoutMs</code></td><td><code>number</code></td><td>30000</td><td>Timeout connect TCP/WS dalam ms</td></tr>
+<tr><td><code>defaultQueryTimeoutMs</code></td><td><code>number</code></td><td>10000</td><td>Timeout query iq default dalam ms</td></tr>
+<tr><td><code>keepAliveIntervalMs</code></td><td><code>number</code></td><td>25000</td><td>Interval ping keep-alive dalam ms</td></tr>
+<tr><td><code>agent</code></td><td><code>unknown</code></td><td>tidak ada</td><td>Agent HTTP/WebSocket kustom</td></tr>
+<tr><td><code>logger</code></td><td><code>unknown</code></td><td>logger senyap</td><td>Logger terstruktur</td></tr>
+<tr><td><code>version</code></td><td><code>[number, number, number]</code></td><td>versi yang dipin saat rilis</td><td>Tripel versi protokol yang dipin</td></tr>
+<tr><td><code>browser</code></td><td><code>[string, string, string]</code></td><td>identitas web desktop</td><td>Tupel identitas browser yang dikirim dalam payload client</td></tr>
+<tr><td><code>pushName</code></td><td><code>string</code></td><td>tidak ada</td><td>Nama tampilan yang didorong untuk akun</td></tr>
+<tr><td><code>fetchAgent</code></td><td><code>unknown</code></td><td>fetch global</td><td>Implementasi/agent fetch untuk HTTP media</td></tr>
+<tr><td><code>printQrInTerminal</code></td><td><code>boolean</code></td><td>false</td><td>Mencetak QR pairing ke terminal</td></tr>
+<tr><td><code>emitOwnEvents</code></td><td><code>boolean</code></td><td>true</td><td>Mengemit event untuk tindakan akun sendiri</td></tr>
+<tr><td><code>customUploadHosts</code></td><td><code>{ hostname: string }[]</code></td><td>[]</td><td>Host upload media tambahan yang dicoba sebelum host yang disediakan server</td></tr>
+<tr><td><code>retryRequestDelayMs</code></td><td><code>number</code></td><td>250</td><td>Penundaan antar upaya retry pesan dalam ms</td></tr>
+<tr><td><code>maxMsgRetryCount</code></td><td><code>number</code></td><td>5</td><td>Retry pengiriman maksimum per pesan</td></tr>
+<tr><td><code>qrTimeout</code></td><td><code>number</code></td><td>60000</td><td>Masa hidup QR pairing dalam ms</td></tr>
+<tr><td><code>auth</code></td><td><code>unknown</code></td><td>in-memory</td><td>Auth state (kredensial + key store)</td></tr>
+<tr><td><code>shouldSyncHistoryMessage</code></td><td><code>(message: unknown) =&gt; boolean</code></td><td>terima semua</td><td>Predikat yang memutuskan apakah pesan history-sync diproses</td></tr>
+<tr><td><code>historySink</code></td><td><code>{ write(chunk: unknown): void | Promise&lt;void&gt; }</code></td><td>tidak ada</td><td>Sink streaming untuk chunk history-sync</td></tr>
+<tr><td><code>transactionOpts</code></td><td><code>{ maxCommitRetries?: number; delayBetweenTriesMs?: number }</code></td><td>default pustaka</td><td>Opsi transaksi key-store</td></tr>
+<tr><td><code>markOnlineOnConnect</code></td><td><code>boolean</code></td><td>true</td><td>Mengirim presence available saat connect</td></tr>
+<tr><td><code>countryCode</code></td><td><code>string</code></td><td>tidak ada</td><td>Kode panggilan negara default untuk normalisasi nomor</td></tr>
+<tr><td><code>mediaCache</code></td><td><code>unknown</code></td><td>cache terbatas in-memory</td><td>Store cache media</td></tr>
+<tr><td><code>msgRetryCounterCache</code></td><td><code>unknown</code></td><td>cache terbatas in-memory</td><td>Store cache penghitung retry</td></tr>
+<tr><td><code>sentMessagesCacheSize</code></td><td><code>number</code></td><td>1000</td><td>Batas cache pesan terkirim</td></tr>
+<tr><td><code>autoJoinChannels</code></td><td><code>string[]</code></td><td>[]</td><td>Jid channel untuk auto-join saat connect (opt-in)</td></tr>
+<tr><td><code>autoJoinLimit</code></td><td><code>number</code></td><td>10</td><td>Batas channel auto-join per connect</td></tr>
+<tr><td><code>sessionWatchdog</code></td><td><code>false | { intervalMs?: number }</code></td><td>nonaktif</td><td>Opsi watchdog sesi, atau false untuk menonaktifkan</td></tr>
+<tr><td><code>banSentinel</code></td><td><code>false | Record&lt;string, unknown&gt;</code></td><td>nonaktif</td><td>Opsi ban-sentinel, atau false untuk menonaktifkan</td></tr>
+<tr><td><code>userDevicesCache</code></td><td><code>unknown</code></td><td>cache terbatas in-memory</td><td>Cache daftar perangkat per pengguna</td></tr>
+<tr><td><code>callOfferCache</code></td><td><code>unknown</code></td><td>cache terbatas in-memory</td><td>Cache penawaran panggilan masuk</td></tr>
+<tr><td><code>placeholderResendCache</code></td><td><code>unknown</code></td><td>cache terbatas in-memory</td><td>Cache placeholder-resend</td></tr>
+<tr><td><code>linkPreviewImageThumbnailWidth</code></td><td><code>number</code></td><td>192</td><td>Lebar thumbnail pratinjau tautan yang dibuat dalam px</td></tr>
+<tr><td><code>syncFullHistory</code></td><td><code>boolean</code></td><td>false</td><td>Menyinkronkan riwayat penuh pada connect pertama</td></tr>
+<tr><td><code>fireInitQueries</code></td><td><code>boolean</code></td><td>true</td><td>Menembakkan query awal props/blocklist/privacy saat connect</td></tr>
+<tr><td><code>generateHighQualityLinkPreview</code></td><td><code>boolean</code></td><td>false</td><td>Membuat pratinjau tautan berkualitas tinggi</td></tr>
+<tr><td><code>enableAutoSessionRecreation</code></td><td><code>boolean</code></td><td>true</td><td>Membuat ulang sesi signal secara otomatis ketika basi</td></tr>
+<tr><td><code>enableRecentMessageCache</code></td><td><code>boolean</code></td><td>true</td><td>Menyimpan cache pesan terbaru untuk penanganan retry</td></tr>
+<tr><td><code>shouldIgnoreJid</code></td><td><code>(jid: string) =&gt; boolean</code></td><td>abaikan tidak ada</td><td>Predikat untuk jid yang traffic-nya harus diabaikan</td></tr>
+<tr><td><code>patchMessageBeforeSending</code></td><td><code>(message: unknown) =&gt; unknown</code></td><td>identitas</td><td>Hook untuk menambal pesan keluar sebelum dikirim</td></tr>
+<tr><td><code>appStateMacVerification</code></td><td><code>{ patch?: boolean; snapshot?: boolean }</code></td><td>verifikasi (true)</td><td>Memverifikasi MAC pada sinkronisasi app-state</td></tr>
+<tr><td><code>options</code></td><td><code>Record&lt;string, unknown&gt;</code></td><td>{}</td><td>Opsi transport/fetch bentuk bebas yang diteruskan ke lapisan HTTP</td></tr>
+<tr><td><code>getMessage</code></td><td><code>(key: unknown) =&gt; Promise&lt;unknown&gt;</code></td><td>tidak ada</td><td>Callback host yang menyelesaikan pesan tersimpan berdasarkan kunci (untuk retry)</td></tr>
+<tr><td><code>cachedGroupMetadata</code></td><td><code>(jid: string) =&gt; Promise&lt;unknown&gt;</code></td><td>tidak ada</td><td>Pembaca cache metadata grup yang disediakan host</td></tr>
+<tr><td><code>makeSignalRepository</code></td><td><code>(auth: unknown) =&gt; unknown</code></td><td>repositori bawaan</td><td>Factory untuk repositori signal</td></tr>
+</table>
+<h2>Opsi yang sengaja dikecualikan</h2>
+<p>Dua opsi dari permukaan lama <b>tidak</b> dibawa ke v3. Keduanya dicatat dalam konstanta yang diekspor <code>EXCLUDED_CONFIG_OPTIONS</code> beserta alasannya:</p>
+<table>
+<tr><th>Opsi</th><th>Alasan dikecualikan</th></tr>
+<tr><td><code>mobile</code></td><td>Mode API mobile ada di permukaan tipe lama tetapi runtime menolaknya; v3 tidak membawa opsi mati</td></tr>
+<tr><td><code>forkCompatHelpers</code></td><td>Ekspor helper kompatibilitas fork bukan bagian dari permukaan v3</td></tr>
+</table><div class="note">Auto-join (<code>autoJoinChannels</code>) bersifat opt-in dan dibatasi: pustaka tidak pernah bergabung ke channel, mengikuti newsletter, atau melakukan tindakan akun apa pun yang tidak dikonfigurasi secara eksplisit oleh host.</div>
+<nav class="pager"><a href="/id/configuration">← Opsi Client</a><a href="/id/messages">Mengirim & Menerima Pesan →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -7,14 +7,20 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.2 — maintenance release; 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.3 — maintenance release; 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.2 — maintenance release; 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.3 — maintenance release; 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
 <link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -27,9 +33,10 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.2</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
+      <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
@@ -92,6 +99,29 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v303">
+<h2><span class="ver-chip">3.0.3</span> 3.0.3 — Maintenance Release</h2>
+<p>A maintenance release fixing verified defects and gaps across the client, the Signal provider, the domain services and the media pipeline. The headline fix is the client payload: the login and pairing payloads are now composed in the complete wire layout the server actually decodes, verified byte-for-byte against golden vectors; routed connections authenticate the Noise handshake with the correct prologue.</p>
+<h3>Fixes</h3>
+<ul>
+<li>WhatsApp Web version resolved at connect time from live sources with cross-validation and a bundled floor of <code>[2, 3000, 1056665813]</code>; pairing reset clears the memoized resolution so the next connect re-resolves, and pinned version components are sanitised at the boundary.</li>
+<li>Send/receive machinery hardened around dispose and restart: lock watchdog timers owned and cleared on dispose, detached locks guarded by a generation counter, parked lock waiters settled on dispose, no frames sent after disposal, and a stale frame-reassembler timer can no longer close a healthy reconnected transport.</li>
+<li>Signal store failures separated from decrypt failures (<code>signal/store-failed</code>): a failed session-record or sender-key write &mdash; or a failed one-time pre-key removal after a successful pre-key decrypt &mdash; no longer discards the plaintext or counts toward session-reset escalation; redeliveries of parse- or commit-failed messages no longer escalate against a healthy session.</li>
+<li>Group retry receipts and group distribution canonicalise LID &harr; phone-number forms, so LID-only members are served from their live sessions; grouped receipts keep per-participant message ids.</li>
+<li>Auth-state capacity cap no longer evicts the record that was just saved, eviction failures never fail a successful save, and evictions are surfaced through a hook and counters.</li>
+<li>Media pipeline: raw body-phase download errors wrapped as structured download failures; the upload host skip-set is cleared when the media connection refreshes; body-phase upload transport errors fail over to the next host instead of terminating as invalid responses.</li>
+<li>Partial-frame reassembly is bounded by a 30-second deadline, so a partial frame plus keepalive pongs can no longer wedge a session open.</li>
+</ul>
+<h3>New surfaces</h3>
+<ul>
+<li>Unencrypted media downloads (plain hash equal to encrypted hash, verified against the plain hash) and a Group History media download type.</li>
+<li>Newsletter metadata query-id rotation, plus <code>fetchInsights</code> and <code>fetchPendingInvites</code> queries.</li>
+<li>New message envelopes unwrapped and classified: lottie sticker, audio sticker, group mention and spoiler.</li>
+<li>Mentions reconciled between phone-number and LID forms on send; legacy button and list messages converted to native-flow cards automatically on send.</li>
+<li>This documentation is now also available in Bahasa Indonesia &mdash; use the EN | ID switcher at the top of any page.</li>
+</ul>
+<p>Proven offline end-to-end (1329 tests against the library's own rigs and golden fixtures).</p>
+</div>
 <div class="ver-block" id="v302">
 <h2><span class="ver-chip">3.0.2</span> 3.0.2 — Maintenance Release</h2>
 <p>A maintenance release fixing verified defects across the Signal store, session recovery, media upload, group retry receipts and the transport layer.</p>
@@ -177,7 +207,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.2</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.3</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

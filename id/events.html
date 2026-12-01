@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Referensi Event — @aunucore/baileys Docs</title>
+<meta name="description" content="Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk 13 event yang dideklarasikan yang merupakan utang terdokumentasi." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/events" />
+<meta property="og:title" content="@aunucore/baileys Docs — Referensi Event" />
+<meta property="og:description" content="Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk 13 event yang dideklarasikan yang merupakan utang terdokumentasi." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/events" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/events" hreflang="en">EN</a><a class="active" href="/id/events" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Referensi Event</h1>
+<p class="muted">Setiap nama event dalam pustaka, payload-nya, dan apakah ia benar-benar diemit.</p>
+<p>Event berjalan pada instance <code>TypedBus</code>. Ada empat peta event: <b>peta event service</b> bersama (39 nama, diekspor sebagai <code>SERVICE_EVENT_NAMES</code>), <b>peta event client</b> (8 nama, pada <code>client.events</code>), <b>peta service pesan</b> (7 nama, pada bus MessagesService sendiri), dan <b>peta panggilan</b> (1 nama). Payload event service terstruktur secara longgar: field utamanya didokumentasikan per event.</p>
+<h2>Event service — diemit (26)</h2>
+<table>
+<tr><th>Event</th><th>Payload (field utama)</th><th>Kapan diemit</th></tr>
+<tr><td><code>connection.update</code></td><td><code>{ connection?: string; isOnline?: boolean; reason?: string }</code></td><td>Diteruskan oleh ClientEventBridge dari siklus hidup client</td></tr>
+<tr><td><code>creds.update</code></td><td><code>{ changed?: string[] }</code></td><td>Diteruskan oleh ClientEventBridge ketika kredensial berubah</td></tr>
+<tr><td><code>chats.update</code></td><td><code>{ chats: unknown[] }</code></td><td>Record chat berubah (sinkronisasi chat masuk / patch app-state)</td></tr>
+<tr><td><code>chats.delete</code></td><td><code>{ ids: string[] }</code></td><td>Chat dihapus</td></tr>
+<tr><td><code>lid-mapping.update</code></td><td><code>{ mappings?: { lid: string; pn: string }[] }</code></td><td>Pemetaan LID↔PN dipelajari (termasuk dari <code>participant_alt</code> pada stanza masuk)</td></tr>
+<tr><td><code>presence.update</code></td><td><code>{ id: string; presences: Record&lt;string, unknown&gt; }</code></td><td>Presence berubah untuk sebuah chat atau peserta</td></tr>
+<tr><td><code>contacts.upsert</code></td><td><code>{ contacts: unknown[] }</code></td><td>Kontak ditambahkan (satu patch SET mengumumkan penambahan dan perubahan bersama sebagai upsert)</td></tr>
+<tr><td><code>messages.upsert</code></td><td><code>{ messages: unknown[]; type?: string }</code></td><td>Pesan diterima dan disimpan</td></tr>
+<tr><td><code>messages.delete</code></td><td><code>{ keys: unknown[] }</code></td><td>Pesan dihapus</td></tr>
+<tr><td><code>messages.reaction</code></td><td><code>{ reactions: unknown[] }</code></td><td>Reaction diterima</td></tr>
+<tr><td><code>messages.decrypt-failure</code></td><td><code>{ messageId?: string; reason?: string }</code></td><td>Pesan masuk tidak dapat didekripsi</td></tr>
+<tr><td><code>message-receipt.update</code></td><td><code>{ receipts: unknown[] }</code></td><td>Receipt pengiriman/dibaca tiba (perubahan status pesan masuk juga muncul di sini)</td></tr>
+<tr><td><code>groups.upsert</code></td><td><code>{ groups: unknown[] }</code></td><td>Grup ditambahkan atau diperbarui sepenuhnya</td></tr>
+<tr><td><code>groups.update</code></td><td><code>{ groups: unknown[] }</code></td><td>Record grup berubah</td></tr>
+<tr><td><code>group-participants.update</code></td><td><code>{ id: string; participants?: string[]; action?: string }</code></td><td>Peserta grup ditambahkan, dihapus, dipromosikan, atau diturunkan</td></tr>
+<tr><td><code>group.join-request</code></td><td><code>{ id: string; participant?: string; action?: string }</code></td><td>Permintaan bergabung grup berubah</td></tr>
+<tr><td><code>group.member-tag.update</code></td><td><code>{ id: string; participant?: string }</code></td><td>Tag anggota grup berubah</td></tr>
+<tr><td><code>blocklist.set</code></td><td><code>{ blocklist: string[] }</code></td><td>Blocklist lengkap diterima</td></tr>
+<tr><td><code>blocklist.update</code></td><td><code>{ blocklist: string[]; action?: string }</code></td><td>Blocklist berubah</td></tr>
+<tr><td><code>call</code></td><td><code>{ from: string; callId: string; video?: boolean; status?: string }</code></td><td>Stanza panggilan masuk diamati (CallsService)</td></tr>
+<tr><td><code>newsletter.reaction</code></td><td><code>{ jid: string; messageId?: string; reaction?: string }</code></td><td>Reaction newsletter diamati</td></tr>
+<tr><td><code>newsletter.view</code></td><td><code>{ jid: string; count?: number }</code></td><td>Jumlah view newsletter diamati</td></tr>
+<tr><td><code>newsletter-participants.update</code></td><td><code>{ jid: string; action?: string }</code></td><td>Peserta newsletter berubah</td></tr>
+<tr><td><code>newsletter-settings.update</code></td><td><code>{ jid: string; settings?: Record&lt;string, unknown&gt; }</code></td><td>Pengaturan newsletter berubah (byte gambar digantikan oleh penanda — tidak pernah dibawa dalam payload)</td></tr>
+<tr><td><code>newsletter.status</code></td><td><code>{ jid: string; status?: string }</code></td><td>Status newsletter berubah</td></tr>
+<tr><td><code>settings.update</code></td><td><code>{ category?: string; value?: string; coverPhoto?: string }</code></td><td>Pengaturan akun berubah (kategori privasi, foto sampul, …)</td></tr>
+</table>
+<h2>Event service — dideklarasikan, belum diemit (13)</h2>
+<p>Nama-nama ini adalah bagian dari peta 39 nama agar host dapat berlangganan lebih awal, tetapi belum ada jalur kode yang mengemitnya. Masing-masing adalah utang terdokumentasi dengan alasan yang tercatat — mereka dicantumkan di sini agar tidak ada yang membangun di atas event yang tidak dapat terpicu.</p>
+<table>
+<tr><th>Event</th><th>Payload (field utama)</th><th>Mengapa belum diemit</th></tr>
+<tr><td><code>messaging-history.set</code></td><td><code>{ chats?: unknown[]; messages?: unknown[]; isLatest?: boolean }</code></td><td>Belum ada jalur history-sync nyata; opsi konfigurasi riwayat tidak terhubung ke pipeline apa pun</td></tr>
+<tr><td><code>messaging-history.status</code></td><td><code>{ progress?: number; status?: string }</code></td><td>Alasan yang sama seperti <code>messaging-history.set</code></td></tr>
+<tr><td><code>chats.upsert</code></td><td><code>{ chats: unknown[] }</code></td><td>Tidak ada permukaan chat store/fetch yang tercatat untuk mengumumkan penambahan secara terpisah dari pembaruan</td></tr>
+<tr><td><code>contacts.update</code></td><td><code>{ contacts: unknown[] }</code></td><td>Satu patch SET mencakup penambahan dan perubahan; perubahan diumumkan sebagai <code>contacts.upsert</code></td></tr>
+<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>Perubahan status masuk dipetakan ke <code>message-receipt.update</code>; jalur edit pesan tidak memiliki bentuk yang tercatat</td></tr>
+<tr><td><code>messages.media-update</code></td><td><code>{ updates: unknown[] }</code></td><td>Tidak ada bentuk yang tercatat</td></tr>
+<tr><td><code>messages.meta-ai</code></td><td><code>{ payload?: unknown }</code></td><td>Tidak ada bentuk yang tercatat</td></tr>
+<tr><td><code>labels.edit</code></td><td><code>{ label: unknown }</code></td><td>Tidak ada metode atau bentuk label yang tercatat</td></tr>
+<tr><td><code>labels.association</code></td><td><code>{ association: unknown; type?: string }</code></td><td>Tidak ada metode atau bentuk label yang tercatat</td></tr>
+<tr><td><code>message-capping.update</code></td><td><code>{ cap?: number }</code></td><td>Tidak ada field atau bentuk yang tercatat</td></tr>
+<tr><td><code>chats.lock</code></td><td><code>{ id: string; locked?: boolean }</code></td><td>Tidak ada field atau bentuk yang tercatat</td></tr>
+<tr><td><code>interop</code></td><td><code>{ type: string; payload?: unknown }</code></td><td>Berdasarkan desain di luar lapisan sesi</td></tr>
+<tr><td><code>session.watchdog</code></td><td><code>{ state: string; detail?: string }</code></td><td>Utang integrasi: kontrak <code>Transport</code> tidak memiliki permukaan event watchdog; satu-satunya watchdog transport (deteksi dead-peer keepalive) hanya muncul sebagai penutupan biasa, dan mengemit event dari penutupan akan mengarang semantik</td></tr>
+</table>
+<h2>Event client (8)</h2>
+<p>Pada <code>client.events</code> — lihat <a href="/id/client">Fasad Client</a> untuk tabel lengkapnya: <code>connection</code>, <code>pairingState</code>, <code>qr</code>, <code>pairingCode</code>, <code>creds</code>, <code>close</code>, <code>prekeys.upload</code>, <code>prewarm</code>. <code>ClientEventBridge</code> meneruskan dua fakta siklus hidup yang memiliki nama peta service (<code>connection.update</code>, <code>creds.update</code>) ke bus service.</p>
+<h2>Event service pesan (7)</h2>
+<p>Ini berada di bus MessagesService sendiri (<code>MessagesEventMap</code>), bukan dalam peta service 39 nama:</p>
+<table>
+<tr><th>Event</th><th>Payload</th><th>Kapan</th></tr>
+<tr><td><code>messages.upsert</code></td><td><code>{ message: StoredMessage }</code></td><td>Pesan disimpan (masuk setelah decrypt → commit, atau keluar setelah pengiriman)</td></tr>
+<tr><td><code>messages.decrypt-failure</code></td><td><code>{ chatId: string; id: string; code: string }</code></td><td>Pesan masuk gagal didekripsi; membawa kode error terstruktur</td></tr>
+<tr><td><code>messages.dead-letter</code></td><td><code>{ entry: DeadLetterEntry }</code></td><td>Pengiriman menghabiskan upayanya dan di-dead-letter (dapat diamati, tidak pernah diam-diam)</td></tr>
+<tr><td><code>messages.receipt-failed</code></td><td><code>{ chatId: string; id: string; code: string }</code></td><td>Pengiriman receipt gagal</td></tr>
+<tr><td><code>messages.lock-watchdog</code></td><td><code>{ chatId: string; waitedMs: number }</code></td><td>Penungguan lock per chat melampaui batasnya; pemrosesan berlanjut (pemegang tidak pernah dimatikan)</td></tr>
+<tr><td><code>messages.distribution-failed</code></td><td><code>{ chatId: string; member: string; code: string }</code></td><td>Pengiriman ulang distribusi sender-key dari retry-receipt gagal (jalur masuk; kegagalan keluar melempar ke pemanggil send sebagai gantinya)</td></tr>
+<tr><td><code>messages.retry-not-found</code></td><td><code>{ chatId: string; messageId: string; reason: 'not-in-store' | 'retry-limit' }</code></td><td>Retry receipt 1:1 tidak dapat dijawab: pesan tidak ada di store, atau anggaran pengiriman ulang per pesan (5) habis</td></tr>
+</table>
+<h2>Event panggilan (1)</h2>
+<table>
+<tr><th>Event</th><th>Payload</th><th>Kapan</th></tr>
+<tr><td><code>call.rejected</code></td><td><code>CallRejectedEvent</code> — <code>{ from: string; callId: string; video: boolean; replied: boolean }</code> (lihat <a href="/id/calls">Panggilan</a>)</td><td>AntiTeleGuard menolak panggilan masuk</td></tr>
+</table><div class="note">Semantik bus: handler terisolasi — handler yang melempar dilaporkan ke hook error bus, tidak disebarkan ke emitter. Berlangganan pada bus yang sudah dibuang memunculkan <code>bus/disposed</code>. Lihat <a href="/id/bus-store">Typed Bus &amp; Bounded Store</a>.</div>
+<nav class="pager"><a href="/id/messages">← Mengirim & Menerima Pesan</a><a href="/id/content-types">Ringkasan & Aturan Tipe Konten →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

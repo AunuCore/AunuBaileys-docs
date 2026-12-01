@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Panggilan &amp; Anti-Tele Guard — @aunucore/baileys Docs</title>
+<meta name="description" content="CallsService (event panggilan inbound dan penolakan panggilan) dan AntiTeleGuard (penolakan otomatis panggilan tak diundang dengan cooldown dan balasan otomatis opsional)." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/calls" />
+<meta property="og:title" content="@aunucore/baileys Docs — Panggilan &amp; Anti-Tele Guard" />
+<meta property="og:description" content="CallsService (event panggilan inbound dan penolakan panggilan) dan AntiTeleGuard (penolakan otomatis panggilan tak diundang dengan cooldown dan balasan otomatis opsional)." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/calls" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/calls" hreflang="en">EN</a><a class="active" href="/id/calls" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Panggilan &amp; Anti-Tele Guard</h1>
+<p class="muted">Pensinyalan panggilan inbound, penolakan, dan penjaga otomatis terhadap panggilan tak diundang.</p><h2>CallsService</h2><p>Layanan ini berlangganan stanza <code>call</code> inbound dan memunculkan setiap elemen child (offer, accept, reject, terminate, …) sebagai event layanan <code>call</code> generik — satu transisi status panggilan per child, membawa call-id yang tercatat. Child tanpa call-id, dan stanza tanpa pemanggil, bukanlah event.</p><table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>buildRejectNode</code></td><td><code>buildRejectNode(fromJid: string, callId: string): BinaryNode</code></td><td>Bangun stanza penolakan untuk sebuah penawaran panggilan (tanpa mengirimnya)</td></tr>
+<tr><td><code>rejectCall</code></td><td><code>rejectCall(fromJid: string, callId: string): Promise&lt;void&gt;</code></td><td>Tolak sebuah penawaran panggilan inbound</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Subscribe handler stanza panggilan inbound</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Unsubscribe</td></tr>
+</table><h2>AntiTeleGuard</h2><p>Sebuah layanan penjaga (dibangun di atas CallsService) yang secara otomatis menolak panggilan inbound tak diundang — pola panggilan spam "tele" klasik — dan secara opsional menjawab pemanggil dengan satu pesan teks. Setiap penolakan diumumkan di bus-nya sendiri sebagai <code>call.rejected</code> dengan payload <code>CallRejectedEvent</code>: <code>{ from: string; callId: string; video: boolean; replied: boolean }</code>.</p><h3>AntiTeleGuardOptions</h3><table>
+<tr><th>Opsi</th><th>Default</th><th>Makna</th></tr>
+<tr><td><code>enabled</code></td><td>true</td><td>Sakelar utama</td></tr>
+<tr><td><code>rejectVideo</code></td><td>true</td><td>Juga tolak panggilan video (panggilan suara selalu ditolak ketika diaktifkan)</td></tr>
+<tr><td><code>autoReplyText</code></td><td>tidak ada</td><td>Teks yang dikirim sekali per pemanggil (tergantung cooldown) setelah penolakan</td></tr>
+<tr><td><code>cooldownMs</code></td><td>nilai positif yang disanitasi</td><td>Jendela cooldown per pemanggil untuk balasan otomatis</td></tr>
+<tr><td><code>now</code></td><td>jam sistem</td><td>Pengganti jam</td></tr>
+<tr><td><code>sendText</code></td><td>disediakan host</td><td>Fungsi pengiriman teks milik host yang digunakan untuk balasan otomatis</td></tr>
+</table><table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>trackedCallers</code></td><td><code>get trackedCallers(): number</code></td><td>Berapa banyak pemanggil yang saat ini berada di dalam jendela cooldown (terlihat untuk pengujian)</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Subscribe penjaga ke stanza panggilan inbound</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Unsubscribe dan bersihkan status cooldown</td></tr>
+</table><div class="note">Penjaga hanya pernah bertindak pada penawaran panggilan inbound, dan hanya menolak — ia tidak pernah melakukan panggilan. Event <code>call</code> tetap tersedia untuk host yang menginginkan kebijakan mereka sendiri sebagai gantinya.</div>
+<nav class="pager"><a href="/id/business">← Bisnis & Katalog</a><a href="/id/media">Pipeline Media →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

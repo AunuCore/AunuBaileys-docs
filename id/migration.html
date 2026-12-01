@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Panduan Migrasi — @aunucore/baileys Docs</title>
+<meta name="description" content="Pindahkan auth state multi-file legacy ke @aunucore/baileys v3 dengan convertLegacyAuthState dan applyMigration — sesi yang sehat bermigrasi tanpa pairing ulang. Termasuk matriks kehilangan lengkap dan jalur pemulihan." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/migration" />
+<meta property="og:title" content="@aunucore/baileys Docs — Panduan Migrasi" />
+<meta property="og:description" content="Pindahkan auth state multi-file legacy ke @aunucore/baileys v3 dengan convertLegacyAuthState dan applyMigration — sesi yang sehat bermigrasi tanpa pairing ulang. Termasuk matriks kehilangan lengkap dan jalur pemulihan." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/migration" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/migration" hreflang="en">EN</a><a class="active" href="/id/migration" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Panduan Migrasi</h1>
+<p class="muted">Konversi direktori auth-state legacy ke v3 — sesi yang sehat berpindah tanpa pairing ulang.</p>
+<p>Konverter di <code>@aunucore/baileys/migration</code> membaca format direktori auth-state multi-file milik pendahulunya, memvalidasinya, dan mengembalikan hasil terstruktur. Ini adalah fungsi murni atas direktori sumber: ia tidak menulis apa pun ke store mana pun. Penulisan ke store v3 adalah langkah terpisah yang eksplisit (<code>applyMigration</code>).</p>
+<h2>1. Format sumber yang dibacanya</h2>
+<p>Satu direktori auth-state legacy berisi:</p>
+<ul>
+<li><code>creds.json</code> — satu objek kredensial JSON: pasangan kunci identitas penandatanganan, pasangan kunci noise statis, signed pre-key, registration id, ADV secret, info <code>me</code>, detail akun, identitas peer yang dipin, dan field metadata proses. Pasangan kunci berbentuk <code>{ public, private }</code>; masing-masing sisi dapat berupa string base64 atau objek Buffer yang diserialisasi JSON (<code>{ type: 'Buffer', data: [...] }</code>) — keduanya diterima.</li>
+<li>Satu file JSON per entitas store:
+<ul>
+<li><code>pre-key-{id}.json</code> — one-time pre-key.</li>
+<li><code>session-{identifier}.json</code> — record sesi enkripsi per-peer; identifier adalah JID dengan <code>:</code> diganti <code>-</code> dan <code>.</code> diganti <code>_</code>.</li>
+<li><code>sender-key-{groupId}__{sender}.json</code> — state sender-key grup.</li>
+<li><code>app-state-sync-key-{keyId}.json</code> — kunci sinkronisasi app-state (keyId adalah base64url dalam nama file).</li>
+<li><code>app-state-sync-version-{collection}.json</code> — versi app-state per koleksi.</li>
+<li><code>lid-mapping-{pn}.json</code> — pemetaan nomor telepon ↔ LID.</li>
+</ul></li>
+</ul>
+<h2>2. Penggunaan</h2>
+<pre><code>import { convertLegacyAuthState, applyMigration } from '@aunucore/baileys/migration'
+
+const result = await convertLegacyAuthState('/path/to/legacy-auth-state')
+
+// Read the per-component report BEFORE applying anything.
+for (const entry of result.report) {
+  console.log(entry.component, entry.status, entry.detail)
+}
+
+const summary = await applyMigration(result, {
+  credsStore,   // your v3 CredsStore
+  signalStore,  // your v3 SignalStore
+  identityMap   // optional: the client's IdentityMap, for LID&lt;-&gt;PN mappings
+})</code></pre>
+<p>Setelah <code>applyMigration</code>, buat client v3 dengan <code>credsStore</code> tersebut dan penyedia signal yang menggunakan <code>signalStore</code> yang sama. Karena info <code>me</code> ikut berpindah, client yang terhubung mencapai keadaan <code>registered</code> secara langsung — <b>tanpa pairing ulang</b>.</p>
+<h3>Apa yang ditulis applyMigration</h3>
+<table>
+<tr><th>Konten yang dikonversi</th><th>Target</th></tr>
+<tr><td>Kredensial</td><td><code>CredsStore.save()</code></td></tr>
+<tr><td>Pasangan kunci identitas + registration id</td><td><code>SignalStore.saveIdentity()</code> / <code>saveRegistrationId()</code></td></tr>
+<tr><td>One-time pre-key</td><td><code>SignalStore.savePreKey()</code></td></tr>
+<tr><td>Signed pre-key</td><td><code>SignalStore.saveSignedPreKey()</code></td></tr>
+<tr><td>Sesi per-peer</td><td><code>SignalStore.saveSession()</code> (alamat dalam bentuk <code>name</code> / <code>name.device</code>)</td></tr>
+<tr><td>Identitas peer yang dipin</td><td><code>SignalStore.savePeerIdentity()</code></td></tr>
+<tr><td>State sender-key grup</td><td><code>SignalStore.saveSenderKeyState()</code> (kunci <code>own:{group}</code> / <code>peer:{group}:{sender}</code>)</td></tr>
+<tr><td>Pemetaan LID↔PN</td><td><code>IdentityMap.link()</code> — hanya bila pemanggil memberikan identity map</td></tr>
+<tr><td>Kunci + versi sinkronisasi app-state</td><td><b>Tidak ditulis ke store mana pun</b> — lihat matriks kehilangan</td></tr>
+</table>
+<p>Semua material kunci kredensial masuk ke v3 melalui satu titik normalisasi kredensial v3; konverter tidak memiliki jalur normalisasi kedua. Batas koleksi store v3 berlaku: komponen yang melebihi batas ditolak per komponen dan dicatat dalam laporan, tidak pernah dipotong diam-diam.</p>
+<h2>3. Laporan per-komponen</h2>
+<p>Setiap komponen berakhir dengan tepat satu status di <code>result.report</code>:</p>
+<table>
+<tr><th>Status</th><th>Makna</th></tr>
+<tr><td><code>moved</code></td><td>Berpindah dan siap dimuat oleh store v3</td></tr>
+<tr><td><code>rejected</code></td><td>Bentuknya tidak dapat digunakan; alasannya ditulis dalam laporan. Penolakan per-entitas (misalnya satu file pre-key yang korup) tidak menggagalkan sisa konversi</td></tr>
+<tr><td><code>lost-accepted</code></td><td>Tidak berpindah — dan itu adalah keputusan yang dideklarasikan dalam matriks kehilangan di bawah, bukan kehilangan diam-diam</td></tr>
+</table>
+<p>Kegagalan pada <code>creds.json</code> itu sendiri bersifat fatal dan melempar error <code>migration/*</code> terstruktur:</p>
+<table>
+<tr><th>Kode</th><th>Makna</th><th>Pemulihan</th></tr>
+<tr><td><code>migration/source-not-found</code></td><td>Direktori sumber tidak ada / bukan direktori</td><td>Periksa path-nya</td></tr>
+<tr><td><code>migration/corrupt-creds</code></td><td><code>creds.json</code> tidak dapat dibaca / bukan JSON yang valid</td><td>Pulihkan salinan yang sehat, atau pairing ulang (bagian 5)</td></tr>
+<tr><td><code>migration/bad-creds</code></td><td>Field wajib hilang, memiliki tipe yang salah, atau material kunci gagal normalisasi v3</td><td>Perbaiki field yang disebutkan dalam pesan error, atau pairing ulang</td></tr>
+<tr><td><code>migration/not-registered</code></td><td>Creds legacy ditandai belum terdaftar</td><td>Pairing ulang di v3 (bagian 5)</td></tr>
+<tr><td><code>migration/bad-source</code> / <code>migration/bad-targets</code></td><td>Argumen pemanggil salah</td><td>Perbaiki panggilannya</td></tr>
+</table>
+<h2>4. Matriks kehilangan</h2>
+<table>
+<tr><th>Komponen sesi</th><th>Berpindah utuh?</th><th>Catatan konverter</th></tr>
+<tr><td>Creds: kunci identitas penandatanganan</td><td>Ya</td><td>Melalui gerbang normalisasi material kunci v3</td></tr>
+<tr><td>Creds: kunci noise statis</td><td>Ya</td><td>Gerbang yang sama</td></tr>
+<tr><td>Creds: registration id, info <code>me</code>, ADV secret, detail akun</td><td>Ya</td><td>Detail akun berpindah byte-exact sebagai blob akun opaque milik v3</td></tr>
+<tr><td>Pre-key dan signed pre-key</td><td>Ya</td><td>Sebagai data kunci yang dinormalisasi; file korup individual ditolak per komponen</td></tr>
+<tr><td>Sesi enkripsi per-peer (PN)</td><td>Ya</td><td>Record berpindah verbatim sebagai data terserialisasi store v3</td></tr>
+<tr><td>Sesi enkripsi per-peer (LID) dan pemetaan LID↔PN</td><td>Ya, bila tersimpan</td><td>Pemetaan diterapkan ke identity map client bila pemanggil memberikannya; bila tidak tersimpan, pemetaan dibangun ulang dari traffic</td></tr>
+<tr><td>Sesi grup (sender key grup)</td><td>Ya, bila tersimpan dan bentuk record-nya terpetakan</td><td>Record yang bentuknya tidak terpetakan ke state sender-key v3 ditolak per komponen; kunci grup terdistribusi ulang secara alami pada pesan grup berikutnya</td></tr>
+<tr><td>App state dan penanda sinkronisasi</td><td>Sebagian</td><td>Kunci dan versi berpindah <b>sebagai data hasil konversi</b> (<code>appStateSyncKeys</code>, <code>appStateSyncVersions</code>): kontrak SignalStore v3 saat ini tidak memiliki slot penyimpanan untuknya, sehingga <code>applyMigration</code> tidak dapat menyimpannya — pemanggil menyimpannya atau memberikannya ke penyedia kunci app-state. Penanda progres history-sync direset; history sync mungkin terpicu sekali lagi — itu bukan kehilangan data akun</td></tr>
+<tr><td>Cache proses: cache media, cache metadata grup, dedup, antrean retry</td><td>Tidak — dan tidak diperlukan</td><td>Dilaporkan <code>lost-accepted</code>; cache dibangun ulang saat runtime, antrean retry legacy yang belum selesai tidak dipindahkan</td></tr>
+<tr><td>Challenge pairing yang sedang berjalan (termasuk pasangan kunci ephemeral pairing di creds)</td><td>Tidak</td><td>Dilaporkan <code>lost-accepted</code>; pairing yang belum selesai diselesaikan di jalur lama atau dimulai ulang di v3</td></tr>
+<tr><td>Pointer kunci app-state aktif, counter id pre-key, metadata device/platform di creds</td><td>Tidak</td><td>Dilaporkan <code>lost-accepted</code>; tidak ada padanannya dalam skema creds v3, dan tidak diperlukan untuk melanjutkan sesi</td></tr>
+<tr><td>Creds korup atau parsial di store lama</td><td>Tidak dijamin</td><td>Konverter menolak dengan error per-field terstruktur; pairing ulang adalah jalur pemulihannya (bagian 5)</td></tr>
+</table>
+<p><b>Kesimpulan matriks:</b> sesi yang sehat berpindah tanpa pairing ulang. Pairing ulang hanya untuk creds korup/parsial dan pairing yang belum selesai — keduanya dinyatakan secara eksplisit dalam laporan atau error, tidak pernah ditemukan diam-diam oleh pengguna.</p>
+<h2>5. Jalur pemulihan: pairing ulang untuk creds korup</h2>
+<p>Ketika konversi melempar <code>migration/corrupt-creds</code>, <code>migration/bad-creds</code>, atau <code>migration/not-registered</code>:</p>
+<ol>
+<li>Jangan memaksakan hasil parsial: konverter tidak menulis setengah kredensial ke store mana pun — penolakan terjadi sebelum penerapan apa pun.</li>
+<li>Jika salinan sehat dari auth state legacy ada (backup last-known-good), jalankan konverter pada salinan tersebut.</li>
+<li>Jika tidak ada salinan sehat, pairing ulang di v3: buat client dengan CredsStore v3 kosong, hubungkan, dan selesaikan challenge pairing (scan / kode pairing) seperti registrasi baru. Sesi lama tidak dapat diselamatkan tanpa material kuncinya, dan v3 tidak mengarang material pengganti.</li>
+<li>Setelah pairing ulang berhasil, buang direktori auth-state legacy yang korup agar tidak tertukar dengan state v3 yang baru.</li>
+</ol>
+<h2>6. Catatan keamanan dan batasan</h2>
+<ul>
+<li>Konverter hanya membaca direktori sumber; ia tidak pernah mengubah, memindahkan, atau menghapus file sumber.</li>
+<li>File entitas dibatasi 1 MiB per file selama konversi; file yang lebih besar ditolak per komponen.</li>
+<li>Jangan menjalankan dua client (jalur lama dan v3) pada sesi yang sama secara bersamaan setelah migrasi: hentikan client lama terlebih dahulu, konversi, terapkan, lalu jalankan v3.</li>
+<li>Fixture tes migrasi berisi kunci acak khusus-tes — bukan kredensial asli.</li>
+</ul>
+<h2>API yang Diekspor</h2>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>convertLegacyAuthState</code></td><td><code>convertLegacyAuthState(sourceDir: string): Promise&lt;MigrationResult&gt;</code></td><td>Baca dan validasi direktori auth-state legacy; mengembalikan data hasil konversi beserta laporan per-komponen</td></tr>
+<tr><td><code>applyMigration</code></td><td><code>applyMigration(result: MigrationResult, targets: MigrationTargets): Promise&lt;MigrationApplySummary&gt;</code></td><td>Tulis hasil konversi ke store v3 milik pemanggil (dan identity map, bila diberikan)</td></tr>
+</table><div class="note">Tipe: <code>MigrationResult</code>, <code>MigrationTargets</code>, <code>MigrationApplySummary</code>, <code>MigrationComponentReport</code>, <code>MigrationComponentStatus</code> (<code>'moved' | 'rejected' | 'lost-accepted'</code>), <code>MigratedSession</code>, <code>MigratedPeerIdentity</code>, <code>MigratedSenderKey</code>, <code>MigratedAppStateSyncKey</code>, <code>MigratedAppStateSyncVersion</code>, <code>MigratedLidMapping</code>. Satu catatan jujur: record sesi hasil migrasi berpindah verbatim sebagai data store opaque — kompatibilitas byte dengan deserializer sesi engine v3 tidak dibuktikan secara terpisah, dan dekode identifier sesi bersifat best-effort. Lihat <a href="/id/limitations">Keterbatasan</a>.</div>
+<nav class="pager"><a href="/id/identity">← Identitas & Pengalamatan LID</a><a href="/id/signal">Penyedia Signal (L3) →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

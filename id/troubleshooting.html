@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Pemecahan Masalah — @aunucore/baileys Docs</title>
+<meta name="description" content="Peta gejala-ke-penyebab untuk @aunucore/baileys v3: kode error yang harus diperiksa pertama kali, arti setiap pola, dan alur kerja BlackBox untuk insiden produksi." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/troubleshooting" />
+<meta property="og:title" content="@aunucore/baileys Docs — Pemecahan Masalah" />
+<meta property="og:description" content="Peta gejala-ke-penyebab untuk @aunucore/baileys v3: kode error yang harus diperiksa pertama kali, arti setiap pola, dan alur kerja BlackBox untuk insiden produksi." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/troubleshooting" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/troubleshooting" hreflang="en">EN</a><a class="active" href="/id/troubleshooting" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Pemecahan Masalah</h1>
+<p class="muted">Mulailah dari kode error — setiap kegagalan di library ini memilikinya.</p>
+<h2>Koneksi & pairing</h2>
+<table>
+<tr><th>Gejala / kode</th><th>Artinya</th><th>Yang harus dilakukan</th></tr>
+<tr><td><code>transport/connect-timeout</code></td><td>Socket tidak terbuka dalam <code>connectTimeoutMs</code> (default 30 s)</td><td>Periksa URL endpoint dan jalur jaringan; jika Anda menaikkan timeout di atas ~24,8 hari, nilai itu dijepit, bukan diabaikan</td></tr>
+<tr><td><code>session/handshake-timeout</code></td><td>Socket terbuka tetapi handshake Noise tidak selesai tepat waktu</td><td>Periksa middlebox yang merusak frame; ambil snapshot BlackBox</td></tr>
+<tr><td><code>session/attempts-exhausted</code></td><td>Anggaran percobaan pairing habis; mesin berada di <code>failed</code></td><td>Perbaiki penyebabnya (challenge buruk, kode kedaluwarsa), lalu panggil <code>client.resetPairing()</code></td></tr>
+<tr><td><code>session/illegal-transition</code></td><td>Operasi pairing dipanggil dalam state yang salah</td><td>Gerakkan pairing melalui API client, bukan mesin secara langsung; periksa <code>client.state</code> terlebih dahulu</td></tr>
+<tr><td><code>session/creds-save-failed</code></td><td>save() CredsStore Anda melempar</td><td>Perbaiki store-nya; kredensial tidak pernah setengah tersimpan diam-diam — error membawa penyebabnya</td></tr>
+<tr><td>Koneksi berputar setiap ~1 ms</td><td>Opsi timer overflow melewati maksimum timer platform</td><td>Sudah diperbaiki untuk <code>connectTimeoutMs</code>/<code>keepAliveMs</code> dengan penjepitan; jika Anda membangun WsTransport langsung dengan nilai ekstrem, jaga nilainya di bawah 2,147,483,647 ms</td></tr>
+</table>
+<h2>Pengiriman & penerimaan</h2>
+<table>
+<tr><th>Gejala / kode</th><th>Artinya</th><th>Yang harus dilakukan</th></tr>
+<tr><td><code>messages/no-session</code></td><td>Pengiriman membutuhkan sesi Signal yang tidak ada — biasanya pengiriman grup ke anggota yang tidak pernah terjangkau distribusi sender-key, atau pengiriman 1:1 sebelum pemrosesan bundle</td><td>Biarkan alur distribusi/retry berjalan; periksa bundle peer sudah diproses (<code>processPeerBundle</code>)</td></tr>
+<tr><td><code>content/address-held</code></td><td>Pengiriman interaktif/a2ui/album dialamatkan ke LID dan bentuk PN-nya tidak diketahui</td><td>Pelajari pemetaannya terlebih dahulu (traffic atau <code>identityMap.link</code>), atau berikan <code>allowLidWhenPnUnknown: true</code> dengan mengetahui konten mungkin tidak dirender</td></tr>
+<tr><td><code>content/depth-exceeded</code></td><td>Konten bersarang lebih dalam dari 32 level, saat build atau parse</td><td>Ratakan kontennya; objek host yang bersarang dalam atau siklik ditolak berdasarkan desain</td></tr>
+<tr><td><code>signal/decrypt-failed</code></td><td>Pesan tidak dapat didekripsi — umumnya bundle pre-key usang yang kunci one-time-nya sudah terpakai</td><td>Ambil bundle baru dari peer; bundle yang dibuat library ini tidak pernah menerbitkan ulang id kunci yang sudah terpakai</td></tr>
+<tr><td><code>signal/not-connected</code></td><td>Client berjalan dengan penyedia placeholder</td><td>Pasang SignalProvider asli (penyedia engine) sebelum terhubung</td></tr>
+<tr><td><code>messages/lock-timeout</code></td><td>Waktu tunggu lock per-chat melebihi batasnya saat bersaing</td><td>Biasanya gejala handler yang macet; watchdog mencatat pemegangnya — periksa sebelum menaikkan batas</td></tr>
+</table>
+<h2>Media & app state</h2>
+<table>
+<tr><th>Gejala / kode</th><th>Artinya</th><th>Yang harus dilakukan</th></tr>
+<tr><td><code>service/upload-failed</code></td><td>Unggahan gagal di setiap host dalam anggaran 8 percobaan</td><td>Periksa keterjangkauan host media dan ukuran/tipe file; anggaran berlaku per panggilan uploadMedia</td></tr>
+<tr><td><code>service/media-timeout</code></td><td>Fetch media melebihi batasnya — batas mencakup seluruh fetch, termasuk pembacaan body</td><td>Naikkan <code>timeoutMs</code> pada MediaServiceOptions untuk host yang memang lambat</td></tr>
+<tr><td><code>service/media-too-large</code></td><td>Unduhan melebihi batas default 256 MiB (atau batas host lebih kecil yang diiklankan server)</td><td>Naikkan <code>maxDownloadBytes</code> bila kontennya memang diharapkan</td></tr>
+<tr><td><code>service/requires-app-state-keys</code></td><td>Kunci app-state tidak ada (atau tidak terbentuk dengan benar): kunci enkripsi nilai harus tepat 32 byte</td><td>Berikan kunci via AppStateKeysProvider Anda; setelah migrasi, masukkan kunci hasil konversi dari MigrationResult</td></tr>
+<tr><td><code>service/unsupported</code></td><td>Surface dideklarasikan tetapi belum diimplementasikan</td><td>Periksa halaman <a href="/id/unsupported">Surface yang Tidak Didukung</a> — itu celah yang terdokumentasi, bukan bug</td></tr>
+</table>
+<h2>Alur kerja BlackBox</h2>
+<p>Untuk apa pun yang tidak tercakup di atas: pasang <code>BlackBoxRecorder</code> ke bus client dan service, reproduksi, dan baca <code>snapshot()</code>. Anda mendapatkan shape event yang berurutan, ringkasan stanza, dan penanda redaksi — cukup untuk mendiagnosis bug urutan dan lifecycle tanpa pernah mencatat isi pesan atau kunci. Lihat <a href="/id/blackbox">Diagnostik BlackBox</a>.</p>
+
+<nav class="pager"><a href="/id/limitations">← Keterbatasan & Utang Teknis</a><a href="/id/changelog">Catatan Perubahan →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

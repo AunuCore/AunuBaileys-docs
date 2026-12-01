@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Mengirim &amp; Menerima Pesan — @aunucore/baileys Docs</title>
+<meta name="description" content="MessagesService secara lengkap: pipeline pengiriman, kunci per chat, urutan penerimaan, tanda terima retry untuk chat 1:1 dan grup, penyimpanan pesan, dead letter, dan setiap opsi pengiriman." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/messages" />
+<meta property="og:title" content="@aunucore/baileys Docs — Mengirim &amp; Menerima Pesan" />
+<meta property="og:description" content="MessagesService secara lengkap: pipeline pengiriman, kunci per chat, urutan penerimaan, tanda terima retry untuk chat 1:1 dan grup, penyimpanan pesan, dead letter, dan setiap opsi pengiriman." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/messages" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/messages" hreflang="en">EN</a><a class="active" href="/id/messages" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Mengirim &amp; Menerima Pesan</h1>
+<p class="muted">MessagesService: satu pipeline terkunci di setiap arah, dengan kegagalan yang dapat diamati di setiap langkah.</p>
+<h2>Metode</h2>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>send</code></td><td><code>send(chatJid: string, content: ContentInput, opts?: SendOptions): Promise&lt;StoredMessage&gt;</code></td><td>Membangun, mengenkripsi, dan mengirim satu pesan; mengembalikan record yang tersimpan. Lihat pipeline pengiriman di bawah</td></tr>
+<tr><td><code>readMessages</code></td><td><code>readMessages(chatId: string, ids: string[]): number</code></td><td>Mengirim tanda terima baca untuk id pesan yang diberikan; mengembalikan berapa banyak tanda terima yang dikirim. Tipe tanda terima mengikuti pengaturan privasi <code>readreceipts</code> saat ini (tetap diperbarui melalui <code>settings.update</code>; sampai suatu nilai diketahui, service berperilaku seolah-olah nilainya <code>all</code>)</td></tr>
+<tr><td><code>deadLetters</code></td><td><code>deadLetters(): DeadLetterEntry[]</code></td><td>Daftar dead-letter yang terbatas: pengiriman yang kehabisan upayanya, masing-masing dengan chat, konten, kode error, jumlah upaya, dan timestamp</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Berlangganan handler stanza masuk</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Berhenti berlangganan semuanya dan membuang stanza masuk yang mengantre</td></tr>
+</table>
+<h2>SendOptions</h2>
+<table>
+<tr><th>Opsi</th><th>Tipe</th><th>Arti</th></tr>
+<tr><td><code>messageId</code></td><td>string</td><td>Id pesan yang dipilih pemanggil; default-nya adalah id yang dihasilkan (16 random bytes, upper-case hex)</td></tr>
+<tr><td><code>messageSecret</code></td><td>Uint8Array</td><td>Rahasia pesan yang dicap untuk konten keluarga biz; harus tepat 32 bytes di tempat yang diwajibkan (<code>content/invalid-message-secret</code> jika tidak)</td></tr>
+<tr><td><code>peerBundle</code></td><td>PeerPreKeyBundle</td><td>Bundle pre-key milik peer, digunakan untuk membangun sesi 1:1 secara inline ketika belum ada sesi</td></tr>
+<tr><td><code>alternateAddress</code></td><td>string</td><td>Bentuk alamat alternatif (PN/LID) dari alamat peer, digunakan oleh aturan pengalamatan</td></tr>
+<tr><td><code>allowLidWhenPnUnknown</code></td><td>boolean</td><td>Pengecualian yang tercatat terhadap aturan PN-only: membiarkan jenis yang hanya-PN berlanjut ke alamat LID ketika bentuk PN tidak diketahui (keputusan dilaporkan, tidak diam-diam)</td></tr>
+<tr><td><code>viewOnce</code></td><td>ViewOnceVersion</td><td>Membungkus konten sebagai sekali-lihat (v1 / v2 / ekstensi v2)</td></tr>
+<tr><td><code>aiLabel</code></td><td>boolean</td><td>Menandai pesan sebagai output AI/bot (pengubah aiLabel)</td></tr>
+<tr><td><code>secureMetaServiceLabel</code></td><td>boolean</td><td>Memaksakan persyaratan relay keluarga interaktif (node biz + cap messageSecret) ke jenis konten apa pun</td></tr>
+<tr><td><code>groupMembers</code></td><td>string[]</td><td>Khusus pengiriman grup: JID anggota yang distribusi sender-key-nya harus dienkripsi untuk mereka, masing-masing satu stanza 1:1 terautentikasi. Pengiriman grup tanpa anggota adalah error terstruktur — distribusi tidak pernah disiarkan ke grup tanpa enkripsi</td></tr>
+<tr><td><code>groupPeerBundles</code></td><td>Record&lt;string, PeerPreKeyBundle&gt;</td><td>Bundle pre-key untuk anggota grup tanpa sesi 1:1 yang sudah terbentuk, dikunci berdasarkan id peer (<code>peerIdFromJid(member)</code>)</td></tr>
+</table>
+<h2>MessagesServiceOptions</h2>
+<table>
+<tr><th>Opsi</th><th>Default</th><th>Arti</th></tr>
+<tr><td><code>store</code></td><td><code>MemoryMessageStore</code></td><td>Penyimpanan pesan (antarmuka <code>MessageStore</code>: <code>upsert</code> / <code>get</code> per chat)</td></tr>
+<tr><td><code>sleep</code></td><td>sleep timer nyata</td><td>Sleep yang dapat disuntikkan untuk backoff retry (test memberikan yang instan)</td></tr>
+<tr><td><code>lockTimeoutMs</code></td><td>30000</td><td>Batas kunci per chat dalam ms; penunggu yang melampauinya melanjutkan dengan event <code>messages.lock-watchdog</code> — pemegang kunci tidak pernah dibunuh</td></tr>
+<tr><td><code>now</code></td><td>jam sistem</td><td>Penggantian jam</td></tr>
+<tr><td><code>readReceiptsPrivacy</code></td><td>belum diatur (berperilaku sebagai <code>all</code>)</td><td>Nilai awal yang di-cache dari pengaturan privasi <code>readreceipts</code>, ketika host sudah mengetahuinya</td></tr>
+</table>
+<h2>Pipeline pengiriman</h2>
+<ol>
+<li><b>Pengalamatan.</b> Jenis konten dan alamat chat melewati aturan pengalamatan lapisan identitas (<a href="/id/identity">Identitas &amp; Pengalamatan LID</a>): jenis yang hanya-PN yang dialamatkan ke LID ditulis ulang ke bentuk PN ketika diketahui, dan ditahan dengan error terstruktur ketika tidak.</li>
+<li><b>Pembangunan.</b> <code>buildOutgoing</code> menghasilkan proto pesan melalui builder yang sama yang digunakan jalur relay, mencap <code>messageSecret</code> dan menandai jenis yang memerlukan biz.</li>
+<li><b>Kunci per chat.</b> Pengiriman ke satu chat diserialkan di bawah kunci per chat (tunggu terbatas, event watchdog saat timeout). Chat yang berbeda berjalan secara paralel.</li>
+<li><b>Enkripsi &amp; pengiriman.</b> Chat 1:1 mengenkripsi melalui sesi peer; chat grup mengenkripsi dengan sender key setelah memastikan setiap anggota yang tercantum memegang distribusinya (dikirim terenkripsi, per anggota, melalui stanza 1:1).</li>
+<li><b>Konfirmasi pengiriman.</b> Di tempat transport mendukungnya, pengiriman selesai dengan penulisan socket itu sendiri (<code>sendNodeTracked</code>). Perhatikan batas yang jujur: konfirmasi penulisan bukanlah tanda terima server.</li>
+<li><b>Retry.</b> Pengiriman yang gagal di-retry hingga 3 upaya (<code>MAX_SEND_ATTEMPTS</code>). Distribusi sender-key memiliki anggaran tersendiri yang terpisah (3 upaya) sehingga masalah distribusi tidak pernah menghabiskan anggaran pesan. Pengiriman yang kehabisan upayanya masuk dead-letter dan diumumkan di <code>messages.dead-letter</code> — tidak pernah dibuang diam-diam.</li>
+</ol>
+<h2>Pipeline penerimaan</h2>
+<ol>
+<li><b>Antrean per pengirim.</b> Stanza masuk diserialkan per pengirim, sehingga distribusi sender-key selalu di-commit sebelum ciphertext grup yang mengikutinya didekripsi. (Tanpa ini, pesan grup yang tiba berurutan tepat setelah distribusinya hilang dengan <code>signal/no-sender-key</code>.) Antrean dibatasi pada 1,000 pengirim; di luar itu, para pengirim berbagi satu rantai overflow — serialisasi menjadi lebih kasar, tidak ada yang dibuang.</li>
+<li><b>Dekripsi → commit → tanda terima.</b> Urutannya terkunci: dekripsi, simpan pesan, lalu kirim tanda terima. Kegagalan dekripsi memancarkan <code>messages.decrypt-failure</code> dengan kode terstruktur.</li>
+<li><b>Dedup.</b> Duplikat masuk dideteksi pada set dedup yang terbatas (10,000 entri, dikunci berdasarkan chat + pengirim + arah + id).</li>
+</ol>
+<h2>Tanda terima retry</h2>
+<p>Ketika peer tidak dapat mendekripsi, ia menjawab dengan tanda terima retry, dan service mengirim ulang dari penyimpanan:</p>
+<ul>
+<li><b>Chat 1:1:</b> pesan asli dikirim ulang (pembungkus sekali-lihat, rahasia pesan, dan label AI dipertahankan pada pengiriman ulang). Anggaran 5 pengiriman ulang per pesan berlaku; di luar itu — atau ketika pesan tidak ada di penyimpanan — service menjawab dengan <code>messages.retry-not-found</code> (<code>reason: 'not-in-store' | 'retry-limit'</code>) alih-alih salinan lain.</li>
+<li><b>Chat grup:</b> distribusi sender-key dikirim ulang ke anggota yang memintanya. Record pengiriman (<code>distributionDelivered</code>) ditulis hanya <i>setelah</i> pengiriman ulang selesai, sehingga pengiriman ulang yang gagal tidak pernah menandai anggota sebagai telah dilayani; pengiriman grup berikutnya me-retry distribusi dan gagal dengan keras (<code>messages/no-session</code> + dead letter) jika tetap tidak dapat dikirim. Tanda terima retry kedua dari anggota yang sama menyembuhkan record itu sendiri.</li>
+</ul>
+<h2>Batas (semuanya tertulis, semuanya ditegakkan)</h2>
+<table>
+<tr><th>Batas</th><th>Nilai</th><th>Yang dibatasi</th></tr>
+<tr><td>Upaya pengiriman</td><td>3</td><td>Retry satu pengiriman pesan</td></tr>
+<tr><td>Upaya distribusi</td><td>3</td><td>Retry satu distribusi sender-key (anggaran terpisah)</td></tr>
+<tr><td>Pengiriman ulang retry per pesan</td><td>5</td><td>Jawaban atas tanda terima retry 1:1 untuk satu pesan</td></tr>
+<tr><td>Set dedup</td><td>10,000</td><td>Entri deteksi duplikat masuk</td></tr>
+<tr><td>Dead letter</td><td>500</td><td>Entri dead-letter yang dipertahankan</td></tr>
+<tr><td>Record distribusi</td><td>1,000 groups</td><td>Grup dengan record pengiriman (yang tertua dikeluarkan lebih dulu; mengirim ulang distribusi selalu aman)</td></tr>
+<tr><td>Penghitung retry</td><td>1,000</td><td>Pembukuan retry per pesan</td></tr>
+<tr><td>Antrean penerimaan</td><td>1,000 senders</td><td>Antrean serialisasi masuk per pengirim sebelum rantai overflow bersama</td></tr>
+<tr><td>Waktu tunggu kunci per chat</td><td>30 s default</td><td>Batas watchdog; pemrosesan berlanjut, pemegang tidak pernah dibunuh</td></tr>
+</table>
+<h2>Helper</h2>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>generateMessageId</code></td><td><code>generateMessageId(): string</code></td><td>Satu id pesan: 16 random bytes sebagai upper-case hex</td></tr>
+<tr><td><code>peerIdFromJid</code></td><td><code>peerIdFromJid(jid: string): string</code></td><td>Id peer signal untuk sebuah JID (kunci yang digunakan untuk <code>groupPeerBundles</code>)</td></tr>
+<tr><td><code>MemoryMessageStore</code></td><td><code>class MemoryMessageStore implements MessageStore</code></td><td>Penyimpanan pesan per chat dalam memori (<code>upsert(chatId, message)</code> / <code>get(chatId, id)</code>)</td></tr>
+</table><div class="note">Event milik service itu sendiri (<code>messages.upsert</code>, <code>messages.decrypt-failure</code>, <code>messages.dead-letter</code>, <code>messages.receipt-failed</code>, <code>messages.lock-watchdog</code>, <code>messages.distribution-failed</code>, <code>messages.retry-not-found</code>) dicantumkan beserta payload-nya di <a href="/id/events">Referensi Event</a>.</div>
+<nav class="pager"><a href="/id/service-config">← Konfigurasi Layanan</a><a href="/id/events">Referensi Event →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

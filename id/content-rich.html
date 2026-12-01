@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Konten: Bentuk Kaya &amp; Interaktif — @aunucore/baileys Docs</title>
+<meta name="description" content="Bentuk konten kaya di @aunucore/baileys v3: pesan interaktif (native flow) dan carousel, tombol dan daftar lama, widget a2ui, respons kaya AI, dan pesan produk — dengan aturan node biz, messageSecret, dan hanya-PN." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/content-rich" />
+<meta property="og:title" content="@aunucore/baileys Docs — Konten: Bentuk Kaya &amp; Interaktif" />
+<meta property="og:description" content="Bentuk konten kaya di @aunucore/baileys v3: pesan interaktif (native flow) dan carousel, tombol dan daftar lama, widget a2ui, respons kaya AI, dan pesan produk — dengan aturan node biz, messageSecret, dan hanya-PN." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/content-rich" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/content-rich" hreflang="en">EN</a><a class="active" href="/id/content-rich" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Konten: Bentuk Kaya &amp; Interaktif</h1>
+<p class="muted">Bentuk-bentuk dengan aturan rendering: node biz selalu, messageSecret selalu, pengalamatan PN selalu.</p><div class="warn"><b>Aturan rendering yang terbukti, bukan teoretis.</b> Pesan keluarga interaktif yang di-relay tanpa node <code>&lt;biz&gt;</code> diterima oleh server tetapi tidak pernah dirender oleh penerima. Keluarga yang sama yang dialamatkan ke LID (<code>@lid</code>) digaungkan oleh server tetapi tidak pernah ditampilkan kepada penerima. Karena itu v3 (1) membangun bentuk-bentuk ini hanya melalui builder bersama yang mencap <code>messageSecret</code> dan menandai persyaratan biz, dan (2) menahan atau menulis ulang pengiriman yang dialamatkan ke LID menurut aturan hanya-PN — lihat <a href="/id/content-types">Ringkasan &amp; Aturan Tipe Konten</a>.</div><table>
+<tr><th>Kunci konten</th><th>Bentuk proto (field pesan)</th><th>Aturan generate &amp; catatan</th></tr>
+<tr><td><code>interactive</code></td><td>Interactive message (native flow): body, footer and structured action parameters inside the interactive envelope. Carousel variant: the carousel field (7) carries the card list (messageVersion 2, carouselCardType 3); each card is the same interactive shape</td><td>Struktur tombol dan kartu divalidasi bentuknya secara penuh sebelum enkode: daftar tombol harus berupa array, setiap entri objek non-null, dan kartu kosong (tanpa body dan tanpa aksi) ditolak secara struktural (<code>content/invalid-interactive</code>). Field yang ada tetapi cacat bentuk gagal alih-alih dibuang. Relay: node <code>&lt;biz&gt;</code> <b>selalu</b>, <code>messageSecret</code> dicap oleh builder bersama. Pengalamatan: <b>bentuk PN diwajibkan</b>. Vektor emas <code>interactive-card-biz-basic</code> (membuktikan node biz + cap pada hasil relay, bukan hanya pada generate) dan <code>interactive-carousel-basic</code></td></tr>
+<tr><td><code>buttons</code></td><td>Legacy buttons message (field 42): contentText 6, footerText 7, contextInfo 8, buttons 9 (buttonId 1, buttonText 2 (displayText 1), type 3 (=1)), headerType 10 (=2)</td><td><code>contentText</code> wajib; <code>buttons</code> harus berupa array non-kosong dari { buttonId, displayText }. Relay: <code>&lt;biz&gt;</code> diwajibkan (keluarga interaktif), messageSecret diwajibkan. Pengalamatan: PN diwajibkan. Vektor emas <code>buttons-basic</code></td></tr>
+<tr><td><code>list</code></td><td>Legacy list message (field 36): title 1, description 2, buttonText 3, listType 4 (=1), sections 5 (title 1, rows 2 (title 1, description 2, rowId 3)), footerText 7, contextInfo 8</td><td><code>title</code> dan <code>buttonText</code> wajib; sections harus non-kosong dan setiap section harus memiliki rows non-kosong. Relay: <code>&lt;biz&gt;</code> diwajibkan, messageSecret diwajibkan. Pengalamatan: PN diwajibkan. Vektor emas <code>list-basic</code></td></tr>
+<tr><td><code>a2ui</code></td><td>Interactive message (field 45) with the widget block on the interactive shape's field 8 (uuid 1, data 2, type 3, fallback 4); optional intro text on body 2</td><td><code>data</code> harus berupa string JSON non-kosong; kartu kosong ditolak. Relay: <code>&lt;biz&gt;</code> diwajibkan, messageSecret diwajibkan (builder bersama). Pengalamatan: PN diwajibkan (mewarisi aturan interaktif). Vektor emas <code>a2ui-basic</code></td></tr>
+<tr><td><code>aiRichResponse</code></td><td>AI rich response message (field 97): messageType 1 (=1 STANDARD), submessages 2 (sub: messageType 1 (=2 TEXT), messageText 3), contextInfo 4</td><td><code>text</code> harus non-kosong; permukaan v3 ini membawa tepat satu submessage teks. Tanpa node biz dan tanpa cap untuk bentuk itu sendiri; label AI adalah pengubah terpisah. Vektor emas <code>ai-rich-basic</code></td></tr>
+<tr><td><code>product</code></td><td>Product message (field 30): product 1 (snapshot: productImage 1, productId 2, title 3, description 4, currencyCode 5, priceAmount1000 6, retailerId 7, url 8), businessOwnerJid 2, body 5, footer 6, contextInfo 17</td><td>productId dan title harus non-kosong; harga disanitasi non-negatif. Tidak ada pemilik yang disuntikkan ketika pemanggil tidak menyediakannya, dan tidak ada footer yang diciptakan. Katalog itu sendiri berada di <a href="/id/business">Service Bisnis</a>, di luar bentuk ini. Vektor emas <code>product-basic</code></td></tr>
+</table><div class="note">Balasan untuk pesan keluarga interaktif adalah bentuknya sendiri — <code>buttonReply</code> dan <code>listReply</code> di <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>. Apakah bentuk balasan lama masih dirender sepenuhnya pada client saat ini adalah utang verifikasi yang tercatat; bentuk-bentuk itu sendiri tepat.</div>
+<nav class="pager"><a href="/id/content-structured">← Konten: Bentuk Terstruktur</a><a href="/id/content-operations">Konten: Balasan, Pembungkus & Operasi →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Referensi Kode Error — @aunucore/baileys Docs</title>
+<meta name="description" content="Semua 175 kode error terstruktur @aunucore/baileys v3, dikelompokkan berdasarkan keluarga (codec, transport, session, signal, config, content, service, messages, iq, groups, identity, diagnostics, bus, migration) beserta maknanya." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/errors" />
+<meta property="og:title" content="@aunucore/baileys Docs — Referensi Kode Error" />
+<meta property="og:description" content="Semua 175 kode error terstruktur @aunucore/baileys v3, dikelompokkan berdasarkan keluarga (codec, transport, session, signal, config, content, service, messages, iq, groups, identity, diagnostics, bus, migration) beserta maknanya." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/errors" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/errors" hreflang="en">EN</a><a class="active" href="/id/errors" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Referensi Kode Error</h1>
+<p class="muted">Setiap kode error terstruktur di library — 175 kode, dikelompokkan berdasarkan keluarga.</p>
+<p>Setiap kegagalan yang melintasi batas layer adalah instance dari <code>KernelError</code> (atau subclass-nya) yang membawa <code>code</code> yang stabil dan dapat dibaca mesin serta <code>context</code> terstruktur opsional. Lemparan <code>TypeError</code>/<code>Error</code> mentah untuk kegagalan wire, jaringan, atau sesi tidak terjadi: pemanggil bercabang berdasarkan <code>code</code>, tidak pernah berdasarkan teks pesan.</p>
+<h2>Kelas-kelas error</h2>
+<table>
+<tr><th>Kelas</th><th>Awalan kode</th><th>Dilempar oleh</th></tr>
+<tr><td><code>KernelError</code></td><td>(kode sebagaimana dilempar)</td><td>Kelas dasar; juga dilempar langsung dengan kode lengkap oleh keluarga service, content, messages, iq, groups, identity, diagnostics, bus, dan migration</td></tr>
+<tr><td><code>CodecError</code></td><td><code>codec/</code></td><td>Codec node biner (L1)</td></tr>
+<tr><td><code>TransportError</code></td><td><code>transport/</code></td><td>Layer transport (L0)</td></tr>
+<tr><td><code>SessionError</code></td><td><code>session/</code></td><td>Layer sesi (L2): handshake, sertifikat, kredensial, pairing</td></tr>
+<tr><td><code>SignalError</code></td><td><code>signal/</code></td><td>Layer penyedia Signal (L3)</td></tr>
+<tr><td><code>ConfigError</code></td><td><code>config/</code></td><td>Validasi konfigurasi host</td></tr>
+</table><h2>Error codec — CodecError (21)</h2><p>Kegagalan codec node biner: frame yang tidak terbentuk dengan benar, token buruk, end-of-stream, bom dekompresi.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>codec/depth-exceeded</code></td><td>Kedalaman nesting node sebuah stanza melebihi batas kedalaman codec (MAX_NODE_DEPTH = 512).</td></tr>
+<tr><td><code>codec/empty-frame</code></td><td>cannot decode an empty frame.</td></tr>
+<tr><td><code>codec/end-of-stream</code></td><td>unexpected end of frame while reading a byte.</td></tr>
+<tr><td><code>codec/inflate-failed</code></td><td>compressed stanza could not be inflated within the size cap.</td></tr>
+<tr><td><code>codec/invalid-attrs</code></td><td>Map atribut sebuah node tidak terbentuk dengan benar.</td></tr>
+<tr><td><code>codec/invalid-content</code></td><td>Konten sebuah node memiliki bentuk yang tidak valid (bukan bytes, string, atau node anak).</td></tr>
+<tr><td><code>codec/invalid-domain-type</code></td><td>Nilai domain-type JID bukan salah satu domain type yang tercatat.</td></tr>
+<tr><td><code>codec/invalid-double-token</code></td><td>Referensi token double-byte berada di luar jangkauan.</td></tr>
+<tr><td><code>codec/invalid-fb-jid</code></td><td>FB JID without a server part.</td></tr>
+<tr><td><code>codec/invalid-frame</code></td><td>a frame must be a Uint8Array of wire bytes.</td></tr>
+<tr><td><code>codec/invalid-hex</code></td><td>Field string hex tidak terbentuk dengan benar.</td></tr>
+<tr><td><code>codec/invalid-jid</code></td><td>a JID requires a string user part and a non-empty string server part.</td></tr>
+<tr><td><code>codec/invalid-jid-device</code></td><td>Komponen device JID bukan bilangan bulat non-negatif yang valid.</td></tr>
+<tr><td><code>codec/invalid-jid-pair</code></td><td>JID pair without a server part.</td></tr>
+<tr><td><code>codec/invalid-list-tag</code></td><td>Header list membawa tag list yang tidak dikenal.</td></tr>
+<tr><td><code>codec/invalid-nibble</code></td><td>Nilai nibble yang dipadatkan berada di luar jangkauan.</td></tr>
+<tr><td><code>codec/invalid-node</code></td><td>a node requires a non-empty string tag.</td></tr>
+<tr><td><code>codec/invalid-string-tag</code></td><td>Header string membawa tag string yang tidak dikenal.</td></tr>
+<tr><td><code>codec/list-too-large</code></td><td>Sebuah list mendeklarasikan lebih banyak anak daripada batas codec yang diizinkan.</td></tr>
+<tr><td><code>codec/string-too-large</code></td><td>Sebuah string melebihi batas ukuran codec.</td></tr>
+<tr><td><code>codec/trailing-bytes</code></td><td>Bytes ekstra tersisa setelah sebuah node lengkap didekode.</td></tr>
+</table><h2>Error transport — TransportError (5)</h2><p>Kegagalan koneksi, pengiriman saat tertutup, framing, dan keadaan pada layer transport.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>transport/bad-state</code></td><td>Operasi transport dicoba dalam keadaan yang melarangnya (misalnya connect saat sudah connecting).</td></tr>
+<tr><td><code>transport/closed-before-open</code></td><td>connection closed before it opened.</td></tr>
+<tr><td><code>transport/connect-timeout</code></td><td>Koneksi transport melebihi timeout koneksi.</td></tr>
+<tr><td><code>transport/disposed</code></td><td>transport has been disposed.</td></tr>
+<tr><td><code>transport/not-open</code></td><td>Pengiriman dicoba pada transport yang tidak terbuka.</td></tr>
+</table><h2>Error sesi — SessionError (52)</h2><p>Kegagalan handshake, sertifikat, kredensial, dan pairing.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>session/attempts-exhausted</code></td><td>Anggaran percobaan pairing habis; mesin tetap dalam keadaan failed hingga resetPairing().</td></tr>
+<tr><td><code>session/bad-certificate</code></td><td>noise certificate is missing details or signature.</td></tr>
+<tr><td><code>session/bad-challenge</code></td><td>a pairing challenge needs a kind (qr|code) and a non-empty value.</td></tr>
+<tr><td><code>session/bad-challenge-state</code></td><td>Challenge pairing diberikan dalam keadaan mesin yang tidak menerimanya.</td></tr>
+<tr><td><code>session/bad-cipher-iv</code></td><td>IV cipher sesi memiliki panjang yang salah.</td></tr>
+<tr><td><code>session/bad-cipher-key</code></td><td>Kunci cipher sesi memiliki panjang yang salah.</td></tr>
+<tr><td><code>session/bad-client-payload-options</code></td><td>appVersion must be an object with primary, secondary and tertiary parts.</td></tr>
+<tr><td><code>session/bad-counter</code></td><td>Nilai counter cipher transport tidak valid.</td></tr>
+<tr><td><code>session/bad-credentials</code></td><td>credentials are missing or not an object.</td></tr>
+<tr><td><code>session/bad-frame</code></td><td>a frame chunk must be a Uint8Array of wire bytes.</td></tr>
+<tr><td><code>session/bad-handshake</code></td><td>client hello without an ephemeral key.</td></tr>
+<tr><td><code>session/bad-hkdf-length</code></td><td>Permintaan panjang output HKDF tidak valid.</td></tr>
+<tr><td><code>session/bad-key-material</code></td><td>Material kunci gagal normalisasi (tipe atau panjang salah).</td></tr>
+<tr><td><code>session/bad-pairing-config</code></td><td>Konfigurasi pairing tidak valid.</td></tr>
+<tr><td><code>session/bad-peer-key</code></td><td>Kunci publik handshake peer tidak terbentuk dengan benar.</td></tr>
+<tr><td><code>session/bad-protobuf</code></td><td>a protobuf payload must be a Uint8Array of wire bytes.</td></tr>
+<tr><td><code>session/bad-protobuf-value</code></td><td>varint requires a finite safe integer, got a non-integer or out-of-range number.</td></tr>
+<tr><td><code>session/bad-routing-info</code></td><td>Info routing melebihi batas ukuran stream-intro.</td></tr>
+<tr><td><code>session/cert-bad-key</code></td><td>certificate details carry a non-32-byte key.</td></tr>
+<tr><td><code>session/cert-expired</code></td><td>noise leaf certificate has expired.</td></tr>
+<tr><td><code>session/cert-intermediate-signature</code></td><td>noise intermediate certificate signature is invalid.</td></tr>
+<tr><td><code>session/cert-issuer-serial</code></td><td>intermediate certificate was not issued by the pinned root.</td></tr>
+<tr><td><code>session/cert-key-mismatch</code></td><td>the decrypted server static key does not match the key certified by the leaf certificate.</td></tr>
+<tr><td><code>session/cert-leaf-signature</code></td><td>noise leaf certificate signature is invalid.</td></tr>
+<tr><td><code>session/client-closed</code></td><td>the client has been closed.</td></tr>
+<tr><td><code>session/connect-failed</code></td><td>the connection attempt failed.</td></tr>
+<tr><td><code>session/counter-exhausted</code></td><td>transport send counter is exhausted — negotiate a new session instead of reusing a nonce.</td></tr>
+<tr><td><code>session/creds-save-failed</code></td><td>Penyimpanan kredensial ke store gagal.</td></tr>
+<tr><td><code>session/dh-failed</code></td><td>X25519 key agreement failed — the peer public key is not a valid curve point.</td></tr>
+<tr><td><code>session/duplicate-query-id</code></td><td>Id query sudah sedang berjalan.</td></tr>
+<tr><td><code>session/frame-error</code></td><td>incoming framing failed.</td></tr>
+<tr><td><code>session/frame-too-large</code></td><td>Sebuah frame melebihi ukuran frame maksimum (10 MiB).</td></tr>
+<tr><td><code>session/gcm-auth-failed</code></td><td>AES-GCM authentication failed — ciphertext, key, or associated data mismatch.</td></tr>
+<tr><td><code>session/gcm-encrypt-failed</code></td><td>AES-GCM encryption failed.</td></tr>
+<tr><td><code>session/gcm-too-short</code></td><td>AES-GCM ciphertext is shorter than its authentication tag.</td></tr>
+<tr><td><code>session/handshake-frame-failed</code></td><td>an encrypted frame received during the handshake could not be processed.</td></tr>
+<tr><td><code>session/handshake-state</code></td><td>Operasi dicoba dalam keadaan handshake yang salah.</td></tr>
+<tr><td><code>session/handshake-timeout</code></td><td>Handshake tidak selesai dalam timeout koneksi.</td></tr>
+<tr><td><code>session/hkdf-failed</code></td><td>HKDF-SHA256 derivation failed — key material, salt, or info is unusable.</td></tr>
+<tr><td><code>session/illegal-transition</code></td><td>Event mesin pairing tidak diizinkan dalam keadaan saat ini.</td></tr>
+<tr><td><code>session/key-export-failed</code></td><td>generated key pair could not be exported as raw bytes.</td></tr>
+<tr><td><code>session/malformed-handshake</code></td><td>serverHello.payload is empty.</td></tr>
+<tr><td><code>session/no-credentials</code></td><td>credentials were not loaded before the handshake.</td></tr>
+<tr><td><code>session/not-open</code></td><td>Sesi tidak terbuka — operasi membutuhkan keadaan terdaftar/terbuka.</td></tr>
+<tr><td><code>session/pairing-in-progress</code></td><td>a pairing completion is already in flight.</td></tr>
+<tr><td><code>session/pairing-not-awaiting</code></td><td>completePairing dipanggil saat mesin tidak dalam keadaan awaiting atau validating.</td></tr>
+<tr><td><code>session/pairing-not-failed</code></td><td>resetPairing dipanggil saat mesin tidak dalam keadaan failed.</td></tr>
+<tr><td><code>session/query-evicted</code></td><td>Query yang tertunda dikeluarkan dari map query-tertunda terbatas sebelum responsnya tiba (dilaporkan dengan semantik session/query-evicted, tidak pernah ditelan diam-diam).</td></tr>
+<tr><td><code>session/query-timeout</code></td><td>Sebuah query melebihi timeout-nya.</td></tr>
+<tr><td><code>session/send-failed</code></td><td>the tracked send failed.</td></tr>
+<tr><td><code>session/sign-failed</code></td><td>Ed25519 signing failed — the signing key pair is malformed.</td></tr>
+<tr><td><code>session/transport-closed</code></td><td>the client was closed with tracked sends still pending.</td></tr>
+</table><h2>Error signal — SignalError (23)</h2><p>Kegagalan penyedia Signal, termasuk 'engine belum terhubung'.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>signal/corrupt-identity</code></td><td>stored identity key pair is malformed (expected a 33-byte prefixed public key and a 32-byte private key).</td></tr>
+<tr><td><code>signal/corrupt-sender-key-state</code></td><td>State sender-key yang tersimpan tidak terbentuk dengan benar.</td></tr>
+<tr><td><code>signal/corrupt-session</code></td><td>Record sesi yang tersimpan tidak terbentuk dengan benar.</td></tr>
+<tr><td><code>signal/corrupt-signed-pre-key</code></td><td>stored signed pre-key record is malformed.</td></tr>
+<tr><td><code>signal/decrypt-failed</code></td><td>group ciphertext was made under a different sender key than the stored one.</td></tr>
+<tr><td><code>signal/distribution-mismatch</code></td><td>group distribution reuses an existing sender key id with a different signing key.</td></tr>
+<tr><td><code>signal/distribution-stale</code></td><td>group distribution iteration is behind the stored chain.</td></tr>
+<tr><td><code>signal/encrypt-failed</code></td><td>engine returned a non-binary ciphertext body.</td></tr>
+<tr><td><code>signal/group-crypto-failed</code></td><td>engine key derivation returned an incomplete result.</td></tr>
+<tr><td><code>signal/group-encrypt-failed</code></td><td>Enkripsi grup (sender-key) gagal.</td></tr>
+<tr><td><code>signal/identity-failed</code></td><td>Operasi identity-key gagal.</td></tr>
+<tr><td><code>signal/invalid-argument</code></td><td>generatePreKeys: startId must be an integer in [0, 2147483647].</td></tr>
+<tr><td><code>signal/invalid-bundle</code></td><td>Bundle pre-key peer gagal validasi (termasuk id one-time pre-key yang di luar jangkauan).</td></tr>
+<tr><td><code>signal/invalid-ciphertext</code></td><td>Ciphertext tidak terbentuk dengan benar untuk jenisnya.</td></tr>
+<tr><td><code>signal/invalid-distribution</code></td><td>group distribution message has an unsupported shape or version.</td></tr>
+<tr><td><code>signal/invalid-group-id</code></td><td>groupId must be a non-empty string of at most 256 characters.</td></tr>
+<tr><td><code>signal/invalid-peer-id</code></td><td>peerId must be a string in the form "name" or "name.device".</td></tr>
+<tr><td><code>signal/missing-signed-pre-key</code></td><td>no signed pre-key is stored for this identity.</td></tr>
+<tr><td><code>signal/no-sender-key</code></td><td>encryptForGroup: no sender-key state exists for this group; call createGroupSession first.</td></tr>
+<tr><td><code>signal/not-connected</code></td><td>SignalProvider adalah placeholder yang belum terhubung — tidak ada engine yang terpasang.</td></tr>
+<tr><td><code>signal/prekey-failed</code></td><td>Operasi pre-key gagal.</td></tr>
+<tr><td><code>signal/session-init-failed</code></td><td>Pembentukan sesi dari bundle peer gagal.</td></tr>
+<tr><td><code>signal/unsupported-kind</code></td><td>decryptFromPeer: sender-key ciphertext (skmsg) is not valid on the 1:1 path; use decryptFromGroup.</td></tr>
+</table><h2>Error konfigurasi — ConfigError (11)</h2><p>Opsi tidak valid yang diberikan oleh host.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>config/bad-client-options</code></td><td>createClient requires a non-empty url.</td></tr>
+<tr><td><code>config/duplicate-service</code></td><td>Service yang sama didaftarkan dua kali ke satu ServiceHost.</td></tr>
+<tr><td><code>config/invalid-bus</code></td><td>BlackBoxRecorder.attach requires a typed bus.</td></tr>
+<tr><td><code>config/invalid-clock</code></td><td>BoundedMap now must be a function returning milliseconds.</td></tr>
+<tr><td><code>config/invalid-event</code></td><td>BlackBoxRecorder.record requires a non-empty event name.</td></tr>
+<tr><td><code>config/invalid-events</code></td><td>BlackBoxRecorder.attach requires a non-empty events list.</td></tr>
+<tr><td><code>config/invalid-eviction-hook</code></td><td>InMemorySignalStore onEvict must be a function.</td></tr>
+<tr><td><code>config/invalid-max-entries</code></td><td>Opsi maxEntries bukan angka hingga positif.</td></tr>
+<tr><td><code>config/invalid-options</code></td><td>BoundedMap requires an options object.</td></tr>
+<tr><td><code>config/invalid-service</code></td><td>a service must be an object with a non-empty string name and start/dispose functions.</td></tr>
+<tr><td><code>config/invalid-ttl</code></td><td>Opsi TTL bukan angka hingga positif.</td></tr>
+</table><h2>Error konten — KernelError (content/*) (27)</h2><p>Kegagalan validasi build/parse konten dari builder pesan bersama.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>content/address-held</code></td><td>Jenis konten khusus-PN dialamatkan ke LID dan bentuk PN-nya tidak diketahui, sehingga pengiriman ditahan.</td></tr>
+<tr><td><code>content/depth-exceeded</code></td><td>Nesting konten melebihi batas keamanan 32 level (MAX_CONTENT_DEPTH), saat build atau saat parse.</td></tr>
+<tr><td><code>content/empty-message</code></td><td>message proto bytes must be a non-empty Uint8Array.</td></tr>
+<tr><td><code>content/invalid-album</code></td><td>album.items must be a non-empty array when present.</td></tr>
+<tr><td><code>content/invalid-boolean</code></td><td>Field konten yang harus berupa boolean ternyata bukan boolean.</td></tr>
+<tr><td><code>content/invalid-bytes</code></td><td>Field konten yang harus berupa bytes ternyata bukan bytes.</td></tr>
+<tr><td><code>content/invalid-contacts</code></td><td>contacts.list must be a non-empty array of contact cards.</td></tr>
+<tr><td><code>content/invalid-content</code></td><td>content must be an object with exactly one shape key.</td></tr>
+<tr><td><code>content/invalid-forward</code></td><td>forward.content is required.</td></tr>
+<tr><td><code>content/invalid-interactive</code></td><td>buttons.buttons must be a non-empty array.</td></tr>
+<tr><td><code>content/invalid-limit-sharing</code></td><td>limitSharing.sharingLimited is required.</td></tr>
+<tr><td><code>content/invalid-location</code></td><td>location coordinates are out of range.</td></tr>
+<tr><td><code>content/invalid-mentions</code></td><td>mentions must be an array of strings.</td></tr>
+<tr><td><code>content/invalid-message-key</code></td><td>Kunci pesan (chat, id, participant) tidak lengkap atau tidak terbentuk dengan benar.</td></tr>
+<tr><td><code>content/invalid-message-secret</code></td><td>a message secret must be a 32-byte Uint8Array.</td></tr>
+<tr><td><code>content/invalid-number</code></td><td>Field konten yang harus berupa angka hingga ternyata bukan.</td></tr>
+<tr><td><code>content/invalid-pin</code></td><td>pin.type must be "pin" or "unpin".</td></tr>
+<tr><td><code>content/invalid-poll-options</code></td><td>pollCreation.options must be a non-empty array of option names.</td></tr>
+<tr><td><code>content/invalid-poll-result</code></td><td>pollResult.votes must be an array.</td></tr>
+<tr><td><code>content/invalid-quote-key</code></td><td>a quoted reference needs a complete key: non-empty id, chat and sender strings.</td></tr>
+<tr><td><code>content/invalid-shape</code></td><td>Nilai konten tidak cocok dengan layout shape yang diharapkan.</td></tr>
+<tr><td><code>content/invalid-sound-sticker</code></td><td>stickerAudio.soundSha256 must be 64 hex characters.</td></tr>
+<tr><td><code>content/invalid-sticker-pack</code></td><td>stickerPack.stickers must be a non-empty array.</td></tr>
+<tr><td><code>content/invalid-string</code></td><td>Field konten yang harus berupa string non-kosong ternyata bukan.</td></tr>
+<tr><td><code>content/invalid-text</code></td><td>text content must be a non-empty string.</td></tr>
+<tr><td><code>content/invalid-view-once</code></td><td>view-once wrapper carries no inner message.</td></tr>
+<tr><td><code>content/unknown-shape</code></td><td>Bytes yang diparse tidak membawa shape konten yang dapat dikenali.</td></tr>
+</table><h2>Error service — KernelError (service/*) (11)</h2><p>Kegagalan domain-service: media, kunci app-state, surface yang tidak didukung.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>service/download-failed</code></td><td>Pengunduhan media gagal.</td></tr>
+<tr><td><code>service/invalid-request</code></td><td>resync needs a non-empty collection name.</td></tr>
+<tr><td><code>service/invalid-response</code></td><td>mex response carried no result body.</td></tr>
+<tr><td><code>service/media-decrypt-failed</code></td><td>media decryption failed after MAC verification.</td></tr>
+<tr><td><code>service/media-mac-mismatch</code></td><td>media MAC verification failed; refusing to decrypt.</td></tr>
+<tr><td><code>service/media-timeout</code></td><td>Fetch HTTP media melebihi batas waktunya (seluruh fetch, termasuk pembacaan body).</td></tr>
+<tr><td><code>service/media-too-large</code></td><td>Media yang diunduh melebihi batas ukuran (default 256 MiB, atau batas per-host yang diiklankan server bila lebih kecil).</td></tr>
+<tr><td><code>service/not-authenticated</code></td><td>cannot send a chatstate before the session identity is known.</td></tr>
+<tr><td><code>service/requires-app-state-keys</code></td><td>app-state patches need app-state sync keys, which the v3 credentials do not carry yet; supply an AppStateKeysProvider to enable this surface.</td></tr>
+<tr><td><code>service/unsupported</code></td><td>Surface yang dipanggil dideklarasikan tetapi belum diimplementasikan — tidak ada fakta protokol tercatat untuknya.</td></tr>
+<tr><td><code>service/upload-failed</code></td><td>Pengunggahan media gagal di setiap host dalam anggaran percobaan (8 percobaan).</td></tr>
+</table><h2>Error pipeline pesan — KernelError (messages/*) (11)</h2><p>Kegagalan pipeline kirim/terima: lock, sesi, poll.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>messages/disposed</code></td><td>the messages service was disposed while waiting for a chat lock.</td></tr>
+<tr><td><code>messages/group-members-required</code></td><td>a group send requires groupMembers: the sender-key distribution is encrypted per recipient and is never broadcast in the clear.</td></tr>
+<tr><td><code>messages/invalid-input</code></td><td>send requires a non-empty chat JID.</td></tr>
+<tr><td><code>messages/invalid-poll</code></td><td>createPoll requires a non-empty poll name.</td></tr>
+<tr><td><code>messages/invalid-vote</code></td><td>ingestDecodedVote requires pollId, voter and a selectedHashes array.</td></tr>
+<tr><td><code>messages/lock-timeout</code></td><td>Waktu tunggu lock per-chat melebihi batasnya.</td></tr>
+<tr><td><code>messages/no-session</code></td><td>Pengiriman membutuhkan sesi Signal yang sudah terbentuk tetapi tidak ada (misalnya pengiriman grup ke anggota yang tidak pernah terjangkau distribusinya).</td></tr>
+<tr><td><code>messages/poll-creator-missing</code></td><td>decrypting a poll vote needs the poll creator JID.</td></tr>
+<tr><td><code>messages/poll-decrypt-failed</code></td><td>Suara poll tidak dapat didekripsi.</td></tr>
+<tr><td><code>messages/poll-not-found</code></td><td>Tidak ada poll dengan id yang diberikan yang terdaftar.</td></tr>
+<tr><td><code>messages/poll-secret-missing</code></td><td>Secret pesan / kunci enkripsi poll tidak tersedia.</td></tr>
+</table><h2>Error IQ — KernelError (iq/*) (2)</h2><p>Kegagalan query stanza.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>iq/error</code></td><td>app-state patch was rejected by the server.</td></tr>
+<tr><td><code>iq/invalid-response</code></td><td>Stanza respons iq tidak terbentuk dengan benar atau payload hasilnya hilang.</td></tr>
+</table><h2>Error grup — KernelError (groups/*) (1)</h2><p>Kegagalan respons service grup.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>groups/invalid-response</code></td><td>group response carried no group node.</td></tr>
+</table><h2>Error identitas — KernelError (identity/*) (2)</h2><p>Kegagalan pengalamatan dan identity-map.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>identity/invalid-link</code></td><td>link requires a phone-number-form address first and a LID-form address second.</td></tr>
+<tr><td><code>identity/invalid-outbound-input</code></td><td>outbound address input must be an object with a non-empty string address and a string contentKind.</td></tr>
+</table><h2>Error diagnostik — KernelError (diagnostics/*) (2)</h2><p>Kegagalan perekam BlackBox.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>diagnostics/bad-stanza</code></td><td>recordStanza requires a stanza object with a non-empty tag.</td></tr>
+<tr><td><code>diagnostics/disposed</code></td><td>cannot attach a disposed BlackBoxRecorder.</td></tr>
+</table><h2>Error bus — KernelError (bus/*) (1)</h2><p>Kegagalan lifecycle bus event.</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>bus/disposed</code></td><td>cannot subscribe on a disposed bus.</td></tr>
+</table><h2>Error migrasi — KernelError (migration/*) (6)</h2><p>Kegagalan fatal konverter (masalah per-komponen dilaporkan, bukan dilempar — lihat Panduan Migrasi).</p><table>
+<tr><th>Kode</th><th>Makna</th></tr>
+<tr><td><code>migration/bad-creds</code></td><td>Field yang wajib ada hilang, memiliki tipe yang salah, atau material kuncinya gagal normalisasi v3.</td></tr>
+<tr><td><code>migration/bad-source</code></td><td>Argumen pemanggil tentang sumber tidak valid.</td></tr>
+<tr><td><code>migration/bad-targets</code></td><td>Argumen pemanggil tentang target migrasi tidak valid.</td></tr>
+<tr><td><code>migration/corrupt-creds</code></td><td>creds.json tidak dapat dibaca atau bukan JSON yang valid.</td></tr>
+<tr><td><code>migration/not-registered</code></td><td>Kredensial legacy ditandai belum terdaftar.</td></tr>
+<tr><td><code>migration/source-not-found</code></td><td>Direktori sumber tidak ada atau bukan direktori.</td></tr>
+</table>
+<nav class="pager"><a href="/id/api-reference">← Referensi API — Semua Ekspor</a><a href="/id/limitations">Keterbatasan & Utang Teknis →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

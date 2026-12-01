@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Ringkasan &amp; Aturan Tipe Konten — @aunucore/baileys Docs</title>
+<meta name="description" content="Union ContentInput (34 bentuk), builder generate/relay bersama, aturan pengalamatan, persyaratan node biz dan messageSecret, batas penyarangan, dan bagaimana konten yang cacat bentuk gagal." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/content-types" />
+<meta property="og:title" content="@aunucore/baileys Docs — Ringkasan &amp; Aturan Tipe Konten" />
+<meta property="og:description" content="Union ContentInput (34 bentuk), builder generate/relay bersama, aturan pengalamatan, persyaratan node biz dan messageSecret, batas penyarangan, dan bagaimana konten yang cacat bentuk gagal." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/content-types" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/content-types" hreflang="en">EN</a><a class="active" href="/id/content-types" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Ringkasan &amp; Aturan Tipe Konten</h1>
+<p class="muted">Satu union, satu builder untuk generate dan relay, dan aturan tertulis untuk setiap bentuk.</p>
+<h2>Union ContentInput</h2>
+<p>Semua yang dapat Anda kirim adalah nilai dari union <code>ContentInput</code>: sebuah objek dengan tepat satu kunci bentuk. <code>contentKindOf(content)</code> mengembalikan kunci tersebut dan menolak union yang cacat bentuk secara struktural (<code>content/invalid-content</code>). 34 kuncinya:</p>
+<p><code>text</code> · <code>extendedText</code> · <code>image</code> · <code>video</code> · <code>audio</code> · <code>sticker</code> · <code>document</code> · <code>event</code> · <code>pollCreation</code> · <code>pollVote</code> · <code>pollResult</code> · <code>album</code> · <code>contacts</code> · <code>location</code> · <code>reaction</code> · <code>buttonReply</code> · <code>listReply</code> · <code>groupInvite</code> · <code>pin</code> · <code>product</code> · <code>aiRichResponse</code> · <code>sharePhoneNumber</code> · <code>requestPhoneNumber</code> · <code>forward</code> · <code>delete</code> · <code>disappearingSetting</code> · <code>limitSharing</code> · <code>stickerAudio</code> · <code>stickerPack</code> · <code>interactive</code> · <code>buttons</code> · <code>list</code> · <code>a2ui</code> · <code>senderKeyDistribution</code></p>
+<h2>Fungsi builder</h2>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>buildMessageProto</code></td><td><code>buildMessageProto(content: ContentInput, options?: MessageBuildOptions): Uint8Array</code></td><td>Mengenkode satu nilai konten ke byte protobuf pesannya, dengan validasi bentuk penuh</td></tr>
+<tr><td><code>parseMessageProto</code></td><td><code>parseMessageProto(bytes: Uint8Array): ParsedMessage</code></td><td>Mendekode byte protobuf pesan kembali ke nilai konten yang terurai (kebalikan dari builder)</td></tr>
+<tr><td><code>buildSenderKeyDistributionProto</code></td><td><code>buildSenderKeyDistributionProto(input: SenderKeyDistributionInput): Uint8Array</code></td><td>Membangun pesan distribusi sender-key grup (field 2) yang dikirim sebelum ciphertext grup pertama</td></tr>
+<tr><td><code>contentKindOf</code></td><td><code>contentKindOf(content: ContentInput): string</code></td><td>Kunci bentuk tunggal dari sebuah nilai konten; union yang cacat bentuk ditolak secara struktural</td></tr>
+<tr><td><code>buildOutgoing</code></td><td><code>buildOutgoing(content, options): BuildOutgoingResult</code></td><td>Builder generate/relay bersama: menghasilkan proto beserta persyaratan relay (<code>requiresBiz</code>, pencapan rahasia) untuk sebuah pengiriman</td></tr>
+<tr><td><code>relayOutgoing</code></td><td><code>relayOutgoing(...)</code></td><td>Titik masuk relay dari builder bersama yang sama — generate dan relay adalah satu fungsi, sehingga kedua jalur mencap dan membungkus secara identik</td></tr>
+<tr><td><code>assertAddressable</code></td><td><code>assertAddressable(...)</code></td><td>Menegaskan bahwa suatu jenis konten boleh dikirim ke sebuah alamat menurut aturan pengalamatan; menahan jenis yang hanya-PN dengan error terstruktur</td></tr>
+</table>
+<h2>Persyaratan relay: node &lt;biz&gt; dan messageSecret</h2>
+<p>Empat jenis adalah <b>biz-required</b> (<code>BIZ_REQUIRED_KINDS</code>): <code>interactive</code>, <code>a2ui</code>, <code>buttons</code>, <code>list</code>. Untuk jenis-jenis ini, stanza relay harus selalu membawa node <code>&lt;biz&gt;</code> dan pesan harus dicap dengan <code>messageSecret</code> oleh builder bersama. Ini bukan kosmetik: pesan interaktif yang di-relay tanpa node <code>&lt;biz&gt;</code> diterima oleh server tetapi <b>tidak pernah dirender</b> oleh penerima. Mengatur <code>secureMetaServiceLabel</code> pada pengiriman apa pun memaksakan dua persyaratan yang sama ke jenis apa pun. Pembuatan polling juga dicap ketika pemanggil menyediakan rahasia (PollManager menjaga cap tetap sama dengan kunci enkripsi polling).</p>
+<h2>Aturan pengalamatan</h2>
+<p>Beberapa jenis tidak dirender ketika dialamatkan ke LID. Set yang hanya-PN (<code>PN_ONLY_CONTENT_KINDS</code>) adalah: <code>interactive</code>, <code>a2ui</code>, <code>rich-tag-card</code>, <code>album</code>. Mengirim salah satunya ke alamat LID:</p>
+<ul>
+<li>menulis ulang ke bentuk PN ketika PN peer diketahui (<code>rule: 'pn-only-content'</code>),</li>
+<li>selain itu <b>menahan pengiriman</b> dengan error terstruktur (<code>content/address-held</code>) — kecuali pemanggil secara eksplisit mengatur <code>allowLidWhenPnUnknown</code>, pengecualian yang tercatat, dalam hal ini keputusan dikembalikan bersama pengiriman, tidak pernah diterapkan diam-diam.</li>
+</ul>
+<p>Semua jenis lain mengikuti mode pengalamatan chat (PN atau LID). Lihat <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>.</p>
+<h2>Perilaku validasi dan kegagalan</h2>
+<ul>
+<li>Setiap bentuk memvalidasi inputnya sebelum enkode: tipe yang salah, string wajib yang kosong, objek bersarang yang hilang, dan array wajib yang kosong gagal dengan error <code>content/invalid-*</code> terstruktur yang menyebutkan bentuknya — tidak ada yang dibuang atau dipaksa diam-diam. (Di encoder interaktif, field yang ada tetapi cacat bentuk — <code>buttons</code> berupa string, <code>headerTitle</code> numerik, array <code>buttons</code>/<code>cards</code> yang kosong — gagal dengan <code>content/invalid-interactive</code> alih-alih dienkode seolah-olah tidak ada.)</li>
+<li>Penyarangan konten dibatasi pada 32 level (<code>MAX_CONTENT_DEPTH</code>) baik pada build maupun parse; input yang lebih dalam — termasuk input host yang siklik — gagal dengan <code>content/depth-exceeded</code>, tidak pernah <code>RangeError</code> stack-overflow mentah.</li>
+<li>Parsing byte yang terpotong atau cacat bentuk gagal dengan <code>session/bad-protobuf</code> atau <code>content/empty-message</code> / <code>content/unknown-shape</code> — tidak pernah crash.</li>
+<li>Array yang disediakan host diterima pada ukuran apa pun dan diproses secara linear; library tidak menciptakan batas jumlah yang tidak dimiliki protokol.</li>
+<li>Setiap bentuk memiliki vektor test emas (input tetap → byte terenkode yang tepat) yang lulus test round-trip build → parse.</li>
+</ul>
+<h2>Halaman bentuk</h2>
+<ul>
+<li><a href="/id/content-media">Bentuk Media</a> — gambar, video, audio, stiker, dokumen, album, stiker suara, paket stiker.</li>
+<li><a href="/id/content-structured">Bentuk Terstruktur</a> — teks, teks diperluas, event, polling, kontak, lokasi.</li>
+<li><a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a> — interaktif + carousel, tombol dan daftar lama, widget a2ui, respons kaya AI, produk.</li>
+<li><a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a> — reaksi, balasan, undangan, pin, forward, penghapusan, operasi chat, dan pengubah lintas-bentuk (sekali-lihat, label AI, label meta service).</li>
+</ul>
+
+<nav class="pager"><a href="/id/events">← Referensi Event</a><a href="/id/content-media">Konten: Bentuk Media →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

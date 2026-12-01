@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Dokumentasi WhatsApp Web API untuk Bot — @aunucore/baileys Docs</title>
+<meta name="description" content="Dokumentasi lengkap untuk @aunucore/baileys v3 — pustaka protokol WhatsApp Web generasi ketiga yang independen dari AunuCore: setiap ekspor, metode service, event, tipe konten, opsi konfigurasi, dan kode error." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id" />
+<meta property="og:title" content="@aunucore/baileys Docs — Dokumentasi WhatsApp Web API untuk Bot" />
+<meta property="og:description" content="Dokumentasi lengkap untuk @aunucore/baileys v3 — pustaka protokol WhatsApp Web generasi ketiga yang independen dari AunuCore: setiap ekspor, metode service, event, tipe konten, opsi konfigurasi, dan kode error." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/" hreflang="en">EN</a><a class="active" href="/id/" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">@aunucore/baileys — Dokumentasi v3</h1>
+<p class="muted">Pustaka protokol WhatsApp Web generasi ketiga dari AunuCore, didokumentasikan secara lengkap.</p>
+<div class="badge-row"><span class="ver-chip">v3.0.0</span> <span class="ver-chip">Node.js &gt;= 20</span> <span class="ver-chip">ESM + CommonJS</span> <span class="ver-chip">AGPL-3.0</span></div>
+<p><code>@aunucore/baileys</code> v3 adalah implementasi independen dari protokol WhatsApp Web, ditulis dari spesifikasi protokol perilaku. Tidak ada bagian pustaka ini yang disalin dari implementasi lain: fakta wire (bentuk stanza, nomor field protobuf, konstanta protokol) dicatat dalam dokumen spesifikasi proyek sendiri, dan setiap lapisan adalah kode orisinal.</p>
+<h2>Arsitektur</h2>
+<p>Pustaka ini adalah kernel berlapis. Setiap lapisan hanya bergantung pada lapisan di bawahnya, dan setiap kegagalan yang melintasi batas lapisan adalah error terstruktur dengan <code>code</code> yang stabil dan dapat dibaca mesin — tidak pernah berupa <code>TypeError</code> mentah.</p>
+<table>
+<tr><th>Lapisan</th><th>Tanggung Jawab</th><th>Dokumentasi</th></tr>
+<tr><td><b>L0</b> — Transport</td><td>Transport WebSocket, kontrak framing, backoff reconnect</td><td><a href="/id/transport">Transport</a></td></tr>
+<tr><td><b>L1</b> — Codec</td><td>Encode/decode binary node (stanza), penanganan JID, tabel token</td><td><a href="/id/codec">Codec Binary Node</a></td></tr>
+<tr><td><b>L2</b> — Session</td><td>Handshake Noise XX, rantai sertifikat, kredensial, state machine pairing</td><td><a href="/id/session">Kernel Sesi &amp; Pairing</a></td></tr>
+<tr><td><b>L3</b> — Signal</td><td>Enkripsi end-to-end di balik antarmuka <code>SignalProvider</code> (sesi 1:1, pre-key, sender key grup)</td><td><a href="/id/signal">Signal Provider</a></td></tr>
+<tr><td><b>L4</b> — Identity</td><td>Peta identitas LID-first, keputusan pengalamatan PN/LID</td><td><a href="/id/identity">Identitas &amp; Pengalamatan LID</a></td></tr>
+<tr><td><b>L5</b> — Services</td><td>Service domain bertipe (pesan, grup, chat, media, …) di atas bus event bertipe</td><td><a href="/id/services">Service Host &amp; Komposisi</a></td></tr>
+<tr><td>Diagnostik</td><td>BlackBox flight recorder: diagnostik sesi yang terbatas dan teredaksi</td><td><a href="/id/blackbox">Diagnostik BlackBox</a></td></tr>
+<tr><td>Migrasi</td><td>Konverter auth-state legacy — pindahkan sesi tanpa pairing ulang</td><td><a href="/id/migration">Panduan Migrasi</a></td></tr>
+</table>
+<h2>Invarian desain</h2>
+<ul>
+<li><b>Semuanya terbatas.</b> Setiap koleksi memiliki batas tertulis dan aturan eviksi; membuang client, service, atau transport tidak meninggalkan listener maupun timer apa pun.</li>
+<li><b>Satu batas material kunci.</b> Kredensial dinormalisasi di tepat satu titik saat dimuat; pairing adalah state machine yang eksplisit; penulisan kredensial bersifat atomik dan di-roll back dari snapshot saat gagal.</li>
+<li><b>Urutan penerimaan terkunci.</b> Traffic masuk diproses decrypt → commit → receipt. Pengiriman yang sudah menerima receipt tidak pernah diam-diam dibuang oleh flush saat shutdown; retry terbatas dan dead letter dapat diamati.</li>
+<li><b>Konten spec-first.</b> Setiap tipe konten pesan memiliki entri katalog dan vektor uji golden; jalur generate dan relay adalah satu fungsi bersama, sehingga pesan dibangun dengan cara yang sama baik dikirim baru maupun di-relay.</li>
+<li><b>Tidak ada singleton level modul.</b> Paket ini dikirim sebagai ESM dan CommonJS; semua state berada di instance yang Anda buat, sehingga bahaya dual-package tidak dapat merusak sesi.</li>
+</ul>
+<h2>Tempat memulai</h2>
+<div class="cards">
+<div class="card"><h3>Baru di sini?</h3><p>Instal paketnya dan susun client pertama Anda di <a href="/id/getting-started">Memulai</a>.</p></div>
+<div class="card"><h3>Migrasi dari 2.x?</h3><p>Konversi auth state Anda yang ada dan pertahankan sesi Anda — tanpa pairing ulang — dengan <a href="/id/migration">Panduan Migrasi</a>.</p></div>
+<div class="card"><h3>Mencari sesuatu?</h3><p><a href="/id/api-reference">Indeks Ekspor</a>, <a href="/id/events">Referensi Event</a>, dan <a href="/id/errors">Referensi Kode Error</a> mencakup seluruh permukaannya.</p></div>
+</div>
+<div class="note">Dokumentasi ini lengkap berdasarkan konstruksinya: setiap ekspor publik, metode service, event, tipe konten, opsi konfigurasi, dan kode error dalam paket ini tercantum, dan cakupannya diverifikasi secara mekanis terhadap halaman yang dibangun. Permukaan yang dideklarasikan tetapi belum diimplementasikan didokumentasikan secara jujur di <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a> dan <a href="/id/limitations">Batasan &amp; Utang yang Jujur</a>.</div>
+<nav class="pager"><a href="/id/getting-started">Memulai →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

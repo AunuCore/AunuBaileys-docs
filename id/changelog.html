@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Catatan Perubahan — @aunucore/baileys Docs</title>
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.3 — rilis pemeliharaan; 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
+<meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.3 — rilis pemeliharaan; 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.3</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Catatan Perubahan</h1>
+<p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v303">
+<h2><span class="ver-chip">3.0.3</span> 3.0.3 — Rilis Pemeliharaan</h2>
+<p>Rilis pemeliharaan yang memperbaiki cacat dan celah terverifikasi di client, penyedia Signal, service domain, dan pipeline media. Perbaikan utamanya adalah payload client: payload login dan pairing kini disusun dalam tata letak wire lengkap yang benar-benar didekode server, terverifikasi byte-per-byte terhadap vektor golden; koneksi routed mengautentikasi handshake Noise dengan prolog yang benar.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Versi WhatsApp Web di-resolve saat koneksi dari sumber live dengan validasi silang dan lantai terbundel <code>[2, 3000, 1056665813]</code>; reset pairing membersihkan resolusi yang dimemoisasi sehingga koneksi berikutnya me-resolve ulang, dan komponen versi pin disanitasi di batas.</li>
+<li>Mesin kirim/terima diperkeras di sekitar dispose dan restart: timer watchdog lock dimiliki dan dibersihkan saat dispose, lock terlepas dijaga penghitung generasi, waiter lock yang parkir di-settle saat dispose, tidak ada frame yang terkirim sesudah disposal, dan timer frame-reassembler yang basi tidak lagi bisa menutup transport reconnect yang sehat.</li>
+<li>Kegagalan store Signal dipisahkan dari kegagalan dekripsi (<code>signal/store-failed</code>): gagal-tulis record sesi atau sender-key &mdash; atau gagal-hapus one-time pre-key sesudah dekripsi pre-key yang sukses &mdash; tidak lagi membuang plaintext atau terhitung menuju eskalasi reset sesi; pengiriman ulang pesan yang gagal-parse atau gagal-commit tidak lagi bereskalasi terhadap sesi yang sehat.</li>
+<li>Retry receipt grup dan distribusi grup mengkanonikalisasi bentuk LID &harr; nomor telepon, sehingga anggota LID-only dilayani dari sesi PN-nya yang hidup; receipt berkelompok mempertahankan id pesan per-partisipan.</li>
+<li>Cap kapasitas auth-state tidak lagi mengusir record yang baru saja disimpan, kegagalan eviksi tidak pernah menggagalkan save yang sukses, dan eviksi disurfacing lewat hook dan penghitung.</li>
+<li>Pipeline media: error mentah fase-body unduhan dibungkus sebagai kegagalan unduh terstruktur; set skip host unggahan dibersihkan saat koneksi media di-refresh; error transport fase-body unggahan ber-failover ke host berikutnya alih-alih berhenti sebagai respons tidak valid.</li>
+<li>Reassembly frame parsial dibatasi deadline 30 detik, sehingga frame parsial plus pong keepalive tidak lagi bisa membuat sesi terjebak terbuka.</li>
+</ul>
+<h3>Surface baru</h3>
+<ul>
+<li>Unduhan media tak-terenkripsi (hash polos sama dengan hash terenkripsi, diverifikasi terhadap hash polos) dan tipe unduh media Group History.</li>
+<li>Rotasi query-id metadata newsletter, plus query <code>fetchInsights</code> dan <code>fetchPendingInvites</code>.</li>
+<li>Envelope pesan baru di-unwrap dan diklasifikasi: lottie sticker, audio sticker, group mention, dan spoiler.</li>
+<li>Mention direkonsiliasi antara bentuk nomor telepon dan LID saat kirim; pesan button dan list warisan dikonversi otomatis ke kartu native-flow saat kirim.</li>
+<li>Dokumentasi ini kini juga tersedia dalam Bahasa Indonesia &mdash; gunakan pengalih EN | ID di bagian atas setiap halaman.</li>
+</ul>
+<p>Terbukti offline end-to-end (1329 tes terhadap rig dan fixture golden milik library sendiri).</p>
+</div>
+<div class="ver-block" id="v302">
+<h2><span class="ver-chip">3.0.2</span> 3.0.2 — Rilis Pemeliharaan</h2>
+<p>Rilis pemeliharaan yang memperbaiki cacat terverifikasi di store Signal, pemulihan sesi, unggahan media, retry receipt grup, dan layer transport.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Batas penyimpanan store Signal di store in-memory kini menolak record identitas, sesi, pre-key, dan sender-key yang tidak terbentuk dengan benar di batas, alih-alih gagal belakangan saat dimuat.</li>
+<li>Reset sesi setelah kegagalan dekripsi kini membangun bundle pemulihannya sebelum mereset, sehingga kegagalan build bundle membatalkan tanpa reset yang destruktif.</li>
+<li>Respons unggahan media kini dibatasi ukurannya (1 MiB).</li>
+<li>Retry receipt grup setelah rotasi sender-key tidak lagi diam-diam menghilangkan anggota yang tidak meminta.</li>
+<li>Pengerasan deep-scan: derivasi media-key, penanganan upload-host kustom, penanda pairing sementara lintas restart, jangkauan migrasi sender-key, batas ukuran masuk WebSocket (16 MiB), dan perakitan ulang frame linear.</li>
+</ul>
+<h3>Surface baru</h3>
+<ul>
+<li>Kartu tag kaya AI (<code>richTagCard</code> content kind) dengan tes golden-vector.</li>
+<li>Permintaan on-demand history-sync menolak shape wire yang tidak tercatat berdasarkan nama alih-alih menghilangkannya diam-diam.</li>
+</ul>
+<p>Terbukti offline end-to-end (1058 tes terhadap rig dan fixture golden milik library sendiri).</p>
+</div>
+<div class="ver-block" id="v301">
+<h2><span class="ver-chip">3.0.1</span> 3.0.1 — Rilis Pemeliharaan</h2>
+<p>Rilis pemeliharaan yang memperbaiki 25 cacat terverifikasi di service, penyedia Signal, mesin pairing, pipeline media, dan konverter migrasi.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Notifikasi grup kini dikirim berdasarkan tipe wire yang benar-benar dikirim server.</li>
+<li>Tanda tangan signed-pre-key bundle peer kini diverifikasi secara kriptografis sebelum sesi dibangun.</li>
+<li>Alamat pengirim dikanonikalisasi (LID ↔ nomor telepon) sebelum dekripsi.</li>
+<li>Anggaran percobaan pairing kini mengikuti semantik jendela 10 menit yang ditentukan dan bertahan lintas restart.</li>
+<li>Dekripsi grup yang gagal tidak lagi mengonsumsi message key di store yang mengembalikan referensi hidup.</li>
+<li>Alamat keluaran migrasi dinormalisasi sehingga penyedia menemukan sesi dan sender key hasil migrasi.</li>
+</ul>
+<h3>Surface baru</h3>
+<ul>
+<li>Kompiler primitif rich-message dengan alur pending-edit.</li>
+<li>Dekriptor msmsg Meta AI yang memberi makan event <code>messages.meta-ai</code>.</li>
+<li>Dekriptor edit pesan terenkripsi dan pemeriksa kesiapan unduhan media.</li>
+<li>Builder pengingat pembayaran / pembayaran terbagi.</li>
+<li><code>client.switchPairingChannel(mode)</code> publik untuk beralih antara alur QR dan kode pairing di tengah percobaan.</li>
+<li>Event eskalasi kegagalan dekripsi (<code>messages.decrypt-failure-escalation</code>) setelah kegagalan berulang dari satu peer.</li>
+</ul>
+<p>Terbukti offline end-to-end (563 tes terhadap rig dan fixture golden milik library sendiri).</p>
+</div>
+<div class="ver-block" id="v300">
+<h2><span class="ver-chip">3.0.0</span> 3.0.0 — Implementasi Independen</h2>
+<p>3.0.0 adalah implementasi independen dari nol untuk protokol client multi-device WhatsApp, dibangun bertahap dan diperkeras oleh program audit internal. Ia menggantikan lini 2.x sebagai rilis saat ini. Dokumentasi 2.x tetap tersedia di <a href="/v2/">arsip v2</a>.</p>
+<h3>Kernel</h3>
+<ul>
+<li>Arsitektur berlapis: transport L0 (WebSocket, backoff deterministik, tracked send), codec biner L1 (batas kedalaman/ukuran keras), sesi L2 (handshake Noise XX di node:crypto, verifikasi rantai sertifikat, mesin pairing 10-state eksplisit dengan anggaran percobaan yang ditegakkan), Signal L3 di balik kontrak <code>SignalProvider</code> yang dapat diganti, identitas LID-first L4, service domain L5 di atas bus bertipe.</li>
+<li>Invarian yang ditegakkan di seluruhnya: koleksi terbatas dengan pengeluaran yang dapat diamati, normalisasi material kunci satu titik, urutan penerimaan dikunci ke dekripsi → commit → receipt, serialisasi per-chat dan per-pengirim dengan watchdog lock, paritas generate↔relay dari satu fungsi builder.</li>
+</ul>
+<h3>Paritas service</h3>
+<ul>
+<li>85 metode service nyata di pesan, grup, chat, kontak, presence, privasi, newsletter, bisnis, panggilan (dengan AntiTeleGuard), media, app state, poll, dan notifikasi — masing-masing didokumentasikan secara individual dalam docs ini.</li>
+<li>Semua 34 shape konten dengan dukungan generate dan relay dari satu pasang builder/parser, termasuk interaktif, carousel, a2ui, button, list, produk, dan respons kaya AI.</li>
+<li>39 event yang dideklarasikan; 26 terpasang live dalam rilis ini, 13 dideklarasikan sebagai utang terdokumentasi.</li>
+<li>103 metode yang dideklarasikan-tetapi-belum-diimplementasikan melempar <code>service/unsupported</code> terstruktur — dicantumkan secara jujur, tidak pernah di-stub diam-diam.</li>
+</ul>
+<h3>Subsistem baru</h3>
+<ul>
+<li><b>Konverter migrasi</b> — pindahkan auth state legacy ke v3 tanpa pairing ulang, dengan laporan per-komponen dan matriks kehilangan eksplisit.</li>
+<li><b>Diagnostik BlackBox</b> — perekam penerbangan terbatas dan teredaksi mutlak untuk event dan stanza.</li>
+<li><b>Prewarm</b> — jadwalkan biaya koneksi sebelum pengiriman pertama, dengan lifecycle job yang sepenuhnya dapat diamati.</li>
+</ul>
+<h3>Pengerasan (berbasis audit)</h3>
+<ul>
+<li>Distribusi sender-key grup dienkripsi per anggota dan diautentikasi; distribusi plaintext ditolak.</li>
+<li>Unduhan media dijaga SSRF (https + allowlist host), di-stream, dibatasi ukuran, dan dibatasi waktu end-to-end; unggahan fail-over antar host dalam anggaran percobaan terbatas.</li>
+<li>Lifecycle pre-key: unggahan awal saat registrasi, pembuatan terserialisasi, dan tanda high-water one-time agar id pre-key yang sudah terpakai tidak pernah diterbitkan ulang.</li>
+<li>Retry receipt mengirim ulang konten asli secara utuh (view-once, message secret, label AI, dan label meta-service dipertahankan); antrean penerimaan per-pengirim menutup balapan pesan-grup-pertama.</li>
+<li>Opsi timer dijepit ke maksimum timer platform; nesting konten dibatasi kedalamannya saat build dan parse; patch app-state divalidasi terhadap snapshot sebelum mengubah state.</li>
+</ul>
+<h3>Batas jujur rilis ini</h3>
+<ul>
+<li>Terbukti offline end-to-end (442 tes terhadap rig dan fixture golden milik library sendiri). Koneksi live ke layanan produksi belum dilakukan; beberapa shape wire didefinisikan-v3 menunggu verifikasi tersebut — lihat <a href="/id/limitations">Keterbatasan</a>.</li>
+<li>Tema direct-chat adalah satu-satunya fitur paritas yang belum dibangun (shape wire tidak tercatat). 13 event dan 103 metode tetap menjadi utang terdokumentasi.</li>
+</ul>
+</div>
+<p class="muted">Rilis terdahulu (2.x dan lini legacy 1.x) didokumentasikan di <a href="/v2/">arsip v2</a>.</p>
+
+<nav class="pager"><a href="/id/troubleshooting">← Pemecahan Masalah</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.3</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>
