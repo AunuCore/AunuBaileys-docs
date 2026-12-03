@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.4 — rilis patch; 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.5 — rilis pemeliharaan; 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.4 — rilis patch; 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.5 — rilis pemeliharaan; 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.4</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.5</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -99,6 +99,25 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v305">
+<h2><span class="ver-chip">3.0.5</span> 3.0.5 — Rilis Pemeliharaan</h2>
+<p>Seluruh antrean pemeliharaan pasca-3.0.4 dalam satu rilis: lebih dari 110 perbaikan dan addenda terverifikasi di permukaan sesi, pesan, grup, media, Signal, dan auth-state — setiap temuan yang tercatat hingga saat rilis ada di dalamnya.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Null dari host kini ditolak dengan error terstruktur di setiap batas publik, bukan lolos sebagai <code>TypeError</code> mentah — port, store, bus, dan sender null di app-state patcher, notifikasi, pesan, media, pairing, noise machine, dan Signal provider.</li>
+<li>Jalur Signal grup membungkus kegagalan store sebagai <code>signal/store-failed</code> end-to-end; id sender-key yang pensiun kini tersimpan lintas restart, bukan hanya di memori, dan file store auth-state menserialkan penulisan lintas instance agar penulis konkuren tidak lagi menghilangkan record.</li>
+<li>Mesin reconnect memvalidasi factory dan sleep yang diinjeksikan: socket tidak valid atau sleep yang melempar kini gagal secara terstruktur, bukan membunuh loop retry diam-diam.</li>
+<li>Cache metadata grup dikunci oleh id grup yang dinormalisasi, mengembalikan salinan bukan referensi cache hidup, dan fetch basi yang masih berjalan tidak lagi bisa menimpa cache yang lebih segar.</li>
+<li>Id pesan duplikat dibandingkan secara kanonis, sehingga pengiriman ulang yang sah dengan urutan kunci konten berbeda diterima kembali.</li>
+</ul>
+<h3>Permukaan baru</h3>
+<ul>
+<li>Channel mencapai paritas kirim penuh dengan chat: tombol (termasuk aksi native <code>cta_url</code> / <code>cta_copy</code>), respons rich dan tag card, stiker dan paket stiker, poll, dan stiker audio kini semuanya bisa diterbitkan ke channel newsletter.</li>
+<li>Stiker audio naik ke pipeline produksi penuh (<code>buildSoundSticker</code> / <code>sendSoundSticker</code>) dengan cap EXIF WebP <code>sound-sha256</code> yang byte-compatible dengan lini 2.x.</li>
+<li>Tema chat sebagai jenis konten, penerbitan status channel newsletter, unduhan media yang bisa dilanjutkan, registry tombol native-flow (35 nama), status store, dan cache pesan terbaru dengan placeholder resend.</li>
+</ul>
+<p>Terbukti offline end-to-end (1633 tes terhadap rig dan fixture golden milik library sendiri). Suite regresi juga kembali hijau di CI Node 20.</p>
+</div>
 <div class="ver-block" id="v304">
 <h2><span class="ver-chip">3.0.4</span> 3.0.4 — Rilis Patch</h2>
 <p>Rilis patch yang melengkapi lini pemeliharaan 3.0.3, dengan putaran terakhir perbaikan terverifikasi dari batch audit yang sama.</p>
@@ -222,7 +241,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.4</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.5</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

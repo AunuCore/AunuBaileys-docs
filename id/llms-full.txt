@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.4)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.5)
 
 
 ---
@@ -2771,6 +2771,32 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.5 3.0.5 — Rilis Pemeliharaan
+
+ Seluruh antrean pemeliharaan pasca-3.0.4 dalam satu rilis: lebih dari 110 perbaikan dan addenda terverifikasi di permukaan sesi, pesan, grup, media, Signal, dan auth-state — setiap temuan yang tercatat hingga saat rilis ada di dalamnya. 
+
+### Perbaikan
+
+- Null dari host kini ditolak dengan error terstruktur di setiap batas publik, bukan lolos sebagai TypeError mentah — port, store, bus, dan sender null di app-state patcher, notifikasi, pesan, media, pairing, noise machine, dan Signal provider.
+
+- Jalur Signal grup membungkus kegagalan store sebagai signal/store-failed end-to-end; id sender-key yang pensiun kini tersimpan lintas restart, bukan hanya di memori, dan file store auth-state menserialkan penulisan lintas instance agar penulis konkuren tidak lagi menghilangkan record.
+
+- Mesin reconnect memvalidasi factory dan sleep yang diinjeksikan: socket tidak valid atau sleep yang melempar kini gagal secara terstruktur, bukan membunuh loop retry diam-diam.
+
+- Cache metadata grup dikunci oleh id grup yang dinormalisasi, mengembalikan salinan bukan referensi cache hidup, dan fetch basi yang masih berjalan tidak lagi bisa menimpa cache yang lebih segar.
+
+- Id pesan duplikat dibandingkan secara kanonis, sehingga pengiriman ulang yang sah dengan urutan kunci konten berbeda diterima kembali.
+
+### Permukaan baru
+
+- Channel mencapai paritas kirim penuh dengan chat: tombol (termasuk aksi native cta_url / cta_copy ), respons rich dan tag card, stiker dan paket stiker, poll, dan stiker audio kini semuanya bisa diterbitkan ke channel newsletter.
+
+- Stiker audio naik ke pipeline produksi penuh ( buildSoundSticker / sendSoundSticker ) dengan cap EXIF WebP sound-sha256 yang byte-compatible dengan lini 2.x.
+
+- Tema chat sebagai jenis konten, penerbitan status channel newsletter, unduhan media yang bisa dilanjutkan, registry tombol native-flow (35 nama), status store, dan cache pesan terbaru dengan placeholder resend.
+
+ Terbukti offline end-to-end (1633 tes terhadap rig dan fixture golden milik library sendiri). Suite regresi juga kembali hijau di CI Node 20. 
 
 ## 3.0.4 3.0.4 — Rilis Patch
 

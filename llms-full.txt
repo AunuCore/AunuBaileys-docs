@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.4)
+# @aunucore/baileys — complete documentation (v3.0.5)
 
 
 ---
@@ -2771,6 +2771,32 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.5 3.0.5 — Maintenance Release
+
+ The full post-3.0.4 maintenance queue in one release: over 110 verified fixes and addenda across the session, message, group, media, Signal and auth-state surfaces — every finding filed up to the moment of release is in. 
+
+### Fixes
+
+- Host-supplied nulls are rejected with structured errors at every public boundary instead of escaping as raw TypeError s — null ports, stores, buses and senders across the app-state patcher, notifications, messages, media, pairing and noise machines, and the Signal provider.
+
+- Group Signal paths wrap store failures as signal/store-failed end-to-end; retired sender-key ids are persisted across restarts instead of living only in memory, and the auth-state file store serialises cross-instance writes so concurrent writers can no longer lose records.
+
+- Reconnect machinery validates its injected factory and sleep: an invalid socket or a throwing sleep now fails structurally instead of silently killing the retry loop.
+
+- Group metadata caching is keyed by the normalised group id, returns copies instead of live cache references, and a stale in-flight fetch can no longer overwrite fresher cache.
+
+- Duplicate message ids are compared canonically, so a legitimate re-send with reordered content keys is accepted again.
+
+### New surfaces
+
+- Channels reach full send parity with chats: buttons (including the native cta_url / cta_copy actions), rich responses and tag cards, stickers and sticker packs, polls, and sound stickers can now all be published to a newsletter channel.
+
+- Sound stickers graduate to a full production pipeline ( buildSoundSticker / sendSoundSticker ) with the sound-sha256 WebP EXIF stamp byte-compatible with the 2.x line.
+
+- Chat themes as a content kind, newsletter channel-status publishing, resumable media downloads, the native-flow button registry (35 names), a status store, and a recent-message cache with placeholder resend.
+
+ Proven offline end-to-end (1633 tests against the library's own rigs and golden fixtures). The regression suite also stays green on Node 20 CI again. 
 
 ## 3.0.4 3.0.4 — Patch Release
 

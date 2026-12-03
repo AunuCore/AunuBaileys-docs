@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.4 — patch release; 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.5 — maintenance release; 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.4 — patch release; 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.5 — maintenance release; 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.4</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.5</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -99,6 +99,25 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v305">
+<h2><span class="ver-chip">3.0.5</span> 3.0.5 — Maintenance Release</h2>
+<p>The full post-3.0.4 maintenance queue in one release: over 110 verified fixes and addenda across the session, message, group, media, Signal and auth-state surfaces — every finding filed up to the moment of release is in.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Host-supplied nulls are rejected with structured errors at every public boundary instead of escaping as raw <code>TypeError</code>s — null ports, stores, buses and senders across the app-state patcher, notifications, messages, media, pairing and noise machines, and the Signal provider.</li>
+<li>Group Signal paths wrap store failures as <code>signal/store-failed</code> end-to-end; retired sender-key ids are persisted across restarts instead of living only in memory, and the auth-state file store serialises cross-instance writes so concurrent writers can no longer lose records.</li>
+<li>Reconnect machinery validates its injected factory and sleep: an invalid socket or a throwing sleep now fails structurally instead of silently killing the retry loop.</li>
+<li>Group metadata caching is keyed by the normalised group id, returns copies instead of live cache references, and a stale in-flight fetch can no longer overwrite fresher cache.</li>
+<li>Duplicate message ids are compared canonically, so a legitimate re-send with reordered content keys is accepted again.</li>
+</ul>
+<h3>New surfaces</h3>
+<ul>
+<li>Channels reach full send parity with chats: buttons (including the native <code>cta_url</code> / <code>cta_copy</code> actions), rich responses and tag cards, stickers and sticker packs, polls, and sound stickers can now all be published to a newsletter channel.</li>
+<li>Sound stickers graduate to a full production pipeline (<code>buildSoundSticker</code> / <code>sendSoundSticker</code>) with the <code>sound-sha256</code> WebP EXIF stamp byte-compatible with the 2.x line.</li>
+<li>Chat themes as a content kind, newsletter channel-status publishing, resumable media downloads, the native-flow button registry (35 names), a status store, and a recent-message cache with placeholder resend.</li>
+</ul>
+<p>Proven offline end-to-end (1633 tests against the library's own rigs and golden fixtures). The regression suite also stays green on Node 20 CI again.</p>
+</div>
 <div class="ver-block" id="v304">
 <h2><span class="ver-chip">3.0.4</span> 3.0.4 — Patch Release</h2>
 <p>A patch release completing the 3.0.3 maintenance line, with the final round of verified fixes from the same audit batch.</p>
@@ -222,7 +241,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.4</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.5</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
