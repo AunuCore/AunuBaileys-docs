@@ -1,6 +1,6 @@
 # @aunucore/baileys
 
-> Pustaka protokol WhatsApp Web generasi ketiga dari AunuCore (v3.0.5): implementasi independen hasil perancangan bersih (clean-room) dengan kernel berlapis — transport, codec stanza, sesi/pairing, protokol Signal di balik antarmuka provider, identitas yang mengutamakan LID, dan layanan domain bertipe di atas bus event bertipe. ESM + CommonJS ganda, tipe TypeScript untuk keduanya, Node.js >= 20, AGPL-3.0.
+> Pustaka protokol WhatsApp Web generasi ketiga dari AunuCore (v3.0.6): implementasi independen hasil perancangan bersih (clean-room) dengan kernel berlapis — transport, codec stanza, sesi/pairing, protokol Signal di balik antarmuka provider, identitas yang mengutamakan LID, dan layanan domain bertipe di atas bus event bertipe. ESM + CommonJS ganda, tipe TypeScript untuk keduanya, Node.js >= 20, AGPL-3.0.
 
 ## Docs
 
@@ -43,7 +43,7 @@
 - [Referensi Kode Error](https://docsjs.aunucore.eu.cc/id/errors): Semua 175 kode error terstruktur @aunucore/baileys v3, dikelompokkan berdasarkan keluarga (codec, transport, session, signal, config, content, service, messages, iq, groups, identity, diagnostics, bus, migration) beserta maknanya.
 - [Keterbatasan & Utang Teknis](https://docsjs.aunucore.eu.cc/id/limitations): Apa yang belum dilakukan @aunucore/baileys v3: shape yang terbukti offline vs belum terverifikasi di wire, utang yang terdokumentasi, dan satu verifikasi yang hanya dapat diselesaikan oleh pairing live.
 - [Pemecahan Masalah](https://docsjs.aunucore.eu.cc/id/troubleshooting): Peta gejala-ke-penyebab untuk @aunucore/baileys v3: kode error yang harus diperiksa pertama kali, arti setiap pola, dan alur kerja BlackBox untuk insiden produksi.
-- [Catatan Perubahan](https://docsjs.aunucore.eu.cc/id/changelog): Catatan rilis untuk @aunucore/baileys: 3.0.5 — rilis pemeliharaan; 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah.
+- [Catatan Perubahan](https://docsjs.aunucore.eu.cc/id/changelog): Catatan rilis untuk @aunucore/baileys: 3.0.6 — rilis VoIP & stiker; 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah.
 
 ## Full text
 

@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.5)
+# @aunucore/baileys — complete documentation (v3.0.6)
 
 
 ---
@@ -2771,6 +2771,28 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.6 3.0.6 — VoIP & Sticker Release
+
+ Full VoIP signalling and sticker support, plus the rest of the verified maintenance queue. 
+
+### Fixes
+
+- Media direct-URL placeholder folding, the auth-state snapshot race, throwing- creds() send paths, and the duplicate-id send race.
+
+- Unvalidated transport factories and unbounded reconnect awaits are now bounded and fail structurally.
+
+- seedIdentity is serialized against identity bootstrap, signed pre-key records are validated at both load points, and newsletterBatchAction rejects unknown actions.
+
+### New surfaces
+
+- VoIP signalling parity: incoming call events are parsed into normalized call events, acknowledged with a proper <call> ack, and tracked by a local call state machine; createCallLink mints audio and video call links; scheduled-call creation and edit messages at the protocol layer. Outbound call control and the media plane stay behind the host port.
+
+- General sticker toolkit: WebP EXIF pack metadata ( buildSticker / sendSticker ), sticker size probing for VP8 / VP8L / VP8X / animated WebP, and Lottie sticker flags ( isLottie , Message field 21).
+
+- PDO resend-key enumeration, an OGG/Opus code-3 repacketizer, the receive side of channel status, and group bot_product and encryption_keys parsing.
+
+ Proven offline end-to-end (1738 tests against the library's own rigs and golden fixtures). 
 
 ## 3.0.5 3.0.5 — Maintenance Release
 

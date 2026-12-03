@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.5 — rilis pemeliharaan; 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.6 — rilis VoIP &amp; stiker; 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.5 — rilis pemeliharaan; 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.6 — rilis VoIP &amp; stiker; 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.5</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.6</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -99,6 +99,23 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v306">
+<h2><span class="ver-chip">3.0.6</span> 3.0.6 — Rilis VoIP &amp; Stiker</h2>
+<p>Dukungan penuh sinyal VoIP dan stiker, plus sisa antrean pemeliharaan terverifikasi.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Lipatan placeholder URL langsung media, race snapshot auth-state, jalur kirim <code>creds()</code> yang melempar, dan race id duplikat saat kirim.</li>
+<li>Factory transport yang tak tervalidasi dan await reconnect tanpa batas kini dibatasi dan gagal secara terstruktur.</li>
+<li><code>seedIdentity</code> diserialisasi terhadap bootstrap identitas, rekaman signed pre-key divalidasi di kedua titik muat, dan <code>newsletterBatchAction</code> menolak aksi yang tidak dikenal.</li>
+</ul>
+<h3>Permukaan baru</h3>
+<ul>
+<li>Paritas sinyal VoIP: event panggilan masuk diparse menjadi event panggilan ternormalisasi, diakui dengan ack <code>&lt;call&gt;</code> yang benar, dan dilacak oleh state machine panggilan lokal; <code>createCallLink</code> membuat tautan panggilan audio dan video; pembuatan dan penyuntingan panggilan terjadwal di lapisan protokol. Kontrol panggilan keluar dan media plane tetap di balik host port.</li>
+<li>Toolkit stiker umum: metadata pack WebP EXIF (<code>buildSticker</code> / <code>sendSticker</code>), probing ukuran stiker untuk VP8 / VP8L / VP8X / WebP animasi, dan flag stiker Lottie (<code>isLottie</code>, field Message 21).</li>
+<li>Enumerasi kunci resend PDO, repacketizer OGG/Opus code-3, sisi terima status channel, dan parsing <code>bot_product</code> dan <code>encryption_keys</code> grup.</li>
+</ul>
+<p>Terbukti end-to-end offline (1738 tes terhadap rig dan fixture golden milik library).</p>
+</div>
 <div class="ver-block" id="v305">
 <h2><span class="ver-chip">3.0.5</span> 3.0.5 — Rilis Pemeliharaan</h2>
 <p>Seluruh antrean pemeliharaan pasca-3.0.4 dalam satu rilis: lebih dari 110 perbaikan dan addenda terverifikasi di permukaan sesi, pesan, grup, media, Signal, dan auth-state — setiap temuan yang tercatat hingga saat rilis ada di dalamnya.</p>
@@ -241,7 +258,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.5</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.6</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
