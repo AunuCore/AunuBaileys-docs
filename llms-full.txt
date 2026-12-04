@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.6)
+# @aunucore/baileys — complete documentation (v3.0.7)
 
 
 ---
@@ -2771,6 +2771,24 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.7 3.0.7 — Maintenance Release
+
+ The full post-3.0.6 verified maintenance queue: 87 findings across the message, Signal, session, group, media and auth-state surfaces. 
+
+### Fixes
+
+- Pre-send validation failures are no longer recorded as dead letters, and retry / decrypt-failure state survives bounded-map eviction through two-tier retention; disposed services no longer emit events or receipts.
+
+- Signal host-store read failures surface as signal/store-failed instead of decrypt failures; the retired sender-key cap rises from 8 to 64, and an identity re-seed at pairing completion re-mints superseded signed pre-keys so old key ids stay usable.
+
+- Boundary validation is uniform across the domain services — constructors and options fail up front with structured errors instead of raw TypeError s — and group ids are normalized at one choke point on read and write paths.
+
+- View-once downloads recover corrupt or incomplete stored media credentials through the recent-message store; OGG pages split correctly past 255 segments; the sticker size cap is re-checked after EXIF stamping; server counters are parsed strictly instead of collapsing into fabricated zeros.
+
+- Pairing-code requests can no longer overwrite credentials registered by a completed QR pairing; pre-key uploads are bounded; pairing timeouts are clamped against timer overflow; a corrupt pre-key high-water mark heals itself on save.
+
+ Proven offline end-to-end (1883 tests against the library's own rigs and golden fixtures). 
 
 ## 3.0.6 3.0.6 — VoIP & Sticker Release
 

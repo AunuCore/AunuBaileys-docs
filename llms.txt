@@ -1,6 +1,6 @@
 # @aunucore/baileys
 
-> AunuCore's third-generation WhatsApp Web protocol library (v3.0.6): an independent, clean-room implementation with a layered kernel — transport, stanza codec, session/pairing, the Signal protocol behind a provider interface, LID-first identities, and typed domain services on a typed event bus. Dual ESM + CommonJS, TypeScript types for both, Node.js >= 20, AGPL-3.0.
+> AunuCore's third-generation WhatsApp Web protocol library (v3.0.7): an independent, clean-room implementation with a layered kernel — transport, stanza codec, session/pairing, the Signal protocol behind a provider interface, LID-first identities, and typed domain services on a typed event bus. Dual ESM + CommonJS, TypeScript types for both, Node.js >= 20, AGPL-3.0.
 
 ## Docs
 
@@ -43,7 +43,7 @@
 - [Error Codes Reference](https://docsjs.aunucore.eu.cc/errors): All 175 structured error codes of @aunucore/baileys v3, grouped by family (codec, transport, session, signal, config, content, service, messages, iq, groups, identity, diagnostics, bus, migration) with meanings.
 - [Limitations & Honest Debts](https://docsjs.aunucore.eu.cc/limitations): What @aunucore/baileys v3 does not do yet: offline-proven vs wire-unverified shapes, the documented debts, and the one verification only a live pairing can settle.
 - [Troubleshooting](https://docsjs.aunucore.eu.cc/troubleshooting): Symptom-to-cause map for @aunucore/baileys v3: error codes to check first, what each pattern means, and the BlackBox workflow for production incidents.
-- [Changelog](https://docsjs.aunucore.eu.cc/changelog): Release notes for @aunucore/baileys: 3.0.6 — VoIP & sticker release; 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below.
+- [Changelog](https://docsjs.aunucore.eu.cc/changelog): Release notes for @aunucore/baileys: 3.0.7 — maintenance release; 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below.
 
 ## Full text
 

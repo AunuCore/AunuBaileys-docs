@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.6 — rilis VoIP &amp; stiker; 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.7 — rilis pemeliharaan; 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.6 — rilis VoIP &amp; stiker; 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.7 — rilis pemeliharaan; 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.6</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.7</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -99,6 +99,19 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v307">
+<h2><span class="ver-chip">3.0.7</span> 3.0.7 — Rilis Pemeliharaan</h2>
+<p>Seluruh antrean pemeliharaan terverifikasi pasca-3.0.6: 87 temuan di permukaan pesan, Signal, sesi, grup, media, dan auth-state.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Kegagalan validasi pra-kirim tidak lagi dicatat sebagai dead letter, dan status retry / kegagalan dekripsi bertahan dari eviction bounded-map lewat retensi dua tingkat; layanan yang sudah di-dispose tidak lagi memancarkan event atau receipt.</li>
+<li>Kegagalan baca host-store Signal muncul sebagai <code>signal/store-failed</code>, bukan kegagalan dekripsi; batas daftar retired sender-key naik dari 8 ke 64, dan re-seed identitas saat penyelesaian pairing mencetak ulang signed pre-key yang digantikan sehingga id kunci lama tetap dapat dipakai.</li>
+<li>Validasi batas kini seragam di semua layanan domain — konstruktor dan opsi gagal di muka dengan error terstruktur, bukan <code>TypeError</code> mentah — dan id grup dinormalisasi di satu titik pada jalur baca maupun tulis.</li>
+<li>Unduhan view-once memulihkan kredensial media tersimpan yang korup atau tidak lengkap lewat recent-message store; halaman OGG terbelah dengan benar melewati 255 segmen; batas ukuran stiker diperiksa ulang setelah penempelan EXIF; penghitung dari server diurai secara ketat, tidak lagi runtuh menjadi nol rekaan.</li>
+<li>Permintaan kode pairing tidak lagi dapat menimpa kredensial yang didaftarkan oleh pairing QR yang selesai; unggahan pre-key dibatasi; timeout pairing dijepit terhadap luapan timer; mark high-water pre-key yang korup sembuh sendiri saat disimpan.</li>
+</ul>
+<p>Terbukti end-to-end offline (1883 tes terhadap rig dan fixture golden milik library).</p>
+</div>
 <div class="ver-block" id="v306">
 <h2><span class="ver-chip">3.0.6</span> 3.0.6 — Rilis VoIP &amp; Stiker</h2>
 <p>Dukungan penuh sinyal VoIP dan stiker, plus sisa antrean pemeliharaan terverifikasi.</p>
@@ -258,7 +271,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.6</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.7</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
