@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.7 — rilis pemeliharaan; 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.8 — rilis pemeliharaan; 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.7 — rilis pemeliharaan; 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.8 — rilis pemeliharaan; 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.7</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.8</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -99,6 +99,21 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v308">
+<h2><span class="ver-chip">3.0.8</span> 3.0.8 — Rilis Pemeliharaan</h2>
+<p>Seluruh antrean pemeliharaan terverifikasi pasca-3.0.7: 73 temuan di permukaan pesan, Signal, grup, newsletter, media, klien, dan store.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Pesan dan retry: rantai retry-receipt kini hanya diserialkan untuk retry receipt yang asli; guard duplikat mempertimbangkan bentuk id alternatif dan menolak tabrakan id masuk secara eksplisit; status kegagalan dekripsi bertahan dari eviction bounded-map lewat tingkat retensi kedua; dekripsi sender-key grup beralih lintas bentuk alamat alternatif; sesi yang hilang pada enkripsi kedua dipetakan ulang; receipt baca broadcast kembali membawa partisipannya. Putusan media plaintext tanpa kunci yang dilaporkan 3.0.7 sebagai sudah diperbaiki padahal kodenya tidak pernah masuk kini diperbaiki sungguhan di rilis ini.</li>
+<li>Signal dan pre-key: cermin validasi pra-dekripsi dilengkapi — envelope pre-key tanpa field pesan, body ratchet dengan byte versi yang tidak kompatibel, dan body yang terlalu pendek untuk memuat MAC kini ditolak sebagai kegagalan validasi, bukan dihitung sebagai kegagalan dekripsi terhadap sesi yang sehat; ciphertext tanpa atribut tipe adalah kegagalan validasi, bukan strike. Re-seed identitas membuang sesi dan pin peer yang terikat pada identitas lama dan ber-rollback bersih bila gagal; signed pre-key yang digantikan dicetak ulang lewat enumerasi, bukan dengan menebak ruang id; rentang id pre-key divalidasi di kedua ujung; mark high-water yang korup sembuh lewat jalur mint provider; id rentang seed yang pernah diserahkan kehidupan proses sebelumnya tidak pernah dicetak ulang setelah restart.</li>
+<li>Grup dan chat: setiap event mutator membawa id grup yang dinormalisasi; grup yang berhasil dibuat atau dimasuki tidak lagi hilang bila respons suksesnya malformed — errornya membawa fakta yang dibutuhkan untuk memulihkannya; modifikasi chat memvalidasi semua kunci sebelum menerapkan satu pun; pembaruan setelan grup yang terterap sebagian melaporkan subset yang terkonfirmasi persis; pembaruan partisipan ber-batch membawa hasil batch yang sukses pada error bila batch berikutnya gagal; penghitung notifikasi diurai secara ketat; notifikasi perubahan perangkat hanya menyala untuk perubahan perangkat yang nyata.</li>
+<li>Newsletter, presence, dan bisnis: pengambilan pesan newsletter memvalidasi alamat channel di muka dan jumlah subscriber diurai secara ketat; langganan presence bersifat atomik dan memvalidasi alamatnya; panggilan katalog bisnis menolak input bukan-array dengan error terstruktur, bukan <code>TypeError</code> mentah.</li>
+<li>Media: batas ukuran unduhan ditegakkan per host, bukan hanya terhadap host pertama; unduhan yang dilanjutkan memvalidasi awal rentang 206 dan menolak total yang menyusut di bawah byte yang sudah dipegang; redirect diperiksa ulang terhadap allowlist host media pada jalur unduh maupun unggah; unduhan view-once memperlakukan locator string kosong sebagai tanpa locator dan menolak kunci media dengan panjang yang salah dengan error yang benar.</li>
+<li>Klien dan sesi: pengiriman terlacak tidak lagi dapat mengonsumsi nonce Noise untuk frame yang tidak pernah mencapai transport; penutupan transport yang expected tetapi bukan end() eksplisit menolak query yang tertunda dan memulihkan sesi; <code>end()</code> kedua yang konkuren berbagi teardown yang sedang berjalan; memo versi pairing dibersihkan pada setiap transport drop; mode pairing yang tidak dikenal ditolak saat konstruksi; loop reconnect yang socket-nya melempar saat berlangganan dihitung sebagai percobaan gagal, bukan mati senyap. Callback host yang diinjeksikan (fungsi sleep, clock, dan fetch) divalidasi, dan kegagalannya muncul sebagai error terstruktur.</li>
+</ul>
+<p>Empat temuan dalam antrean (HB-765 add. 2, HB-892, HB-893, dan HB-884) tertutup oleh perbaikan tetangga — guard alamat presence dan default opsi sticker-reaction — bukan oleh patch khusus; masing-masing memperoleh tes regresinya sendiri di rilis ini.</p>
+<p>Terbukti end-to-end offline (2025 tes terhadap rig dan fixture golden milik library; satu-satunya kegagalan adalah kontrol pewaktu wall-clock yang hanya tersandung di bawah beban mesin yang berat).</p>
+</div>
 <div class="ver-block" id="v307">
 <h2><span class="ver-chip">3.0.7</span> 3.0.7 — Rilis Pemeliharaan</h2>
 <p>Seluruh antrean pemeliharaan terverifikasi pasca-3.0.6: 87 temuan di permukaan pesan, Signal, sesi, grup, media, dan auth-state.</p>
@@ -271,7 +286,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.7</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.8</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

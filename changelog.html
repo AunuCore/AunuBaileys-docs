@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.7 — maintenance release; 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.8 — maintenance release; 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.7 — maintenance release; 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.8 — maintenance release; 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.7</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.8</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -99,6 +99,21 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v308">
+<h2><span class="ver-chip">3.0.8</span> 3.0.8 — Maintenance Release</h2>
+<p>The full post-3.0.7 verified maintenance queue: 73 findings across the message, Signal, group, newsletter, media, client and store surfaces.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Messages and retry: the retry-receipt chain is serialized only for genuine retry receipts; the duplicate guard considers alternate id forms and rejects inbound id collisions explicitly; decrypt-failure state survives bounded-map eviction through a second retention tier; group sender-key decryption falls back across alternate address forms; a missing session on the second encrypt is re-mapped; broadcast read receipts carry their participant again. The keyless plaintext-media verdict that 3.0.7 reported as fixed without the code ever landing is fixed for real in this release.</li>
+<li>Signal and pre-keys: the pre-decrypt validation mirror is completed — pre-key envelopes without a message field, ratchet bodies with an incompatible version byte, and bodies too short to hold a MAC are refused as validation failures instead of counting as decrypt failures against a healthy session, and a ciphertext with no type attribute is a validation failure rather than a strike. An identity re-seed drops the sessions and peer pins bound to the old identity and rolls back cleanly when it fails; superseded signed pre-keys are re-minted by enumeration instead of probing the id space; pre-key id ranges are validated at both ends; a corrupt high-water mark heals through the provider mint paths; seed-range ids handed out by a previous process life are never re-minted after a restart.</li>
+<li>Groups and chats: every mutator event carries the normalized group id; a group that was created or joined successfully is no longer lost when the success response is malformed — the error carries the facts needed to recover it; chat modification validates every key before applying any; a partially applied group setting update reports exactly the confirmed subset; batched participant updates carry the successful outcomes on the error when a later batch fails; notification counters are parsed strictly; device-change notifications fire only for real device changes.</li>
+<li>Newsletter, presence and business: newsletter message fetches validate the channel address up front and subscriber counts are parsed strictly; presence subscriptions are atomic and validate their address; business catalog calls refuse non-array inputs with structured errors instead of raw <code>TypeError</code>s.</li>
+<li>Media: the download size limit is enforced per host instead of only against the first host; resumed downloads validate the 206 range start and refuse a total that shrank below the bytes already held; redirects are re-checked against the media host allowlist on both the download and upload paths; view-once downloads treat an empty-string locator as no locator and reject media keys of the wrong length with the correct error.</li>
+<li>Client and session: a tracked send can no longer consume a Noise nonce for a frame that never reaches the transport; an expected transport close that is not an explicit end rejects pending queries and recovers the session; a second concurrent <code>end()</code> shares the in-flight teardown; the pairing version memo is cleared on every transport drop; unrecognized pairing modes are refused at construction; a reconnect loop whose socket throws while subscribing counts as a failed attempt instead of dying silently. Injected host callbacks (sleep, clock and fetch functions) are validated, and their failures surface as structured errors.</li>
+</ul>
+<p>Four findings in the queue (HB-765 add. 2, HB-892, HB-893 and HB-884) were closed by neighboring fixes — the presence address guard and the sticker-reaction options default — rather than by dedicated patches; each gained its own regression test in this release.</p>
+<p>Proven offline end-to-end (2025 tests against the library's own rigs and golden fixtures; the single failure is a wall-clock timing control that only trips under heavy machine load).</p>
+</div>
 <div class="ver-block" id="v307">
 <h2><span class="ver-chip">3.0.7</span> 3.0.7 — Maintenance Release</h2>
 <p>The full post-3.0.6 verified maintenance queue: 87 findings across the message, Signal, session, group, media and auth-state surfaces.</p>
@@ -271,7 +286,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.7</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.8</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

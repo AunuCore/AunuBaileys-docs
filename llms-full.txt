@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.7)
+# @aunucore/baileys — complete documentation (v3.0.8)
 
 
 ---
@@ -2771,6 +2771,27 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.8 3.0.8 — Maintenance Release
+
+ The full post-3.0.7 verified maintenance queue: 73 findings across the message, Signal, group, newsletter, media, client and store surfaces. 
+
+### Fixes
+
+- Messages and retry: the retry-receipt chain is serialized only for genuine retry receipts; the duplicate guard considers alternate id forms and rejects inbound id collisions explicitly; decrypt-failure state survives bounded-map eviction through a second retention tier; group sender-key decryption falls back across alternate address forms; a missing session on the second encrypt is re-mapped; broadcast read receipts carry their participant again. The keyless plaintext-media verdict that 3.0.7 reported as fixed without the code ever landing is fixed for real in this release.
+
+- Signal and pre-keys: the pre-decrypt validation mirror is completed — pre-key envelopes without a message field, ratchet bodies with an incompatible version byte, and bodies too short to hold a MAC are refused as validation failures instead of counting as decrypt failures against a healthy session, and a ciphertext with no type attribute is a validation failure rather than a strike. An identity re-seed drops the sessions and peer pins bound to the old identity and rolls back cleanly when it fails; superseded signed pre-keys are re-minted by enumeration instead of probing the id space; pre-key id ranges are validated at both ends; a corrupt high-water mark heals through the provider mint paths; seed-range ids handed out by a previous process life are never re-minted after a restart.
+
+- Groups and chats: every mutator event carries the normalized group id; a group that was created or joined successfully is no longer lost when the success response is malformed — the error carries the facts needed to recover it; chat modification validates every key before applying any; a partially applied group setting update reports exactly the confirmed subset; batched participant updates carry the successful outcomes on the error when a later batch fails; notification counters are parsed strictly; device-change notifications fire only for real device changes.
+
+- Newsletter, presence and business: newsletter message fetches validate the channel address up front and subscriber counts are parsed strictly; presence subscriptions are atomic and validate their address; business catalog calls refuse non-array inputs with structured errors instead of raw TypeError s.
+
+- Media: the download size limit is enforced per host instead of only against the first host; resumed downloads validate the 206 range start and refuse a total that shrank below the bytes already held; redirects are re-checked against the media host allowlist on both the download and upload paths; view-once downloads treat an empty-string locator as no locator and reject media keys of the wrong length with the correct error.
+
+- Client and session: a tracked send can no longer consume a Noise nonce for a frame that never reaches the transport; an expected transport close that is not an explicit end rejects pending queries and recovers the session; a second concurrent end() shares the in-flight teardown; the pairing version memo is cleared on every transport drop; unrecognized pairing modes are refused at construction; a reconnect loop whose socket throws while subscribing counts as a failed attempt instead of dying silently. Injected host callbacks (sleep, clock and fetch functions) are validated, and their failures surface as structured errors.
+
+ Four findings in the queue (HB-765 add. 2, HB-892, HB-893 and HB-884) were closed by neighboring fixes — the presence address guard and the sticker-reaction options default — rather than by dedicated patches; each gained its own regression test in this release. 
+ Proven offline end-to-end (2025 tests against the library's own rigs and golden fixtures; the single failure is a wall-clock timing control that only trips under heavy machine load). 
 
 ## 3.0.7 3.0.7 — Maintenance Release
 
