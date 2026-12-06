@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.8 — rilis pemeliharaan; 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.9 — rilis pemeliharaan; 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.8 — rilis pemeliharaan; 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.9 — rilis pemeliharaan; 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.8</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.9</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -99,6 +99,20 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v309">
+<h2><span class="ver-chip">3.0.9</span> 3.0.9 — Rilis Pemeliharaan</h2>
+<p>Seluruh antrean pemeliharaan terverifikasi pasca-3.0.8: 69 temuan di permukaan cermin Signal, pesan, klien, media, grup, newsletter, bisnis, dan store.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Cermin Signal dan distribusi grup: cermin validasi pra-dekripsi kini terpadu — field duplikat ditolak langsung, field bytes wajib harus wire-type 2 dan tidak kosong, field kunci harus lolos pemeriksaan kunci publik, dan field skalar wajib harus varint (field 6 pkmsg wajib non-nol); field 4 pkmsg bagian dalam kini ikut di-decode cermin; dua pre-check berbasis state menolak pkmsg yang menamai sesi dengan base key milik kita dan counter pesan yang melampaui rantai tersimpan ditambah 2000; keyId grup yang tidak cocok dan lompatan rantai di atas maksimum kini diklasifikasikan sebagai <code>signal/no-sender-key</code>. Guard ceiling distribusi grup kini mencakup ketiga lengan — fresh, rotasi, dan re-delivery same-keyId — sehingga rantai tidak lagi dapat diparkir di ceiling lalu dirusak oleh satu decrypt.</li>
+<li>Pesan dan retry: setiap pengiriman terlacak kini punya timeout per-send (default 30 detik); perubahan alamat divalidasi ulang sesudah menunggu lock dan sebelum stanza berangkat; guard duplikat mencakup bentuk alamat device-stripped; rantai retry-receipt dibatasi per peer dengan event overflow; registration id yang basi me-reset peer; tabrakan base-key me-reset sesi pada cap retry; pengiriman grup yang sukses me-reset hitungan retry; dedup tahan restart kini berkonsultasi ke message store persisten; committed-check dan guard duplikat sisi kirim membaca record inbound secara eksplisit, sementara retry receipt untuk id bertabrakan tetap dijawab dengan re-send pesan kita dan lookup receipt memindai semua ejaan peer chat; pengiriman grup yang kredensialnya tidak terbaca gagal lebih awal dengan <code>messages/no-credentials</code>, bukan dead letter no-session yang menyesatkan.</li>
+<li>Klien dan sesi: lemparan sinkron dari port host kini dibungkus sebagai error sesi terstruktur; handshake memvalidasi ulang kelekatan transport; <code>detachTransport</code> mengosongkan slotnya sebelum memanggil unsubscribe; close dari transport yang sudah dilepas diabaikan; konstruktor Noise memvalidasi field wajibnya; alfabet kode pairing kini Crockford Base32 WhatsApp; jendela pairing yatim dipulihkan, bukan mengunci failed selamanya; close kedua selama <code>end()</code> ditekan; jumlah pre-key yang rendah memicu replenishment di tengah koneksi; memo versi pairing dibersihkan pada kegagalan handshake tanpa close.</li>
+<li>Media: resume 206 tanpa Content-Range ditolak, restart 200 dengan total yang bertentangan ditolak, 206 yang menjawab request tanpa Range diperlakukan sebagai segmen, dan downgrade http pada host yang sama ditolak; hang baca bounded-body diakhiri deadline jam dinding; host yang sudah dicoba ditinjau ulang sesudah force-refresh yang menyegarkan auth; cap unduhan mengikuti host yang melayani sesudah redirect dan vonis oversize dibebankan ke host yang melayani; unduhan view-once me-resolve pesan quoted secara malas.</li>
+<li>Grup, newsletter, bisnis, dan store: metadata dan nilai insight newsletter diurai secara ketat; waktu pembuatan grup, durasi ephemeral, dan kunci enkripsi yang tidak ter-parse diomit, bukan runtuh ke nol; notifikasi reaction dan participant yang bare dilewati; <code>settingUpdate</code> tidak lagi membuang <code>memberAddMode</code>; metadata grup membawa urutan tulis per kunci, roster tetap segar sesudah notifikasi add/remove, dan invalidasi atau merge kini mempensiunkan tiket single-fetch yang sedang berjalan; panggilan katalog bisnis memvalidasi semua field produk termasuk harga yang finite; <code>profilePictureUrl</code> memvalidasi jid-nya; factory auth-state single-file meneruskan <code>fileLockTimeoutMs</code>; <code>persistWrite</code> membersihkan file temp-nya pada setiap jalur keluar.</li>
+</ul>
+<p>Dua saran entri sengaja tidak diikuti, dan keduanya terdokumentasi di WORKLOG pohon: saran HB-910 addendum 1 untuk menjawab retry receipt id bertabrakan dengan not-found tidak diimplementasikan — ia mematahkan kontrak HB-694 yang ter-pin bahwa receipt untuk id bertabrakan dijawab dengan re-send pesan kita — dan saran HB-795 addendum 3 untuk cek sequence blanket pada jalur tulis single-fetch tidak diterapkan, karena ia mematahkan aturan HB-795 addendum 1 yang terdokumentasi bahwa single fetch yang dimulai sesudah query bulk tetap berhak menulis cache. Satu premis tes kontrol lama terbukti salah oleh probe parent sendiri (distribusi fresh pada MAX-1 ditegaskan usable; nyatanya ia merusak rantai) dan diperbarui menjadi menegaskan penolakan.</p>
+<p>Terbukti end-to-end offline (2193 tes terhadap rig dan fixture golden milik library; satu-satunya kegagalan adalah kontrol pewaktu wall-clock yang hanya tersandung di bawah beban mesin yang berat).</p>
+</div>
 <div class="ver-block" id="v308">
 <h2><span class="ver-chip">3.0.8</span> 3.0.8 — Rilis Pemeliharaan</h2>
 <p>Seluruh antrean pemeliharaan terverifikasi pasca-3.0.7: 73 temuan di permukaan pesan, Signal, grup, newsletter, media, klien, dan store.</p>
@@ -286,7 +300,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.8</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.9</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

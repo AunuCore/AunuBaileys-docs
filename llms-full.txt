@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.8)
+# @aunucore/baileys — complete documentation (v3.0.9)
 
 
 ---
@@ -2771,6 +2771,25 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.9 3.0.9 — Maintenance Release
+
+ The full post-3.0.8 verified maintenance queue: 69 findings across the Signal mirror, message, client, media, group, newsletter, business and store surfaces. 
+
+### Fixes
+
+- Signal mirror and group distribution: the pre-decrypt validation mirror is unified — duplicate fields are rejected outright, required bytes fields must be wire-type 2 and non-empty, key fields must pass the public-key check, and required scalar fields must be varints (pkmsg field 6 required non-zero); the inner pkmsg field is mirror-decoded; two state-based pre-checks refuse a pkmsg naming a session whose base key is ours and a message counter past the stored chain plus 2000; group key-id mismatches and chain jumps over the maximum classify as signal/no-sender-key . The group-distribution ceiling guard now covers all three arms — fresh, rotation and same-keyId re-delivery — so a chain can no longer be parked at the ceiling and bricked by one decrypt.
+
+- Messages and retry: each tracked send has a per-send timeout (30 s default); address changes are revalidated after the lock wait and before the stanza leaves; the duplicate guard covers device-stripped address forms; the retry-receipt chain is bounded per peer with an overflow event; a stale registration id resets the peer; a base-key collision resets the session at the retry cap; a successful group send resets retry counts; restart-durable deduplication consults the persistent store; the committed check and the send-side duplicate guard read the inbound record explicitly, while a retry receipt for a colliding id is still answered with a re-send and the receipt lookup scans every spelling of the peer chat; a group send with unreadable credentials fails early with messages/no-credentials instead of a misleading no-session dead letter.
+
+- Client and session: synchronous host-port throws are wrapped as structured session errors; the handshake revalidates transport attachment; detachTransport clears its slots before invoking unsubscribes; a close from a detached transport is ignored; Noise constructors validate their fields; the pairing-code alphabet is WhatsApp's Crockford Base32; an orphaned pairing window restores instead of locking failed; a second close during end() is suppressed; low pre-key counts trigger mid-connection replenishment; the pairing version memo clears on closeless handshake failures.
+
+- Media: 206 resumes without Content-Range are refused, 200 restarts with a contradicting total are refused, a 206 answering a request without Range is treated as a segment, and a same-host http downgrade is refused; the bounded-body read hang is ended by a wall-clock deadline; already-tried hosts are re-reviewed after an auth-refreshing force-refresh; the download cap follows the serving host after a redirect and the oversize verdict is charged to the serving host; view-once downloads resolve the quoted message lazily.
+
+- Groups, newsletters, business and store: newsletter metadata and insight values are parsed strictly; unparseable group creation times, ephemeral durations and encryption keys are omitted instead of collapsing to zero; bare reaction and participant notifications are skipped; settingUpdate no longer drops memberAddMode ; group metadata carries a per-key write sequence, rosters stay fresh after add/remove notifications, and an invalidation or merge retires the in-flight single-fetch ticket; business catalog calls validate every product field including finite prices; profilePictureUrl validates its jid; the single-file auth-state factory forwards fileLockTimeoutMs ; persistWrite cleans up its temp file on every exit path.
+
+ Two entry suggestions were deliberately not followed, and both are documented in the tree's WORKLOG: the HB-910 addendum 1 suggestion to answer a colliding-id retry receipt with not-found was not implemented — it breaks the pinned HB-694 contract that a receipt for a colliding id is answered with a re-send of our message — and the HB-795 addendum 3 suggestion of a blanket sequence check on the single-fetch write path was not applied, because it would break the documented HB-795 addendum 1 rule that a single fetch started after a bulk query keeps its right to write the cache. One old control test's premise was proven wrong by the parent's own probe (a fresh distribution at MAX-1 was asserted usable; it bricks the chain) and was updated to assert the refusal. 
+ Proven offline end-to-end (2193 tests against the library's own rigs and golden fixtures; the single failure is a wall-clock timing control that only trips under heavy machine load). 
 
 ## 3.0.8 3.0.8 — Maintenance Release
 

@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.8)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.9)
 
 
 ---
@@ -2771,6 +2771,25 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.9 3.0.9 — Rilis Pemeliharaan
+
+ Seluruh antrean pemeliharaan terverifikasi pasca-3.0.8: 69 temuan di permukaan cermin Signal, pesan, klien, media, grup, newsletter, bisnis, dan store. 
+
+### Perbaikan
+
+- Cermin Signal dan distribusi grup: cermin validasi pra-dekripsi kini terpadu — field duplikat ditolak langsung, field bytes wajib harus wire-type 2 dan tidak kosong, field kunci harus lolos pemeriksaan kunci publik, dan field skalar wajib harus varint (field 6 pkmsg wajib non-nol); field 4 pkmsg bagian dalam kini ikut di-decode cermin; dua pre-check berbasis state menolak pkmsg yang menamai sesi dengan base key milik kita dan counter pesan yang melampaui rantai tersimpan ditambah 2000; keyId grup yang tidak cocok dan lompatan rantai di atas maksimum kini diklasifikasikan sebagai signal/no-sender-key . Guard ceiling distribusi grup kini mencakup ketiga lengan — fresh, rotasi, dan re-delivery same-keyId — sehingga rantai tidak lagi dapat diparkir di ceiling lalu dirusak oleh satu decrypt.
+
+- Pesan dan retry: setiap pengiriman terlacak kini punya timeout per-send (default 30 detik); perubahan alamat divalidasi ulang sesudah menunggu lock dan sebelum stanza berangkat; guard duplikat mencakup bentuk alamat device-stripped; rantai retry-receipt dibatasi per peer dengan event overflow; registration id yang basi me-reset peer; tabrakan base-key me-reset sesi pada cap retry; pengiriman grup yang sukses me-reset hitungan retry; dedup tahan restart kini berkonsultasi ke message store persisten; committed-check dan guard duplikat sisi kirim membaca record inbound secara eksplisit, sementara retry receipt untuk id bertabrakan tetap dijawab dengan re-send pesan kita dan lookup receipt memindai semua ejaan peer chat; pengiriman grup yang kredensialnya tidak terbaca gagal lebih awal dengan messages/no-credentials , bukan dead letter no-session yang menyesatkan.
+
+- Klien dan sesi: lemparan sinkron dari port host kini dibungkus sebagai error sesi terstruktur; handshake memvalidasi ulang kelekatan transport; detachTransport mengosongkan slotnya sebelum memanggil unsubscribe; close dari transport yang sudah dilepas diabaikan; konstruktor Noise memvalidasi field wajibnya; alfabet kode pairing kini Crockford Base32 WhatsApp; jendela pairing yatim dipulihkan, bukan mengunci failed selamanya; close kedua selama end() ditekan; jumlah pre-key yang rendah memicu replenishment di tengah koneksi; memo versi pairing dibersihkan pada kegagalan handshake tanpa close.
+
+- Media: resume 206 tanpa Content-Range ditolak, restart 200 dengan total yang bertentangan ditolak, 206 yang menjawab request tanpa Range diperlakukan sebagai segmen, dan downgrade http pada host yang sama ditolak; hang baca bounded-body diakhiri deadline jam dinding; host yang sudah dicoba ditinjau ulang sesudah force-refresh yang menyegarkan auth; cap unduhan mengikuti host yang melayani sesudah redirect dan vonis oversize dibebankan ke host yang melayani; unduhan view-once me-resolve pesan quoted secara malas.
+
+- Grup, newsletter, bisnis, dan store: metadata dan nilai insight newsletter diurai secara ketat; waktu pembuatan grup, durasi ephemeral, dan kunci enkripsi yang tidak ter-parse diomit, bukan runtuh ke nol; notifikasi reaction dan participant yang bare dilewati; settingUpdate tidak lagi membuang memberAddMode ; metadata grup membawa urutan tulis per kunci, roster tetap segar sesudah notifikasi add/remove, dan invalidasi atau merge kini mempensiunkan tiket single-fetch yang sedang berjalan; panggilan katalog bisnis memvalidasi semua field produk termasuk harga yang finite; profilePictureUrl memvalidasi jid-nya; factory auth-state single-file meneruskan fileLockTimeoutMs ; persistWrite membersihkan file temp-nya pada setiap jalur keluar.
+
+ Dua saran entri sengaja tidak diikuti, dan keduanya terdokumentasi di WORKLOG pohon: saran HB-910 addendum 1 untuk menjawab retry receipt id bertabrakan dengan not-found tidak diimplementasikan — ia mematahkan kontrak HB-694 yang ter-pin bahwa receipt untuk id bertabrakan dijawab dengan re-send pesan kita — dan saran HB-795 addendum 3 untuk cek sequence blanket pada jalur tulis single-fetch tidak diterapkan, karena ia mematahkan aturan HB-795 addendum 1 yang terdokumentasi bahwa single fetch yang dimulai sesudah query bulk tetap berhak menulis cache. Satu premis tes kontrol lama terbukti salah oleh probe parent sendiri (distribusi fresh pada MAX-1 ditegaskan usable; nyatanya ia merusak rantai) dan diperbarui menjadi menegaskan penolakan. 
+ Terbukti end-to-end offline (2193 tes terhadap rig dan fixture golden milik library; satu-satunya kegagalan adalah kontrol pewaktu wall-clock yang hanya tersandung di bawah beban mesin yang berat). 
 
 ## 3.0.8 3.0.8 — Rilis Pemeliharaan
 
