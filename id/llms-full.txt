@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.9)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.10)
 
 
 ---
@@ -2771,6 +2771,26 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.10 3.0.10 — Rilis Pemeliharaan
+
+ Seluruh antrean pemeliharaan terverifikasi pasca-3.0.9: 122 temuan di permukaan cermin Signal, pemuatan sesi, pesan, klien dan pairing, media, grup dan chat, bisnis, kontak, privasi, dan layanan kernel. Rilis ini juga memuat satu item antrean yang terlewat oleh 3.0.9: guard iterasi sender-key grup (HB-751 addendum 2), yang diantrekan ulang setelah 3.0.9 terbit dengan 68 dari 69 item bernama. 
+
+### Perbaikan
+
+- Cermin Signal dan pemuatan sesi: cermin validasi pra-dekripsi HB-609 diperluas ke bentuk pesan, faset, dan lengan trim tambahan, sehingga ciphertext malformed diklasifikasikan sebagai kegagalan validasi, bukan strike dan eskalasi terhadap peer yang sehat. Guard pemuatan HB-636 dilengkapi: material sesi dan identitas tersimpan yang korup, terpotong, salah panjang, atau salah tipe ditolak dengan error terstruktur, konverter migrasi menolak kunci 32 byte yang tidak dapat direpresentasikan, dan ketidakcocokan saat pemuatan diklasifikasikan secara bersih.
+
+- Desain ulang reseed identitas: sweep reseed dan decrypt atau encrypt peer yang sedang berjalan tidak lagi berjalan di rantai yang tidak terkoordinasi, sehingga save yang mendarat sesudah sweep tidak lagi membangkitkan sesi yang baru dibuang sweep dan menjebak peer dalam kegagalan Bad MAC; jalur finish dan restore pairing, socket, dan sesi terkait menolak penyelesaian basi, bukan menimpa state yang lebih segar.
+
+- Pesan: error input pemanggil yang muncul sebelum frame apa pun dibangun — konten malformed, input identitas salah tipe, pengiriman grup tanpa member, serta message secret atau bundle yang tidak valid — kini seragam dikecualikan dari pencatatan dead-letter (keluarga HB-809), sehingga kesalahan pemanggil sendiri dilaporkan sebagai error terstruktur yang semestinya dan tidak pernah menyamar sebagai kegagalan pengiriman; penanganan retry, duplikat, relay, dan receipt diperketat dengan prinsip yang sama.
+
+- Klien, pairing, dan kernel: validasi batas HB-933 sampai HB-942 dan tetangganya memeriksa nilai yang datang dari wire, dari state tersimpan, dan dari callback host untuk bentuk, kefinitan, dan rentang pada batas yang dilewatinya; pengerasan callback host (HB-676) diperluas sehingga port host yang melempar, hilang, atau salah tipe tidak lagi lolos sebagai error mentah, merusak teardown, atau meninggalkan promise yatim.
+
+- Media: unggah dan unduh diperbarui pada faset-faset sisanya — resume, retry, pemilihan host, dan pemeriksaan ukuran dan tipe mengikuti host yang melayani dan byte yang benar-benar diterima, state unggahan basi tidak dipakai ulang sesudah refresh, dan metadata media malformed ditolak dengan error terstruktur, bukan dipaksa menjadi nilai yang tampak masuk akal.
+
+- Grup, chat, bisnis, kontak, dan privasi: penulisan metadata grup dan chat dijaga dari hasil in-flight basi yang membangkitkan entri yang sudah diinvalidasi; panggilan layanan kontak dan privasi memvalidasi identifier-nya sebelum query apa pun dibangun (termasuk guard jid HB-934 dan HB-935); panggilan bisnis memvalidasi inputnya pada batas yang sama; layanan kernel dan lain-lain sisanya menerima dereferensi terjaga, koleksi berbatas, dan konfigurasi numerik tersanitasi di seluruhnya.
+
+ Terbukti end-to-end offline (2443 tes terhadap rig dan fixture golden milik library, 2442 lulus pada run pohon kerja terverifikasi; satu-satunya kegagalan adalah flake pewaktu wall-clock HB-542 yang sudah dikenal, yang hanya tersandung di bawah beban mesin yang berat). 
 
 ## 3.0.9 3.0.9 — Rilis Pemeliharaan
 

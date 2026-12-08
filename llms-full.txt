@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.9)
+# @aunucore/baileys — complete documentation (v3.0.10)
 
 
 ---
@@ -2771,6 +2771,26 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.10 3.0.10 — Maintenance Release
+
+ The full post-3.0.9 verified maintenance queue: 122 findings across the Signal mirror, session loading, messages, client and pairing, media, groups and chats, business, contacts, privacy and the kernel services. This release also ships the one queue item 3.0.9 missed: the group sender-key iteration guard (HB-751 addendum 2), re-queued after 3.0.9 shipped 68 of its 69 named items. 
+
+### Fixes
+
+- Signal mirror and session loading: the HB-609 pre-decrypt validation mirror is extended to further message forms, facets and trim arms, so malformed ciphertext is classified as a validation failure instead of striking and escalating against a healthy peer. The HB-636 load-time guards are completed: corrupt, truncated, wrong-length and wrongly-typed stored session and identity material is rejected with structured errors, the migration converter rejects 32-byte keys it cannot represent, and load-time mismatches classify cleanly instead of surfacing as decrypt failures later.
+
+- Identity reseed redesign: a reseed sweep and an in-flight peer decrypt or encrypt no longer run on uncoordinated chains, so a save landing after the sweep can no longer resurrect a session the sweep just removed and trap the peer in Bad MAC failures; the related pairing, socket and session finish and restore paths refuse stale completions instead of overwriting fresher state.
+
+- Messages: caller-input errors raised before any frame is built — malformed content, wrongly-typed identity input, a group send without members, and an invalid message secret or bundle — are now uniformly excluded from dead-letter recording (the HB-809 family), so a caller's own mistake is reported as the structured error it is and never masquerades as a delivery failure; retry, duplicate, relay and receipt handling is tightened on the same principle.
+
+- Client, pairing and kernel: boundary validation HB-933 to HB-942 and their neighbours check values arriving from the wire, from stored state and from host callbacks for shape, finiteness and range at the boundary they cross; the host-callback hardening (HB-676) is extended so a throwing, missing or wrongly-typed host port can no longer escape as a raw error, corrupt a teardown, or leave a promise orphaned.
+
+- Media: upload and download are refreshed across their remaining facets — resume, retry, host selection and size and type checks follow the serving host and the bytes actually received, stale upload state is not reused after a refresh, and malformed media metadata is rejected with structured errors instead of being coerced into plausible-looking values.
+
+- Groups, chats, business, contacts and privacy: group and chat metadata writes are guarded against stale in-flight results resurrecting invalidated entries; contact and privacy service calls validate their identifiers before any query is built (including the HB-934 and HB-935 jid guards); business calls validate their inputs at the same boundary; the remaining kernel and miscellaneous services receive guarded dereferences, bounded collections and sanitised numeric configuration throughout.
+
+ Proven offline end-to-end (2443 tests against the library's own rigs and golden fixtures, 2442 passing in the verified working-tree run; the single failure is the known HB-542 wall-clock timing flake that only trips under heavy machine load). 
 
 ## 3.0.9 3.0.9 — Maintenance Release
 

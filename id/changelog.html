@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.9 — rilis pemeliharaan; 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.9 — rilis pemeliharaan; 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.9</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.10</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -99,6 +99,20 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3010">
+<h2><span class="ver-chip">3.0.10</span> 3.0.10 — Rilis Pemeliharaan</h2>
+<p>Seluruh antrean pemeliharaan terverifikasi pasca-3.0.9: 122 temuan di permukaan cermin Signal, pemuatan sesi, pesan, klien dan pairing, media, grup dan chat, bisnis, kontak, privasi, dan layanan kernel. Rilis ini juga memuat satu item antrean yang terlewat oleh 3.0.9: guard iterasi sender-key grup (HB-751 addendum 2), yang diantrekan ulang setelah 3.0.9 terbit dengan 68 dari 69 item bernama.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Cermin Signal dan pemuatan sesi: cermin validasi pra-dekripsi HB-609 diperluas ke bentuk pesan, faset, dan lengan trim tambahan, sehingga ciphertext malformed diklasifikasikan sebagai kegagalan validasi, bukan strike dan eskalasi terhadap peer yang sehat. Guard pemuatan HB-636 dilengkapi: material sesi dan identitas tersimpan yang korup, terpotong, salah panjang, atau salah tipe ditolak dengan error terstruktur, konverter migrasi menolak kunci 32 byte yang tidak dapat direpresentasikan, dan ketidakcocokan saat pemuatan diklasifikasikan secara bersih.</li>
+<li>Desain ulang reseed identitas: sweep reseed dan decrypt atau encrypt peer yang sedang berjalan tidak lagi berjalan di rantai yang tidak terkoordinasi, sehingga save yang mendarat sesudah sweep tidak lagi membangkitkan sesi yang baru dibuang sweep dan menjebak peer dalam kegagalan Bad MAC; jalur finish dan restore pairing, socket, dan sesi terkait menolak penyelesaian basi, bukan menimpa state yang lebih segar.</li>
+<li>Pesan: error input pemanggil yang muncul sebelum frame apa pun dibangun — konten malformed, input identitas salah tipe, pengiriman grup tanpa member, serta message secret atau bundle yang tidak valid — kini seragam dikecualikan dari pencatatan dead-letter (keluarga HB-809), sehingga kesalahan pemanggil sendiri dilaporkan sebagai error terstruktur yang semestinya dan tidak pernah menyamar sebagai kegagalan pengiriman; penanganan retry, duplikat, relay, dan receipt diperketat dengan prinsip yang sama.</li>
+<li>Klien, pairing, dan kernel: validasi batas HB-933 sampai HB-942 dan tetangganya memeriksa nilai yang datang dari wire, dari state tersimpan, dan dari callback host untuk bentuk, kefinitan, dan rentang pada batas yang dilewatinya; pengerasan callback host (HB-676) diperluas sehingga port host yang melempar, hilang, atau salah tipe tidak lagi lolos sebagai error mentah, merusak teardown, atau meninggalkan promise yatim.</li>
+<li>Media: unggah dan unduh diperbarui pada faset-faset sisanya — resume, retry, pemilihan host, dan pemeriksaan ukuran dan tipe mengikuti host yang melayani dan byte yang benar-benar diterima, state unggahan basi tidak dipakai ulang sesudah refresh, dan metadata media malformed ditolak dengan error terstruktur, bukan dipaksa menjadi nilai yang tampak masuk akal.</li>
+<li>Grup, chat, bisnis, kontak, dan privasi: penulisan metadata grup dan chat dijaga dari hasil in-flight basi yang membangkitkan entri yang sudah diinvalidasi; panggilan layanan kontak dan privasi memvalidasi identifier-nya sebelum query apa pun dibangun (termasuk guard jid HB-934 dan HB-935); panggilan bisnis memvalidasi inputnya pada batas yang sama; layanan kernel dan lain-lain sisanya menerima dereferensi terjaga, koleksi berbatas, dan konfigurasi numerik tersanitasi di seluruhnya.</li>
+</ul>
+<p>Terbukti end-to-end offline (2443 tes terhadap rig dan fixture golden milik library, 2442 lulus pada run pohon kerja terverifikasi; satu-satunya kegagalan adalah flake pewaktu wall-clock HB-542 yang sudah dikenal, yang hanya tersandung di bawah beban mesin yang berat).</p>
+</div>
 <div class="ver-block" id="v309">
 <h2><span class="ver-chip">3.0.9</span> 3.0.9 — Rilis Pemeliharaan</h2>
 <p>Seluruh antrean pemeliharaan terverifikasi pasca-3.0.8: 69 temuan di permukaan cermin Signal, pesan, klien, media, grup, newsletter, bisnis, dan store.</p>
@@ -300,7 +314,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.9</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.10</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
