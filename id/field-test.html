@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Uji Lapangan Live — @aunucore/baileys Docs</title>
+<meta name="description" content="Percobaan koneksi nyata pertama @aunucore/baileys v3 (9 Desember 2026): apa yang diuji, apa yang terjadi live, akar masalahnya (HB-962), perbaikannya, dan apa yang masih harus dibuktikan terhadap layanan produksi." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/field-test" />
+<meta property="og:title" content="@aunucore/baileys Docs — Uji Lapangan Live" />
+<meta property="og:description" content="Percobaan koneksi nyata pertama @aunucore/baileys v3 (9 Desember 2026): apa yang diuji, apa yang terjadi live, akar masalahnya (HB-962), perbaikannya, dan apa yang masih harus dibuktikan terhadap layanan produksi." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/field-test" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/id/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Dokumentasi — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Cari dokumentasi…" aria-label="Cari dokumentasi" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.10</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
+      <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/field-test" hreflang="en">EN</a><a class="active" href="/id/field-test" aria-current="true">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ganti tema gelap / terang" title="Ganti tema gelap / terang">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panduan</h4>
+    <a href="/id/">Ringkasan</a>
+    <a href="/id/getting-started">Memulai</a>
+    <a href="/id/connection">Koneksi &amp; Pairing</a>
+    <a href="/id/client">Fasad Client</a>
+    <a href="/id/configuration">Opsi Client</a>
+    <a href="/id/service-config">Konfigurasi Layanan</a>
+    <a href="/id/messages">Mengirim &amp; Menerima Pesan</a>
+    <a href="/id/events">Referensi Event</a>
+    <h4>Tipe Konten</h4>
+    <a href="/id/content-types">Ringkasan &amp; Aturan Konten</a>
+    <a href="/id/content-media">Bentuk Media</a>
+    <a href="/id/content-structured">Bentuk Terstruktur</a>
+    <a href="/id/content-rich">Bentuk Kaya &amp; Interaktif</a>
+    <a href="/id/content-operations">Balasan, Pembungkus &amp; Operasi</a>
+    <h4>Layanan</h4>
+    <a href="/id/groups">Grup</a>
+    <a href="/id/chats">Chat</a>
+    <a href="/id/contacts">Kontak &amp; Daftar Blokir</a>
+    <a href="/id/presence-privacy">Kehadiran &amp; Privasi</a>
+    <a href="/id/newsletters">Newsletter</a>
+    <a href="/id/business">Bisnis &amp; Katalog</a>
+    <a href="/id/calls">Panggilan &amp; Anti-Tele Guard</a>
+    <a href="/id/media">Pipeline Media</a>
+    <a href="/id/app-state">Sinkronisasi App-State</a>
+    <a href="/id/polls">Polling</a>
+    <a href="/id/notifications">Notifikasi</a>
+    <a href="/id/services">Host &amp; Komposisi Layanan</a>
+    <a href="/id/unsupported">Permukaan yang Belum Diimplementasikan</a>
+    <h4>Subsistem</h4>
+    <a href="/id/blackbox">Diagnostik BlackBox</a>
+    <a href="/id/prewarm">Prewarm</a>
+    <a href="/id/identity">Identitas &amp; Pengalamatan LID</a>
+    <a href="/id/migration">Panduan Migrasi</a>
+    <h4>Lapisan Kernel</h4>
+    <a href="/id/signal">Penyedia Signal</a>
+    <a href="/id/session">Kernel Sesi &amp; Pairing</a>
+    <a href="/id/codec">Codec Node Biner</a>
+    <a href="/id/transport">Transport</a>
+    <a href="/id/bus-store">Bus Bertipe &amp; Store Terbatas</a>
+    <h4>Referensi</h4>
+    <a href="/id/api-reference">Referensi API — Indeks Ekspor</a>
+    <a href="/id/errors">Referensi Kode Error</a>
+    <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
+    <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/field-test">Uji Lapangan Live</a>
+    <a href="/id/changelog">Catatan Perubahan</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/id/llms.txt">llms.txt ↗</a>
+    <a href="/id/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Uji Lapangan Live</h1>
+<p class="muted">Pertama kalinya v3 bertemu layanan asli — catatan lengkapnya, termasuk kegagalannya.</p>
+<h2>Fakta utamanya</h2>
+<p>Hingga 9 Desember 2026, koneksi live ke server WhatsApp asli belum pernah dicoba dengan library ini (lihat <a href="/id/limitations">Keterbatasan</a>). Pada hari itu percobaan pertama dilakukan — <b>dan gagal</b>. Bot tidak pernah terhubung. Halaman ini mencatat persis apa yang diuji, apa yang terjadi, apa yang disingkirkan, apa akar masalahnya, dan apa yang berubah karenanya. Tidak ada yang di sini direkonstruksi dari ingatan: setiap klaim di bawah berasal dari log yang tertangkap, reproduksi offline atas jalur live yang persis, atau probe khusus.</p>
+<h2>Pengujiannya</h2>
+<ul>
+<li><b>Tanggal</b> — 9 Desember 2026, ~14:31 (Asia/Jakarta).</li>
+<li><b>Perangkat lunak</b> — <code>@aunucore/baileys</code> <b>3.0.10</b> (rilis yang terbit), dijalankan lewat adapter kompatibilitas API klasik (berbentuk <code>makeWASocket</code>) yang dibangun di atas client v3.</li>
+<li><b>Host</b> — bot WhatsApp produksi yang sebelumnya berjalan normal di lini mayor sebelumnya (2.9.0).</li>
+<li><b>Sesi</b> — sesi perangkat pendamping bot yang sudah ada, dikonversi dengan konverter migrasi bawaan library (<code>convertLegacyAuthState</code>) — tanpa pairing ulang. Catatan migrasi menunjukkan 812 pre-key, signed pre-key, dan data sesi / identitas / LID terbawa; berkas sesi legacy tidak pernah diubah, sehingga rollback tetap operasi tingkat berkas.</li>
+<li><b>Gerbang offline dulu</b> — suite adapter, fixture migrasi, dan pemuatan graf bot penuh (3.829 plugin / 8.421 perintah) semuanya lulus sebelum percobaan live. Setiap pemeriksaan offline hijau.</li>
+</ul>
+<h2>Apa yang terjadi live</h2>
+<p>Bot tidak pernah mencapai <code>open</code>. Lognya mengulang siklus tiga baris sekitar seratus kali — <i>baca sesi, siapkan koneksi, terputus (kode 500), menyambung ulang</i> — tanpa kode pairing, tanpa stack trace, tanpa error payload. Dua detail penting:</p>
+<ul>
+<li><b>“500” yang tercetak adalah artefak adapter</b>, bukan kode server: pembungkusan error adapter membuang alasan putus yang sebenarnya sebelum bot dapat melihatnya (error polos yang dibungkus ulang oleh tipe error bot runtuh menjadi 500 bawaan). Adapter sejak itu diperbaiki agar menampilkan kode dan alasan yang sebenarnya — 401 asli akan tertutup dengan cara yang sama dan berputar selamanya alih-alih logout.</li>
+<li>Bot <b>di-rollback ke 2.9.0 dan langsung tersambung kembali dengan sesi legacy yang sama</b>. Sesi dan jaringan sehat; kegagalan spesifik di jalur v3.</li>
+</ul>
+<h2>Apa yang disingkirkan</h2>
+<p>Jalur live yang persis dibangun ulang secara offline — store adapter, fixture sesi pendamping hasil migrasi, <code>createClient</code> asli — melawan responder Noise lokal:</p>
+<ul>
+<li>handshake selesai dan client mencapai <code>registered</code>;</li>
+<li><b>ClientPayload hasil dekripsi persis benar</b>: username dan device diparsing dari <code>me.id</code>, <code>passive</code>/<code>pull</code> terpasang, <code>lidDbMigrated</code> false, versi aplikasi ter-pin hadir — layout payload terverifikasi terhadap skema wire ter-pin;</li>
+<li>material signal dan app-state hasil migrasi koheren, dan rantai sertifikat terverifikasi terhadap rantai rig.</li>
+</ul>
+<p>Jadi: <b>bukan migrasi, bukan payload login, bukan kriptografi handshake.</b> Permukaan khusus-live yang tersisa adalah upgrade transport itu sendiri.</p>
+<h2>Akar masalah — HB-962 (HIGH)</h2>
+<p>Stack yang bekerja dan stack yang gagal berbeda pada tepat satu titik yang terlihat di wire sebelum byte protokol apa pun mengalir: header upgrade WebSocket.</p>
+<ul>
+<li>Lini sebelumnya meneruskan <code>Origin: https://web.whatsapp.com</code> ke client WebSocket-nya pada setiap koneksi. Gateway WA Web menolak upgrade untuk client yang tidak mengirimnya — penolakan terjadi <i>sebelum</i> handshake Noise, jadi login tidak pernah bisa mulai.</li>
+<li>Factory transport <b>bawaan v3 tidak mengirim header sama sekali</b>, transport memakai set header kosong sebagai bawaan, dan <code>ClientOptions</code> tidak menyediakan <b>knob headers</b> — hanya override <code>transportFactory</code> penuh. Setiap host yang memakai factory bawaan menabrak dinding yang sama.</li>
+<li>Setiap tes v3 berjalan melawan rig lokal yang tidak menegakkan header itu, jadi 2.400+ tes offline tidak dapat melihat cacat ini. Ini juga menjelaskan mengapa tidak ada percobaan live sebelumnya dengan library ini yang pernah selesai.</li>
+</ul>
+<p>Mekanismenya dibuktikan dengan reproduksi loopback: server WebSocket yang menegakkan aturan gateway menolak upgrade factory bawaan (permintaan tiba tanpa <code>Origin</code>; socket tidak pernah terbuka; tidak ada frame yang terkirim), dan menerima client yang sama begitu header hadir — setelah itu flight pertama (intro aliran + ClientHello) mengalir. Deterministik di pengulangan.</p>
+<h2>Perbaikannya</h2>
+<ul>
+<li>Factory transport bawaan kini mengirim <code>Origin: https://web.whatsapp.com</code> pada upgrade.</li>
+<li>Opsi client <code>headers</code> menggabungkan header host di atas bawaan wire itu (entri host menang atas bawaan bernama sama); <code>transportFactory</code> kustom tetap memiliki headernya sepenuhnya.</li>
+<li>Header dicatat sebagai fakta wire di audit string protokol library.</li>
+<li>Tes regresi <code>test/fix311-origin.test.mjs</code> menjalankan client asli melawan server loopback penegak Origin: factory bawaan lolos upgrade dan flight pertama mengalir; header host mencapai wire; override <code>Origin</code> host menang. Suite penuh sesudah perbaikan: <b>2.446 tes — 2.445 lulus</b>, satu kegagalan adalah flake timing yang dikenal dan lulus standalone.</li>
+</ul>
+<h2>Status &amp; apa yang masih belum terbukti</h2>
+<ul>
+<li>Perbaikan <b>sudah di pohon dan terbit di 3.0.11</b>; 3.0.10 tetap sebagaimana terbit — host di 3.0.10 dapat mengakali cacat ini hari ini dengan <code>transportFactory</code> kustom yang meneruskan header (adapter Tenka melakukan persis itu).</li>
+<li>Bot <b>tetap di 2.9.0</b>. Retry live terawasi adalah langkah berikutnya; hasilnya — berhasil atau kegagalan berikutnya — akan dicatat di halaman ini.</li>
+<li>Masih belum terbukti live: login yang selesai, perjalanan pulang-pergi pesan, dan field <code>issuerSerial</code> rantai sertifikat terhadap rantai server asli (utang verifikasi terdokumentasi — lihat <a href="/id/limitations">Keterbatasan</a>). Bila suatu retry gagal <i>selama</i> handshake alih-alih pada upgrade, pemeriksaan itulah tersangka berikutnya.</li>
+</ul>
+
+<nav class="pager"><a href="/id/troubleshooting">← Pemecahan Masalah</a><a href="/id/changelog">Catatan Perubahan →</a></nav>
+  </main>
+  <aside class="toc" aria-label="Di halaman ini">
+    <div class="toc-title">Di halaman ini</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.10</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

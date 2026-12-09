@@ -91,6 +91,7 @@
     <a href="/id/errors">Referensi Kode Error</a>
     <a href="/id/limitations">Keterbatasan &amp; Utang Teknis</a>
     <a href="/id/troubleshooting">Pemecahan Masalah</a>
+    <a href="/id/field-test">Uji Lapangan Live</a>
     <a href="/id/changelog">Catatan Perubahan</a>
     <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
     <a href="/id/llms.txt">llms.txt ↗</a>
@@ -100,7 +101,7 @@
 <h1 class="page">Keterbatasan &amp; Utang Teknis</h1>
 <p class="muted">Apa yang terbukti, apa yang terdefinisi-tetapi-belum-terverifikasi, dan apa yang belum dibangun. Tidak ada celah diam-diam.</p>
 <h2>Fakta utamanya</h2>
-<p><b>Koneksi live ke server WhatsApp asli belum pernah dilakukan dengan library ini.</b> Semuanya — urutan koneksi lengkap, pairing, kirim/terima terenkripsi, distribusi grup, migrasi tanpa pairing ulang — terbukti <b>offline</b> terhadap rig fake-server dan fixture golden milik library sendiri (442 tes). Pairing live pertama adalah tindakan maintainer sendiri, dan hingga itu terjadi, shape wire yang tercantum di bawah bersifat <i>didefinisikan-v3</i>: konsisten, teruji terhadap fixture, tetapi belum dikonfirmasi terhadap layanan produksi.</p>
+<p><b>Koneksi live ke server WhatsApp asli belum pernah dilakukan dengan library ini.</b> Semuanya — urutan koneksi lengkap, pairing, kirim/terima terenkripsi, distribusi grup, migrasi tanpa pairing ulang — terbukti <b>offline</b> terhadap rig fake-server dan fixture golden milik library sendiri (442 tes). Pairing live pertama adalah tindakan maintainer sendiri, dan hingga itu terjadi, shape wire yang tercantum di bawah bersifat <i>didefinisikan-v3</i>: konsisten, teruji terhadap fixture, tetapi belum dikonfirmasi terhadap layanan produksi. Percobaan live pertama — sesi produksi hasil migrasi, bukan pairing baru — dilakukan pada 9 Desember 2026 dan gagal pada upgrade WebSocket; catatan lengkapnya ada di halaman <a href="/id/field-test">Uji Lapangan Live</a>.</p>
 <h2>Shape yang belum terverifikasi di wire (didefinisikan-v3)</h2>
 <ul>
 <li><b>Shape iq unggah bundle pre-key</b> — stanza yang mengunggah bundle pre-key awal setelah registrasi didefinisikan-v3; penerimaan persisnya oleh server belum terverifikasi.</li>

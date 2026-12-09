@@ -2656,7 +2656,7 @@ URL: https://docsjs.aunucore.eu.cc/id/limitations
 
 ## Fakta utamanya
 
- Koneksi live ke server WhatsApp asli belum pernah dilakukan dengan library ini. Semuanya — urutan koneksi lengkap, pairing, kirim/terima terenkripsi, distribusi grup, migrasi tanpa pairing ulang — terbukti offline terhadap rig fake-server dan fixture golden milik library sendiri (442 tes). Pairing live pertama adalah tindakan maintainer sendiri, dan hingga itu terjadi, shape wire yang tercantum di bawah bersifat didefinisikan-v3 : konsisten, teruji terhadap fixture, tetapi belum dikonfirmasi terhadap layanan produksi. 
+ Koneksi live ke server WhatsApp asli belum pernah dilakukan dengan library ini. Semuanya — urutan koneksi lengkap, pairing, kirim/terima terenkripsi, distribusi grup, migrasi tanpa pairing ulang — terbukti offline terhadap rig fake-server dan fixture golden milik library sendiri (442 tes). Pairing live pertama adalah tindakan maintainer sendiri, dan hingga itu terjadi, shape wire yang tercantum di bawah bersifat didefinisikan-v3 : konsisten, teruji terhadap fixture, tetapi belum dikonfirmasi terhadap layanan produksi. Percobaan live pertama — sesi produksi hasil migrasi, bukan pairing baru — dilakukan pada 9 Desember 2026 dan gagal pada upgrade WebSocket; catatan lengkapnya ada di halaman Uji Lapangan Live . 
 
 ## Shape yang belum terverifikasi di wire (didefinisikan-v3)
 
@@ -2760,6 +2760,83 @@ URL: https://docsjs.aunucore.eu.cc/id/troubleshooting
 ## Alur kerja BlackBox
 
  Untuk apa pun yang tidak tercakup di atas: pasang BlackBoxRecorder ke bus client dan service, reproduksi, dan baca snapshot() . Anda mendapatkan shape event yang berurutan, ringkasan stanza, dan penanda redaksi — cukup untuk mendiagnosis bug urutan dan lifecycle tanpa pernah mencatat isi pesan atau kunci. Lihat Diagnostik BlackBox .
+
+
+---
+
+# Uji Lapangan Live
+
+URL: https://docsjs.aunucore.eu.cc/id/field-test
+
+# Uji Lapangan Live
+
+ Pertama kalinya v3 bertemu layanan asli — catatan lengkapnya, termasuk kegagalannya. 
+
+## Fakta utamanya
+
+ Hingga 9 Desember 2026, koneksi live ke server WhatsApp asli belum pernah dicoba dengan library ini (lihat Keterbatasan ). Pada hari itu percobaan pertama dilakukan — dan gagal . Bot tidak pernah terhubung. Halaman ini mencatat persis apa yang diuji, apa yang terjadi, apa yang disingkirkan, apa akar masalahnya, dan apa yang berubah karenanya. Tidak ada yang di sini direkonstruksi dari ingatan: setiap klaim di bawah berasal dari log yang tertangkap, reproduksi offline atas jalur live yang persis, atau probe khusus. 
+
+## Pengujiannya
+
+- Tanggal — 9 Desember 2026, ~14:31 (Asia/Jakarta).
+
+- Perangkat lunak — @aunucore/baileys 3.0.10 (rilis yang terbit), dijalankan lewat adapter kompatibilitas API klasik (berbentuk makeWASocket ) yang dibangun di atas client v3.
+
+- Host — bot WhatsApp produksi yang sebelumnya berjalan normal di lini mayor sebelumnya (2.9.0).
+
+- Sesi — sesi perangkat pendamping bot yang sudah ada, dikonversi dengan konverter migrasi bawaan library ( convertLegacyAuthState ) — tanpa pairing ulang. Catatan migrasi menunjukkan 812 pre-key, signed pre-key, dan data sesi / identitas / LID terbawa; berkas sesi legacy tidak pernah diubah, sehingga rollback tetap operasi tingkat berkas.
+
+- Gerbang offline dulu — suite adapter, fixture migrasi, dan pemuatan graf bot penuh (3.829 plugin / 8.421 perintah) semuanya lulus sebelum percobaan live. Setiap pemeriksaan offline hijau.
+
+## Apa yang terjadi live
+
+ Bot tidak pernah mencapai open . Lognya mengulang siklus tiga baris sekitar seratus kali — baca sesi, siapkan koneksi, terputus (kode 500), menyambung ulang — tanpa kode pairing, tanpa stack trace, tanpa error payload. Dua detail penting: 
+
+- “500” yang tercetak adalah artefak adapter , bukan kode server: pembungkusan error adapter membuang alasan putus yang sebenarnya sebelum bot dapat melihatnya (error polos yang dibungkus ulang oleh tipe error bot runtuh menjadi 500 bawaan). Adapter sejak itu diperbaiki agar menampilkan kode dan alasan yang sebenarnya — 401 asli akan tertutup dengan cara yang sama dan berputar selamanya alih-alih logout.
+
+- Bot di-rollback ke 2.9.0 dan langsung tersambung kembali dengan sesi legacy yang sama . Sesi dan jaringan sehat; kegagalan spesifik di jalur v3.
+
+## Apa yang disingkirkan
+
+ Jalur live yang persis dibangun ulang secara offline — store adapter, fixture sesi pendamping hasil migrasi, createClient asli — melawan responder Noise lokal: 
+
+- handshake selesai dan client mencapai registered ;
+
+- ClientPayload hasil dekripsi persis benar : username dan device diparsing dari me.id , passive / pull terpasang, lidDbMigrated false, versi aplikasi ter-pin hadir — layout payload terverifikasi terhadap skema wire ter-pin;
+
+- material signal dan app-state hasil migrasi koheren, dan rantai sertifikat terverifikasi terhadap rantai rig.
+
+ Jadi: bukan migrasi, bukan payload login, bukan kriptografi handshake. Permukaan khusus-live yang tersisa adalah upgrade transport itu sendiri. 
+
+## Akar masalah — HB-962 (HIGH)
+
+ Stack yang bekerja dan stack yang gagal berbeda pada tepat satu titik yang terlihat di wire sebelum byte protokol apa pun mengalir: header upgrade WebSocket. 
+
+- Lini sebelumnya meneruskan Origin: https://web.whatsapp.com ke client WebSocket-nya pada setiap koneksi. Gateway WA Web menolak upgrade untuk client yang tidak mengirimnya — penolakan terjadi sebelum handshake Noise, jadi login tidak pernah bisa mulai.
+
+- Factory transport bawaan v3 tidak mengirim header sama sekali , transport memakai set header kosong sebagai bawaan, dan ClientOptions tidak menyediakan knob headers — hanya override transportFactory penuh. Setiap host yang memakai factory bawaan menabrak dinding yang sama.
+
+- Setiap tes v3 berjalan melawan rig lokal yang tidak menegakkan header itu, jadi 2.400+ tes offline tidak dapat melihat cacat ini. Ini juga menjelaskan mengapa tidak ada percobaan live sebelumnya dengan library ini yang pernah selesai.
+
+ Mekanismenya dibuktikan dengan reproduksi loopback: server WebSocket yang menegakkan aturan gateway menolak upgrade factory bawaan (permintaan tiba tanpa Origin ; socket tidak pernah terbuka; tidak ada frame yang terkirim), dan menerima client yang sama begitu header hadir — setelah itu flight pertama (intro aliran + ClientHello) mengalir. Deterministik di pengulangan. 
+
+## Perbaikannya
+
+- Factory transport bawaan kini mengirim Origin: https://web.whatsapp.com pada upgrade.
+
+- Opsi client headers menggabungkan header host di atas bawaan wire itu (entri host menang atas bawaan bernama sama); transportFactory kustom tetap memiliki headernya sepenuhnya.
+
+- Header dicatat sebagai fakta wire di audit string protokol library.
+
+- Tes regresi test/fix311-origin.test.mjs menjalankan client asli melawan server loopback penegak Origin: factory bawaan lolos upgrade dan flight pertama mengalir; header host mencapai wire; override Origin host menang. Suite penuh sesudah perbaikan: 2.446 tes — 2.445 lulus , satu kegagalan adalah flake timing yang dikenal dan lulus standalone.
+
+## Status & apa yang masih belum terbukti
+
+- Perbaikan sudah di pohon dan terbit di 3.0.11 ; 3.0.10 tetap sebagaimana terbit — host di 3.0.10 dapat mengakali cacat ini hari ini dengan transportFactory kustom yang meneruskan header (adapter Tenka melakukan persis itu).
+
+- Bot tetap di 2.9.0 . Retry live terawasi adalah langkah berikutnya; hasilnya — berhasil atau kegagalan berikutnya — akan dicatat di halaman ini.
+
+- Masih belum terbukti live: login yang selesai, perjalanan pulang-pergi pesan, dan field issuerSerial rantai sertifikat terhadap rantai server asli (utang verifikasi terdokumentasi — lihat Keterbatasan ). Bila suatu retry gagal selama handshake alih-alih pada upgrade, pemeriksaan itulah tersangka berikutnya.
 
 
 ---

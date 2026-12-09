@@ -91,6 +91,7 @@
     <a href="/errors">Error Codes Reference</a>
     <a href="/limitations">Honest Limitations &amp; Debts</a>
     <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/field-test">Live Field Test</a>
     <a href="/changelog">Changelog</a>
     <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
     <a href="/llms.txt">llms.txt ↗</a>
@@ -100,7 +101,7 @@
 <h1 class="page">Limitations &amp; Honest Debts</h1>
 <p class="muted">What is proven, what is defined-but-unverified, and what is not built. No silent gaps.</p>
 <h2>The headline fact</h2>
-<p><b>A live connection to the real WhatsApp servers has never been made with this library.</b> Everything — the full connect sequence, pairing, encrypted send/receive, group distribution, migration without re-pairing — is proven <b>offline</b> against the library's own fake-server rig and golden fixtures (442 tests). The first live pairing is the maintainer's own action, and until it happens, the wire shapes listed below are <i>v3-defined</i>: consistent, tested against fixtures, but not confirmed against the production service.</p>
+<p><b>A live connection to the real WhatsApp servers has never been made with this library.</b> Everything — the full connect sequence, pairing, encrypted send/receive, group distribution, migration without re-pairing — is proven <b>offline</b> against the library's own fake-server rig and golden fixtures (442 tests). The first live pairing is the maintainer's own action, and until it happens, the wire shapes listed below are <i>v3-defined</i>: consistent, tested against fixtures, but not confirmed against the production service. The first live attempt — a migrated production session rather than a fresh pairing — was made on 9 December 2026 and failed at the WebSocket upgrade; the complete record is on the <a href="/field-test">Live Field Test</a> page.</p>
 <h2>Wire-unverified shapes (v3-defined)</h2>
 <ul>
 <li><b>Pre-key bundle upload iq shape</b> — the stanza that uploads the initial pre-key bundle after registration is v3-defined; its exact server acceptance is unverified.</li>

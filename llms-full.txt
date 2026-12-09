@@ -2656,7 +2656,7 @@ URL: https://docsjs.aunucore.eu.cc/limitations
 
 ## The headline fact
 
- A live connection to the real WhatsApp servers has never been made with this library. Everything — the full connect sequence, pairing, encrypted send/receive, group distribution, migration without re-pairing — is proven offline against the library's own fake-server rig and golden fixtures (442 tests). The first live pairing is the maintainer's own action, and until it happens, the wire shapes listed below are v3-defined : consistent, tested against fixtures, but not confirmed against the production service. 
+ A live connection to the real WhatsApp servers has never been made with this library. Everything — the full connect sequence, pairing, encrypted send/receive, group distribution, migration without re-pairing — is proven offline against the library's own fake-server rig and golden fixtures (442 tests). The first live pairing is the maintainer's own action, and until it happens, the wire shapes listed below are v3-defined : consistent, tested against fixtures, but not confirmed against the production service. The first live attempt — a migrated production session rather than a fresh pairing — was made on 9 December 2026 and failed at the WebSocket upgrade; the complete record is on the Live Field Test page. 
 
 ## Wire-unverified shapes (v3-defined)
 
@@ -2760,6 +2760,83 @@ URL: https://docsjs.aunucore.eu.cc/troubleshooting
 ## The BlackBox workflow
 
  For anything not covered above: attach a BlackBoxRecorder to the client and service buses, reproduce, and read snapshot() . You get the ordered event shapes, stanza summaries and redaction markers — enough to diagnose ordering and lifecycle bugs without ever logging a message body or a key. See BlackBox Diagnostics .
+
+
+---
+
+# Live Field Test
+
+URL: https://docsjs.aunucore.eu.cc/field-test
+
+# Live Field Test
+
+ The first time v3 met the real service — the complete record, including the failure. 
+
+## The headline fact
+
+ Until 9 December 2026, no live connection to the real WhatsApp servers had ever been attempted with this library (see Limitations ). On that day the first attempt was made — and it failed . The bot never connected. This page records exactly what was tested, what happened, what was ruled out, what the root cause turned out to be, and what changed because of it. Nothing here is reconstructed from memory: every claim below comes from the captured log, an offline reproduction of the exact live path, or a dedicated probe. 
+
+## The test
+
+- Date — 9 December 2026, ~14:31 (Asia/Jakarta).
+
+- Software — @aunucore/baileys 3.0.10 (the published release), driven through a classic-API compatibility adapter ( makeWASocket -shaped) built over the v3 client.
+
+- Host — a production WhatsApp bot that had been running normally on the previous major line (2.9.0).
+
+- Session — the bot's existing companion-device session, converted with the library's own migration converter ( convertLegacyAuthState ) — no re-pairing. The migration record shows 812 pre-keys, the signed pre-key, and the session / identity / LID data carried over; the legacy session files were never modified, so rollback stayed a file-level operation.
+
+- Offline gates first — the adapter suites, the migration fixtures and a full bot graph load (3,829 plugins / 8,421 commands) all passed before the live attempt. Every offline check was green.
+
+## What happened live
+
+ The bot never reached open . Its log repeated a three-line cycle about a hundred times — read the session, prepare the connection, disconnected (code 500), reconnecting — with no pairing code, no stack trace and no payload error. Two details matter: 
+
+- The printed “500” was an artifact of the adapter , not a server code: the adapter's error wrapping discarded the real disconnect reason before the bot could see it (a plain error re-wrapped by the bot's error type collapses to the default 500). The adapter has since been fixed to surface the true code and reason — a real 401 would have been masked the same way and looped forever instead of logging out.
+
+- The bot was rolled back to 2.9.0 and reconnected immediately on the same legacy session . The session and the network were healthy; the failure was specific to the v3 path.
+
+## What was ruled out
+
+ The exact live path was rebuilt offline — adapter store, migrated companion-session fixture, the real createClient — against a local Noise responder: 
+
+- the handshake completes and the client reaches registered ;
+
+- the decrypted ClientPayload is exactly right : username and device parsed from me.id , passive / pull set, lidDbMigrated false, the pinned app version present — the payload layout verified against the pinned wire schema;
+
+- the migrated signal and app-state material is coherent, and the certificate chain verifies against the rig chain.
+
+ So: not the migration, not the login payload, not the handshake cryptography. The remaining live-only surface was the transport upgrade itself. 
+
+## The root cause — HB-962 (HIGH)
+
+ The working stack and the failing stack differ at exactly one wire-visible point before any protocol bytes flow: the WebSocket upgrade headers. 
+
+- The previous line passes Origin: https://web.whatsapp.com to its WebSocket client on every connect. The WA Web gateway refuses the upgrade for clients that do not send it — the refusal happens before the Noise handshake, so no login can ever start.
+
+- v3's default transport factory sent no headers at all , the transport defaulted to an empty header set, and ClientOptions offered no headers knob — only a full transportFactory override. Any host using the default factory hit the same wall.
+
+- Every v3 test runs against a local rig that does not enforce the header, so 2,400+ offline tests could not see the defect. It also explains why no earlier live attempt with this library ever completed.
+
+ The mechanism was proven with a loopback reproduction: a WebSocket server enforcing the gateway's rule refuses the default factory's upgrade (the request arrives with no Origin ; the socket never opens; no frame is ever sent), and accepts the same client once the header is present — after which the first flight (stream intro + ClientHello) flows. Deterministic across repeated runs. 
+
+## The fix
+
+- The default transport factory now sends Origin: https://web.whatsapp.com on the upgrade.
+
+- A headers client option merges host headers over that wire default (a host entry wins over the default of the same name); a custom transportFactory still owns its headers entirely.
+
+- The header is recorded as a wire fact in the library's protocol-strings audit.
+
+- Regression test test/fix311-origin.test.mjs drives the real client against an Origin-enforcing loopback server: the default factory passes the upgrade and the first flight flows; host headers reach the wire; a host Origin override wins. Full suite after the fix: 2,446 tests — 2,445 passing , the one failure a known timing flake that passes standalone.
+
+## Status & what is still unproven
+
+- The fix is in the tree and ships in 3.0.11 ; 3.0.10 remains as published — hosts on 3.0.10 can work around the defect today with a custom transportFactory that passes the header (the Tenka adapter does exactly this).
+
+- The bot remains on 2.9.0 . A supervised live retry is the next step; its outcome — success or the next failure — will be recorded on this page.
+
+- Still unproven live: a completed login, a message round-trip, and the certificate chain's issuerSerial field against the real server chain (a documented verification debt — see Limitations ). If a retry ever fails during the handshake rather than at the upgrade, that check is the next suspect.
 
 
 ---

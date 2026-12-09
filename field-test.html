@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<title>Live Field Test — @aunucore/baileys Docs</title>
+<meta name="description" content="The first real-connection attempt of @aunucore/baileys v3 (9 December 2026): what was tested, what happened live, the root cause (HB-962), the fix, and what still has to be proven against the production service." />
+<link rel="canonical" href="https://docsjs.aunucore.eu.cc/field-test" />
+<meta property="og:title" content="@aunucore/baileys Docs — Live Field Test" />
+<meta property="og:description" content="The first real-connection attempt of @aunucore/baileys v3 (9 December 2026): what was tested, what happened live, the root cause (HB-962), the fix, and what still has to be proven against the production service." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://docsjs.aunucore.eu.cc/field-test" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+.lang-switch{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.lang-switch a{color:var(--muted);padding:2px 8px;border:1px solid var(--line-strong);border-radius:999px;line-height:1.5}
+.lang-switch a:hover{color:var(--text);text-decoration:none}
+.lang-switch a.active{color:var(--text);background:var(--accent-soft);border-color:var(--indigo)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="/"><span class="logo-badge">A</span><span class="logo-text">@aunucore/baileys<small>Documentation — v3</small></span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="nav-search" type="search" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" />
+      <kbd class="search-kbd">⌘K</kbd>
+    </div>
+    <nav class="top-links">
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.10</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
+      <a class="hide-m" href="/changelog">Changelog</a>
+      <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/field-test" aria-current="true">EN</a><a href="/id/field-test" hreflang="id">ID</a></span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark / light theme" title="Toggle dark / light theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Guide</h4>
+    <a href="/">Overview</a>
+    <a href="/getting-started">Getting Started</a>
+    <a href="/connection">Connection &amp; Pairing</a>
+    <a href="/client">The Client Facade</a>
+    <a href="/configuration">Client Options</a>
+    <a href="/service-config">Service Configuration</a>
+    <a href="/messages">Sending &amp; Receiving Messages</a>
+    <a href="/events">Events Reference</a>
+    <h4>Content Types</h4>
+    <a href="/content-types">Content Overview &amp; Rules</a>
+    <a href="/content-media">Media Shapes</a>
+    <a href="/content-structured">Structured Shapes</a>
+    <a href="/content-rich">Rich &amp; Interactive Shapes</a>
+    <a href="/content-operations">Replies, Wrappers &amp; Operations</a>
+    <h4>Services</h4>
+    <a href="/groups">Groups</a>
+    <a href="/chats">Chats</a>
+    <a href="/contacts">Contacts &amp; Blocklist</a>
+    <a href="/presence-privacy">Presence &amp; Privacy</a>
+    <a href="/newsletters">Newsletters</a>
+    <a href="/business">Business &amp; Catalog</a>
+    <a href="/calls">Calls &amp; Anti-Tele Guard</a>
+    <a href="/media">Media Pipeline</a>
+    <a href="/app-state">App-State Sync</a>
+    <a href="/polls">Polls</a>
+    <a href="/notifications">Notifications</a>
+    <a href="/services">Service Host &amp; Composition</a>
+    <a href="/unsupported">Not-Yet-Implemented Surfaces</a>
+    <h4>Subsystems</h4>
+    <a href="/blackbox">BlackBox Diagnostics</a>
+    <a href="/prewarm">Prewarm</a>
+    <a href="/identity">Identity &amp; LID Addressing</a>
+    <a href="/migration">Migration Guide</a>
+    <h4>Kernel Layers</h4>
+    <a href="/signal">Signal Provider</a>
+    <a href="/session">Session &amp; Pairing Kernel</a>
+    <a href="/codec">Binary Node Codec</a>
+    <a href="/transport">Transport</a>
+    <a href="/bus-store">Typed Bus &amp; Bounded Store</a>
+    <h4>Reference</h4>
+    <a href="/api-reference">API Reference — Exports Index</a>
+    <a href="/errors">Error Codes Reference</a>
+    <a href="/limitations">Honest Limitations &amp; Debts</a>
+    <a href="/troubleshooting">Troubleshooting</a>
+    <a href="/field-test">Live Field Test</a>
+    <a href="/changelog">Changelog</a>
+    <a href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm package ↗</a>
+    <a href="/llms.txt">llms.txt ↗</a>
+    <a href="/llms-full.txt">llms-full.txt ↗</a>
+  </aside>
+  <main>
+<h1 class="page">Live Field Test</h1>
+<p class="muted">The first time v3 met the real service — the complete record, including the failure.</p>
+<h2>The headline fact</h2>
+<p>Until 9 December 2026, no live connection to the real WhatsApp servers had ever been attempted with this library (see <a href="/limitations">Limitations</a>). On that day the first attempt was made — <b>and it failed</b>. The bot never connected. This page records exactly what was tested, what happened, what was ruled out, what the root cause turned out to be, and what changed because of it. Nothing here is reconstructed from memory: every claim below comes from the captured log, an offline reproduction of the exact live path, or a dedicated probe.</p>
+<h2>The test</h2>
+<ul>
+<li><b>Date</b> — 9 December 2026, ~14:31 (Asia/Jakarta).</li>
+<li><b>Software</b> — <code>@aunucore/baileys</code> <b>3.0.10</b> (the published release), driven through a classic-API compatibility adapter (<code>makeWASocket</code>-shaped) built over the v3 client.</li>
+<li><b>Host</b> — a production WhatsApp bot that had been running normally on the previous major line (2.9.0).</li>
+<li><b>Session</b> — the bot's existing companion-device session, converted with the library's own migration converter (<code>convertLegacyAuthState</code>) — no re-pairing. The migration record shows 812 pre-keys, the signed pre-key, and the session / identity / LID data carried over; the legacy session files were never modified, so rollback stayed a file-level operation.</li>
+<li><b>Offline gates first</b> — the adapter suites, the migration fixtures and a full bot graph load (3,829 plugins / 8,421 commands) all passed before the live attempt. Every offline check was green.</li>
+</ul>
+<h2>What happened live</h2>
+<p>The bot never reached <code>open</code>. Its log repeated a three-line cycle about a hundred times — <i>read the session, prepare the connection, disconnected (code 500), reconnecting</i> — with no pairing code, no stack trace and no payload error. Two details matter:</p>
+<ul>
+<li>The printed <b>“500” was an artifact of the adapter</b>, not a server code: the adapter's error wrapping discarded the real disconnect reason before the bot could see it (a plain error re-wrapped by the bot's error type collapses to the default 500). The adapter has since been fixed to surface the true code and reason — a real 401 would have been masked the same way and looped forever instead of logging out.</li>
+<li>The bot was <b>rolled back to 2.9.0 and reconnected immediately on the same legacy session</b>. The session and the network were healthy; the failure was specific to the v3 path.</li>
+</ul>
+<h2>What was ruled out</h2>
+<p>The exact live path was rebuilt offline — adapter store, migrated companion-session fixture, the real <code>createClient</code> — against a local Noise responder:</p>
+<ul>
+<li>the handshake completes and the client reaches <code>registered</code>;</li>
+<li>the decrypted <b>ClientPayload is exactly right</b>: username and device parsed from <code>me.id</code>, <code>passive</code>/<code>pull</code> set, <code>lidDbMigrated</code> false, the pinned app version present — the payload layout verified against the pinned wire schema;</li>
+<li>the migrated signal and app-state material is coherent, and the certificate chain verifies against the rig chain.</li>
+</ul>
+<p>So: <b>not the migration, not the login payload, not the handshake cryptography.</b> The remaining live-only surface was the transport upgrade itself.</p>
+<h2>The root cause — HB-962 (HIGH)</h2>
+<p>The working stack and the failing stack differ at exactly one wire-visible point before any protocol bytes flow: the WebSocket upgrade headers.</p>
+<ul>
+<li>The previous line passes <code>Origin: https://web.whatsapp.com</code> to its WebSocket client on every connect. The WA Web gateway refuses the upgrade for clients that do not send it — the refusal happens <i>before</i> the Noise handshake, so no login can ever start.</li>
+<li>v3's <b>default transport factory sent no headers at all</b>, the transport defaulted to an empty header set, and <code>ClientOptions</code> offered <b>no headers knob</b> — only a full <code>transportFactory</code> override. Any host using the default factory hit the same wall.</li>
+<li>Every v3 test runs against a local rig that does not enforce the header, so 2,400+ offline tests could not see the defect. It also explains why no earlier live attempt with this library ever completed.</li>
+</ul>
+<p>The mechanism was proven with a loopback reproduction: a WebSocket server enforcing the gateway's rule refuses the default factory's upgrade (the request arrives with no <code>Origin</code>; the socket never opens; no frame is ever sent), and accepts the same client once the header is present — after which the first flight (stream intro + ClientHello) flows. Deterministic across repeated runs.</p>
+<h2>The fix</h2>
+<ul>
+<li>The default transport factory now sends <code>Origin: https://web.whatsapp.com</code> on the upgrade.</li>
+<li>A <code>headers</code> client option merges host headers over that wire default (a host entry wins over the default of the same name); a custom <code>transportFactory</code> still owns its headers entirely.</li>
+<li>The header is recorded as a wire fact in the library's protocol-strings audit.</li>
+<li>Regression test <code>test/fix311-origin.test.mjs</code> drives the real client against an Origin-enforcing loopback server: the default factory passes the upgrade and the first flight flows; host headers reach the wire; a host <code>Origin</code> override wins. Full suite after the fix: <b>2,446 tests — 2,445 passing</b>, the one failure a known timing flake that passes standalone.</li>
+</ul>
+<h2>Status &amp; what is still unproven</h2>
+<ul>
+<li>The fix is <b>in the tree and ships in 3.0.11</b>; 3.0.10 remains as published — hosts on 3.0.10 can work around the defect today with a custom <code>transportFactory</code> that passes the header (the Tenka adapter does exactly this).</li>
+<li>The bot <b>remains on 2.9.0</b>. A supervised live retry is the next step; its outcome — success or the next failure — will be recorded on this page.</li>
+<li>Still unproven live: a completed login, a message round-trip, and the certificate chain's <code>issuerSerial</code> field against the real server chain (a documented verification debt — see <a href="/limitations">Limitations</a>). If a retry ever fails <i>during</i> the handshake rather than at the upgrade, that check is the next suspect.</li>
+</ul>
+
+<nav class="pager"><a href="/troubleshooting">← Troubleshooting</a><a href="/changelog">Changelog →</a></nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+    <div class="toc-title">On this page</div>
+    <nav class="toc-nav"></nav>
+  </aside>
+</div>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.10</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>
