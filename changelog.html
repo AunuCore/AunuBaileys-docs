@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.10</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.11</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -100,6 +100,15 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3011">
+<h2><span class="ver-chip">3.0.11</span> 3.0.11 — Fix Release</h2>
+<p>A focused fix release: the default WebSocket transport now sends the <code>Origin</code> header the WA Web gateway requires, so a client built with the stock factory can actually connect. It also ships the <code>headers</code> knob on <code>ClientOptions</code> for host-supplied headers.</p>
+<h3>Fixes</h3>
+<ul>
+<li>HB-962 (HIGH): the default transport factory sends <code>Origin: https://web.whatsapp.com</code> on the upgrade request; without it the gateway rejects the upgrade and no host could connect through the standard path. Found by the first live field test (9 December 2026) and proven against an Origin-enforcing loopback server.</li>
+</ul>
+<p>Proven offline end-to-end (2,446 tests against the library's own rigs and golden fixtures, 2,445 passing in the verified publish-copy run; the single failure is the known HB-542 wall-clock timing flake that only trips under heavy machine load).</p>
+</div>
 <div class="ver-block" id="v3010">
 <h2><span class="ver-chip">3.0.10</span> 3.0.10 — Maintenance Release</h2>
 <p>The full post-3.0.9 verified maintenance queue: 122 findings across the Signal mirror, session loading, messages, client and pairing, media, groups and chats, business, contacts, privacy and the kernel services. This release also ships the one queue item 3.0.9 missed: the group sender-key iteration guard (HB-751 addendum 2), re-queued after 3.0.9 shipped 68 of its 69 named items.</p>
@@ -315,7 +324,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.10</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.11</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

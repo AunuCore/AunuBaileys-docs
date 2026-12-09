@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.10)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.11)
 
 
 ---
@@ -2832,7 +2832,7 @@ URL: https://docsjs.aunucore.eu.cc/id/field-test
 
 ## Status & apa yang masih belum terbukti
 
-- Perbaikan sudah di pohon dan terbit di 3.0.11 ; 3.0.10 tetap sebagaimana terbit — host di 3.0.10 dapat mengakali cacat ini hari ini dengan transportFactory kustom yang meneruskan header (adapter Tenka melakukan persis itu).
+- Perbaikan sudah terbit di 3.0.11 (9 Desember 2026); 3.0.10 tetap sebagaimana terbit — host di 3.0.10 dapat mengakali cacat ini hari ini dengan transportFactory kustom yang meneruskan header (adapter Tenka melakukan persis itu).
 
 - Bot tetap di 2.9.0 . Retry live terawasi adalah langkah berikutnya; hasilnya — berhasil atau kegagalan berikutnya — akan dicatat di halaman ini.
 
@@ -2848,6 +2848,16 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.11 3.0.11 — Rilis Perbaikan
+
+ Rilis perbaikan yang terfokus: transport WebSocket bawaan kini mengirim header Origin yang diwajibkan gateway WA Web, sehingga klien yang dibangun dengan factory standar benar-benar bisa terhubung. Rilis ini juga membawa knob headers di ClientOptions untuk header dari host. 
+
+### Perbaikan
+
+- HB-962 (HIGH): factory transport bawaan mengirim Origin: https://web.whatsapp.com pada permintaan upgrade; tanpa header itu gateway menolak upgrade dan tidak ada host yang bisa terhubung lewat jalur standar. Ditemukan lewat uji lapangan live pertama (9 Desember 2026) dan dibuktikan terhadap server loopback penegak Origin.
+
+ Terbukti offline ujung-ke-ujung (2.446 tes terhadap rig dan fixture emas milik library sendiri, 2.445 lulus dalam run salinan publish yang terverifikasi; satu-satunya kegagalan adalah flake timing HB-542 yang dikenal dan hanya muncul di bawah beban mesin berat). 
 
 ## 3.0.10 3.0.10 — Rilis Pemeliharaan
 

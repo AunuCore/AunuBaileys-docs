@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.10)
+# @aunucore/baileys — complete documentation (v3.0.11)
 
 
 ---
@@ -2832,7 +2832,7 @@ URL: https://docsjs.aunucore.eu.cc/field-test
 
 ## Status & what is still unproven
 
-- The fix is in the tree and ships in 3.0.11 ; 3.0.10 remains as published — hosts on 3.0.10 can work around the defect today with a custom transportFactory that passes the header (the Tenka adapter does exactly this).
+- The fix is shipped in 3.0.11 (9 December 2026); 3.0.10 remains as published — hosts on 3.0.10 can work around the defect today with a custom transportFactory that passes the header (the Tenka adapter does exactly this).
 
 - The bot remains on 2.9.0 . A supervised live retry is the next step; its outcome — success or the next failure — will be recorded on this page.
 
@@ -2848,6 +2848,16 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.11 3.0.11 — Fix Release
+
+ A focused fix release: the default WebSocket transport now sends the Origin header the WA Web gateway requires, so a client built with the stock factory can actually connect. It also ships the headers knob on ClientOptions for host-supplied headers. 
+
+### Fixes
+
+- HB-962 (HIGH): the default transport factory sends Origin: https://web.whatsapp.com on the upgrade request; without it the gateway rejects the upgrade and no host could connect through the standard path. Found by the first live field test (9 December 2026) and proven against an Origin-enforcing loopback server.
+
+ Proven offline end-to-end (2,446 tests against the library's own rigs and golden fixtures, 2,445 passing in the verified publish-copy run; the single failure is the known HB-542 wall-clock timing flake that only trips under heavy machine load). 
 
 ## 3.0.10 3.0.10 — Maintenance Release
 
