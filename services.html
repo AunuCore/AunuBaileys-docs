@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Service Host &amp; Composition — @aunucore/baileys Docs</title>
-<meta name="description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers and the ClientEventBridge." />
+<meta name="description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers, the ClientEventBridge, the CommunitiesService and the SessionWatchdogService." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/services" />
 <meta property="og:title" content="@aunucore/baileys Docs — Service Host &amp; Composition" />
-<meta property="og:description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers and the ClientEventBridge." />
+<meta property="og:description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers, the ClientEventBridge, the CommunitiesService and the SessionWatchdogService." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/services" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.11</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/services" aria-current="true">EN</a><a href="/id/services" hreflang="id">ID</a></span>
@@ -142,6 +142,52 @@
 </table>
 <h2>ClientEventBridge</h2>
 <p><code>ClientEventBridge</code> connects the client's lifecycle bus to the service bus: it forwards the client facts that have service-map names (<code>connection.update</code>, <code>creds.update</code>). Disposing the bridge removes exactly its own subscriptions — three listeners, zero left behind.</p>
+<h2>CommunitiesService (new in 3.0.12)</h2>
+<p>The full community surface — all 23 operations that earlier versions declared as <code>service/unsupported</code> — implemented over the native <code>w:g2</code> stanza surface, on <code>IqClient</code> like the group service. <code>CommunitiesService</code> is a <code>DomainService</code> (name: <code>communities</code>), constructed with the session port and an optional service bus (<code>new CommunitiesService(port, bus?)</code>). Inputs are validated at the boundary and malformed responses fail with structured <code>communities/*</code> errors — never fabricated results. The community node parser is exported as <code>parseCommunityNode</code>.</p>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>communityMetadata</code></td><td><code>communityMetadata(jid: string): Promise&lt;CommunityMetadata&gt;</code></td><td>Fetch and parse a community's metadata</td></tr>
+<tr><td><code>communityCreate</code></td><td><code>communityCreate(subject: string, body?: string): Promise&lt;GroupMetadata | null&gt;</code></td><td>Create a community</td></tr>
+<tr><td><code>communityCreateGroup</code></td><td><code>communityCreateGroup(subject: string, participants: string[], parentCommunityJid: string): Promise&lt;GroupMetadata | null&gt;</code></td><td>Create a group inside a community</td></tr>
+<tr><td><code>communityLinkGroup</code></td><td><code>communityLinkGroup(groupJid: string, communityJid: string): Promise&lt;void&gt;</code></td><td>Link an existing group into a community</td></tr>
+<tr><td><code>communityUnlinkGroup</code></td><td><code>communityUnlinkGroup(groupJid: string, communityJid: string): Promise&lt;void&gt;</code></td><td>Remove a group from a community</td></tr>
+<tr><td><code>communityFetchLinkedGroups</code></td><td><code>communityFetchLinkedGroups(jid: string): Promise&lt;CommunityLinkedGroupsResult&gt;</code></td><td>List the groups linked to a community (and whether the jid is itself a community)</td></tr>
+<tr><td><code>communityFetchAllParticipating</code></td><td><code>communityFetchAllParticipating(): Promise&lt;Record&lt;string, CommunityMetadata&gt;&gt;</code></td><td>Metadata of every community the account participates in</td></tr>
+<tr><td><code>communityParticipantsUpdate</code></td><td><code>communityParticipantsUpdate(jid: string, participants: string[], action: ParticipantAction): Promise&lt;ParticipantOutcome[]&gt;</code></td><td>Add or remove community participants, one outcome per participant</td></tr>
+<tr><td><code>communityRequestParticipantsList</code></td><td><code>communityRequestParticipantsList(jid: string): Promise&lt;Record&lt;string, string&gt;[]&gt;</code></td><td>List the pending join requests of a community</td></tr>
+<tr><td><code>communityRequestParticipantsUpdate</code></td><td><code>communityRequestParticipantsUpdate(jid: string, participants: string[], action: CommunityRequestAction): Promise&lt;ParticipantOutcome[]&gt;</code></td><td>Approve or reject pending join requests</td></tr>
+<tr><td><code>communityAcceptInvite</code></td><td><code>communityAcceptInvite(code: string): Promise&lt;string&gt;</code></td><td>Join a community by invite code; resolves with the community jid</td></tr>
+<tr><td><code>communityAcceptInviteV4</code></td><td><code>communityAcceptInviteV4(key: CommunityInviteKeyInput, inviteMessage: CommunityInviteMessageInput): Promise&lt;string&gt;</code></td><td>Join a community from a v4 invite message</td></tr>
+<tr><td><code>communityGetInviteInfo</code></td><td><code>communityGetInviteInfo(code: string): Promise&lt;CommunityMetadata&gt;</code></td><td>Fetch the metadata of the community an invite code points to, without joining</td></tr>
+<tr><td><code>communityInviteCode</code></td><td><code>communityInviteCode(jid: string): Promise&lt;string&gt;</code></td><td>Get the community's current invite code</td></tr>
+<tr><td><code>communityRevokeInvite</code></td><td><code>communityRevokeInvite(jid: string): Promise&lt;string&gt;</code></td><td>Revoke the invite code and return the new one</td></tr>
+<tr><td><code>communityRevokeInviteV4</code></td><td><code>communityRevokeInviteV4(communityJid: string, invitedJid: string): Promise&lt;true&gt;</code></td><td>Revoke a v4 invite addressed to one invitee</td></tr>
+<tr><td><code>communityLeave</code></td><td><code>communityLeave(id: string): Promise&lt;void&gt;</code></td><td>Leave a community</td></tr>
+<tr><td><code>communityUpdateSubject</code></td><td><code>communityUpdateSubject(jid: string, subject: string): Promise&lt;void&gt;</code></td><td>Change a community's subject</td></tr>
+<tr><td><code>communityUpdateDescription</code></td><td><code>communityUpdateDescription(jid: string, description?: string): Promise&lt;string&gt;</code></td><td>Change (or clear) a community's description; resolves with the new description id</td></tr>
+<tr><td><code>communityToggleEphemeral</code></td><td><code>communityToggleEphemeral(jid: string, expiration: number): Promise&lt;void&gt;</code></td><td>Toggle disappearing messages for the community</td></tr>
+<tr><td><code>communitySettingUpdate</code></td><td><code>communitySettingUpdate(jid: string, setting: CommunitySetting): Promise&lt;void&gt;</code></td><td>Update a community setting</td></tr>
+<tr><td><code>communityMemberAddMode</code></td><td><code>communityMemberAddMode(jid: string, mode: CommunityMemberAddMode): Promise&lt;void&gt;</code></td><td>Set who may add members to the community</td></tr>
+<tr><td><code>communityJoinApprovalMode</code></td><td><code>communityJoinApprovalMode(jid: string, mode: CommunityJoinApprovalState): Promise&lt;void&gt;</code></td><td>Set whether joining the community requires admin approval</td></tr>
+</table>
+<h2>SessionWatchdogService (new in 3.0.12)</h2>
+<p>A session can look alive while being deaf: the transport is still connected (and, when the host supplies a health probe, still healthy) yet no inbound traffic has arrived for a long time. <code>SessionWatchdogService</code> watches for exactly that state and <b>only reports it</b> — it emits <code>session.watchdog</code> on the service bus and leaves every recovery decision (reconnect, resync, nothing) to the host; it never reconnects, sends or ends anything itself. One episode reports once; the episode re-arms when real inbound traffic arrives (<code>markInbound()</code>), which also closes a fired episode with a single <code>recovered</code> report. It is also reachable through the <code>sessionWatchdog</code> client configuration option (see <a href="/service-config">Service Configuration</a>). Options (<code>SessionWatchdogOptions</code>):</p>
+<table>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>bus</code></td><td>— (required)</td><td>The service bus the reports are emitted on</td></tr>
+<tr><td><code>quietAfterMs</code></td><td>10 minutes</td><td>Silence after which a connected, healthy session is reported deaf</td></tr>
+<tr><td><code>checkIntervalMs</code></td><td>30 seconds</td><td>Interval between automatic checks while started</td></tr>
+<tr><td><code>isConnected</code></td><td>always true</td><td>Host probe: is the transport currently connected? A disconnected session is never reported deaf</td></tr>
+<tr><td><code>isHealthy</code></td><td>always true</td><td>Host probe: is the session currently healthy? A throwing probe counts as not usable, never as evidence</td></tr>
+<tr><td><code>now</code></td><td><code>Date.now</code></td><td>Clock override for tests</td></tr>
+</table><table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Begin the periodic checks</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Stop the checks and release the timer</td></tr>
+<tr><td><code>markInbound</code></td><td><code>markInbound(): void</code></td><td>Record inbound traffic: re-arms the episode, and closes a fired one with a <code>recovered</code> report</td></tr>
+<tr><td><code>checkNow</code></td><td><code>checkNow(): boolean</code></td><td>Run one check immediately; true when this check fired the deaf report</td></tr>
+<tr><td><code>getState</code></td><td><code>getState(): SessionWatchdogState</code></td><td>Current state: <code>{ lastInboundAt, quietForMs, running, firedForEpisode }</code></td></tr>
+</table>
 <h2>The services namespace</h2>
 <p>All services are exported from the package root under the <code>services</code> namespace and from the <code>@aunucore/baileys/services</code> module path used in these docs' examples. Nothing is a module-level singleton: two clients in one process each own their services, stores and buses.</p>
 
@@ -152,7 +198,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.11</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.12</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

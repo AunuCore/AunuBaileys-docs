@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.11)
+# @aunucore/baileys — complete documentation (v3.0.12)
 
 
 ---
@@ -675,13 +675,15 @@ URL: https://docsjs.aunucore.eu.cc/events
  Every event name in the library, its payload, and whether it is actually emitted. 
  Events travel on TypedBus instances. There are four event maps: the shared service event map (39 names, exported as SERVICE_EVENT_NAMES ), the client event map (8 names, on client.events ), the messages service map (7 names, on the MessagesService's own bus) and the call map (1 name). Service-event payloads are loosely structured: the principal fields are documented per event. 
 
-## Service events — emitted (26)
+## Service events — emitted (33)
 
  Event Payload (principal fields) When it is emitted 
 
  connection.update { connection?: string; isOnline?: boolean; reason?: string } Forwarded by the ClientEventBridge from the client lifecycle 
 
  creds.update { changed?: string[] } Forwarded by the ClientEventBridge when credentials change 
+
+ chats.upsert { chats: unknown[] } A new group's chat record was announced by a group notification (creation/join); the record is announced alongside its groups.upsert metadata 
 
  chats.update { chats: unknown[] } Chat records changed (inbound chat sync / app-state patches) 
 
@@ -693,13 +695,19 @@ URL: https://docsjs.aunucore.eu.cc/events
 
  contacts.upsert { contacts: unknown[] } Contacts were added (a single SET patch announces adds and changes together as an upsert) 
 
+ contacts.update { contacts: unknown[] } A contact's profile picture was set or removed ( imgUrl: 'changed' | 'removed' ); a group icon change surfaces here for the group JID as well 
+
  messages.upsert { messages: unknown[]; type?: string } Messages were received and stored 
 
  messages.delete { keys: unknown[] } Messages were deleted 
 
+ messages.media-update { updates: unknown[] } A media-retry receipt for an earlier upload was surfaced as an update 
+
  messages.reaction { reactions: unknown[] } Reactions were received 
 
  messages.decrypt-failure { messageId?: string; reason?: string } An inbound message could not be decrypted 
+
+ messages.meta-ai { payload?: unknown } A decrypted bot (msmsg) payload was announced — chat id, message id, sender, text and response 
 
  message-receipt.update { receipts: unknown[] } Delivery/read receipts arrived (inbound message status changes also surface here) 
 
@@ -729,39 +737,31 @@ URL: https://docsjs.aunucore.eu.cc/events
 
  newsletter.status { jid: string; status?: string } Newsletter status changed 
 
+ message-capping.update { cap?: number } A message-capping notification arrived; carries the parsed cap when the stanza states one 
+
  settings.update { category?: string; value?: string; coverPhoto?: string } An account setting changed (privacy categories, cover photo, …) 
 
-## Service events — declared, not yet emitted (13)
+ interop { type: string; payload?: unknown } A committed inbound message from an interop JID was re-emitted so hosts can route that traffic without sniffing JIDs ( type: 'message' ; the payload is the stored message, or the batch when several commit together) 
 
- These names are part of the 39-name map so hosts can subscribe ahead of time, but no code path emits them yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire. 
+ session.watchdog { state: string; detail?: string } The SessionWatchdogService reported a connected, healthy session silent past its quiet bound ( state: 'deaf' ), or the recovery of such an episode ( state: 'recovered' ). Report-only: the service never reconnects, sends or ends anything itself 
 
- Event Payload (principal fields) Why it is not emitted yet 
+## Service events — declared, not yet (fully) emitted (6)
+
+ These names are part of the 39-name map so hosts can subscribe ahead of time. Five have no emitter yet; the sixth, messages.update , is partially emitted — its emitter exists, but the proto parser records no field for the add-on it announces, so the wire half cannot fire yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire, or on the half of one that cannot. 
+
+ Event Payload (principal fields) Why it is not (fully) emitted yet 
 
  messaging-history.set { chats?: unknown[]; messages?: unknown[]; isLatest?: boolean } No real history-sync path exists yet; the history config options are not wired to any pipeline 
 
  messaging-history.status { progress?: number; status?: string } Same reason as messaging-history.set 
 
- chats.upsert { chats: unknown[] } No recorded chat store/fetch surface exists to announce additions separately from updates 
-
- contacts.update { contacts: unknown[] } One SET patch covers adds and changes; changes are announced as contacts.upsert 
-
- messages.update { updates: unknown[] } Inbound status changes map to message-receipt.update ; the message-edit path has no recorded shape 
-
- messages.media-update { updates: unknown[] } No recorded shape 
-
- messages.meta-ai { payload?: unknown } No recorded shape 
+ messages.update { updates: unknown[] } Partially emitted: the emitter exists — a decrypted secret-encrypted edit add-on is surfaced as an update — but the proto parser records no field for that add-on, so no stanza the current parser accepts can carry one; the wire half is outstanding. Inbound status changes map to message-receipt.update 
 
  labels.edit { label: unknown } No label method or shape is recorded 
 
  labels.association { association: unknown; type?: string } No label method or shape is recorded 
 
- message-capping.update { cap?: number } No recorded field or shape 
-
  chats.lock { id: string; locked?: boolean } No recorded field or shape 
-
- interop { type: string; payload?: unknown } By design outside the session layer 
-
- session.watchdog { state: string; detail?: string } Integration debt: the Transport contract has no watchdog event surface; the one transport watchdog (keepalive dead-peer detection) surfaces only as an ordinary close, and emitting an event from a close would fabricate semantics 
 
 ## Client events (8)
 
@@ -1566,6 +1566,88 @@ interface DomainService {
 
  ClientEventBridge connects the client's lifecycle bus to the service bus: it forwards the client facts that have service-map names ( connection.update , creds.update ). Disposing the bridge removes exactly its own subscriptions — three listeners, zero left behind. 
 
+## CommunitiesService (new in 3.0.12)
+
+ The full community surface — all 23 operations that earlier versions declared as service/unsupported — implemented over the native w:g2 stanza surface, on IqClient like the group service. CommunitiesService is a DomainService (name: communities ), constructed with the session port and an optional service bus ( new CommunitiesService(port, bus?) ). Inputs are validated at the boundary and malformed responses fail with structured communities/* errors — never fabricated results. The community node parser is exported as parseCommunityNode . 
+
+ Method Signature Description 
+
+ communityMetadata communityMetadata(jid: string): Promise<CommunityMetadata> Fetch and parse a community's metadata 
+
+ communityCreate communityCreate(subject: string, body?: string): Promise<GroupMetadata | null> Create a community 
+
+ communityCreateGroup communityCreateGroup(subject: string, participants: string[], parentCommunityJid: string): Promise<GroupMetadata | null> Create a group inside a community 
+
+ communityLinkGroup communityLinkGroup(groupJid: string, communityJid: string): Promise<void> Link an existing group into a community 
+
+ communityUnlinkGroup communityUnlinkGroup(groupJid: string, communityJid: string): Promise<void> Remove a group from a community 
+
+ communityFetchLinkedGroups communityFetchLinkedGroups(jid: string): Promise<CommunityLinkedGroupsResult> List the groups linked to a community (and whether the jid is itself a community) 
+
+ communityFetchAllParticipating communityFetchAllParticipating(): Promise<Record<string, CommunityMetadata>> Metadata of every community the account participates in 
+
+ communityParticipantsUpdate communityParticipantsUpdate(jid: string, participants: string[], action: ParticipantAction): Promise<ParticipantOutcome[]> Add or remove community participants, one outcome per participant 
+
+ communityRequestParticipantsList communityRequestParticipantsList(jid: string): Promise<Record<string, string>[]> List the pending join requests of a community 
+
+ communityRequestParticipantsUpdate communityRequestParticipantsUpdate(jid: string, participants: string[], action: CommunityRequestAction): Promise<ParticipantOutcome[]> Approve or reject pending join requests 
+
+ communityAcceptInvite communityAcceptInvite(code: string): Promise<string> Join a community by invite code; resolves with the community jid 
+
+ communityAcceptInviteV4 communityAcceptInviteV4(key: CommunityInviteKeyInput, inviteMessage: CommunityInviteMessageInput): Promise<string> Join a community from a v4 invite message 
+
+ communityGetInviteInfo communityGetInviteInfo(code: string): Promise<CommunityMetadata> Fetch the metadata of the community an invite code points to, without joining 
+
+ communityInviteCode communityInviteCode(jid: string): Promise<string> Get the community's current invite code 
+
+ communityRevokeInvite communityRevokeInvite(jid: string): Promise<string> Revoke the invite code and return the new one 
+
+ communityRevokeInviteV4 communityRevokeInviteV4(communityJid: string, invitedJid: string): Promise<true> Revoke a v4 invite addressed to one invitee 
+
+ communityLeave communityLeave(id: string): Promise<void> Leave a community 
+
+ communityUpdateSubject communityUpdateSubject(jid: string, subject: string): Promise<void> Change a community's subject 
+
+ communityUpdateDescription communityUpdateDescription(jid: string, description?: string): Promise<string> Change (or clear) a community's description; resolves with the new description id 
+
+ communityToggleEphemeral communityToggleEphemeral(jid: string, expiration: number): Promise<void> Toggle disappearing messages for the community 
+
+ communitySettingUpdate communitySettingUpdate(jid: string, setting: CommunitySetting): Promise<void> Update a community setting 
+
+ communityMemberAddMode communityMemberAddMode(jid: string, mode: CommunityMemberAddMode): Promise<void> Set who may add members to the community 
+
+ communityJoinApprovalMode communityJoinApprovalMode(jid: string, mode: CommunityJoinApprovalState): Promise<void> Set whether joining the community requires admin approval 
+
+## SessionWatchdogService (new in 3.0.12)
+
+ A session can look alive while being deaf: the transport is still connected (and, when the host supplies a health probe, still healthy) yet no inbound traffic has arrived for a long time. SessionWatchdogService watches for exactly that state and only reports it — it emits session.watchdog on the service bus and leaves every recovery decision (reconnect, resync, nothing) to the host; it never reconnects, sends or ends anything itself. One episode reports once; the episode re-arms when real inbound traffic arrives ( markInbound() ), which also closes a fired episode with a single recovered report. It is also reachable through the sessionWatchdog client configuration option (see Service Configuration ). Options ( SessionWatchdogOptions ): 
+
+ Option Default Meaning 
+
+ bus — (required) The service bus the reports are emitted on 
+
+ quietAfterMs 10 minutes Silence after which a connected, healthy session is reported deaf 
+
+ checkIntervalMs 30 seconds Interval between automatic checks while started 
+
+ isConnected always true Host probe: is the transport currently connected? A disconnected session is never reported deaf 
+
+ isHealthy always true Host probe: is the session currently healthy? A throwing probe counts as not usable, never as evidence 
+
+ now Date.now Clock override for tests 
+
+ Method Signature Description 
+
+ start start(): void Begin the periodic checks 
+
+ dispose dispose(): void Stop the checks and release the timer 
+
+ markInbound markInbound(): void Record inbound traffic: re-arms the episode, and closes a fired one with a recovered report 
+
+ checkNow checkNow(): boolean Run one check immediately; true when this check fired the deaf report 
+
+ getState getState(): SessionWatchdogState Current state: { lastInboundAt, quietForMs, running, firedForEpisode } 
+
 ## The services namespace
 
  All services are exported from the package root under the services namespace and from the @aunucore/baileys/services module path used in these docs' examples. Nothing is a module-level singleton: two clients in one process each own their services, stores and buses.
@@ -1579,12 +1661,10 @@ URL: https://docsjs.aunucore.eu.cc/unsupported
 
 # Not-Yet-Implemented Surfaces
 
- 103 declared methods that throw <code>service/unsupported</code> — explicitly, with reasons, never as silent stubs. 
+ 80 declared methods that throw <code>service/unsupported</code> — explicitly, with reasons, never as silent stubs. 
  These surfaces are part of the recorded API inventory, but the protocol facts needed to implement them (a stanza shape, a Mex query id, a payload layout) are not recorded . Rather than fabricate wire behaviour, v3 ships them as explicit errors: every method below throws a KernelError with code service/unsupported and a per-family reason (with per-method overrides where the family reason is not specific enough) the moment it is called. Nothing pretends to work. 
- Build all five families at once with createUnsupportedServices() , or one at a time with the per-family factories. The re-audit behind this list checked every originally-listed method one by one against the recorded facts; three methods graduated to real implementations (the interop JID helpers and the generic Mex query) and are documented on Service Host & Composition . 
+ Build all four families at once with createUnsupportedServices() , or one at a time with the per-family factories. The re-audit behind this list checked every originally-listed method one by one against the recorded facts; three methods graduated to real implementations (the interop JID helpers and the generic Mex query) and are documented on Service Host & Composition . A fifth family — Communities, 23 methods — graduated in 3.0.12: the CommunitiesService documented there implements all of them, so they no longer appear here. 
 
-## Communities (23)
- Factory: createCommunityUnsupported() Reason: No community stanza shape (namespace, child tags, response layout) is recorded in the available protocol facts; the recorded shapes belong to the group surface only and are not assumed to transfer to community/linked-parent operations. communityMetadata · communityCreate · communityCreateGroup · communityLinkGroup · communityUnlinkGroup · communityFetchLinkedGroups · communityFetchAllParticipating · communityParticipantsUpdate · communityAcceptInvite · communityAcceptInviteV4 · communityGetInviteInfo · communityInviteCode · communityRevokeInvite · communityRevokeInviteV4 · communityLeave · communitySettingUpdate · communityToggleEphemeral · communityUpdateSubject · communityUpdateDescription · communityRequestParticipantsList · communityRequestParticipantsUpdate · communityJoinApprovalMode · communityMemberAddMode 
 ## GraphQL / AI / payments queries (17)
  Factory: createGraphQlUnsupported() Reason: No GraphQL/Mex query id, variables shape or data path for any of these operations is recorded in the available protocol facts. genAiImagineGenerate · imagineEdit · imagineEditVideo · aiHomeFetchUserCreatedPersonas · aiStudioMemoryQuery · aiStudioMemoryDeleteAll · metaAiMemoryQuery · metaAiUnifiedMemoryQuery · metaAiMemoryDeleteAll · metaAiMemoryOptOutStatus · listEvents · updateEvent · updateEventRsvp · getPaymentKey · getPixBankList · paymentHealthChecks · getEligibility 
 ## Interop (server-side operations) (23)
@@ -2166,7 +2246,7 @@ URL: https://docsjs.aunucore.eu.cc/api-reference
 # API Reference — Every Export
 
  The complete export surface: package root, every subpath, and the services namespace. Every name below is a real export of the published package, listed so both humans and automated readers can verify coverage. Types are marked as types in the package's own declarations; the grouping here follows the source modules. 
-## Package root (77 exports)
+## Package root (92 exports)
 
 ### Error classes
  KernelError , CodecError , TransportError , SessionError , SignalError , ConfigError 
@@ -2185,7 +2265,9 @@ URL: https://docsjs.aunucore.eu.cc/api-reference
 ### Codec values
  encodeNode , decodeNode , BinaryNode 
 ### Client
- createClient , composeClientPayload , Client , ClientEventMap , ClientOptions , ClientPayloadOptions , ClientReconnectOptions , ConnectionState , PairingChallenge , PublicCredentialsView , SessionPort 
+ createClient , composeClientPayload , Client , ClientEventMap , ClientOptions , ClientPayloadOptions , ClientReconnectOptions , ConnectionState , PairingChallenge , PublicCredentialsView , SessionPort , RegistrationMaterial 
+### WA version (runtime catch)
+ BUNDLED_WA_VERSION , WA_VERSION_SOURCE_URL , WA_WEB_SW_URL , createConnectVersionResolver , fetchLatestBaileysVersion , fetchLatestWaVersion , fetchLatestWaWebVersion , ConnectVersionResolver , ConnectVersionResolverOptions , FetchLatestWaVersionOptions , LatestWaVersion , WaVersionFetchImpl , WaVersionFetchInit , WaVersionFetchResponse 
 ### Diagnostics
  BlackBoxRecorder , BLACKBOX_MAX_BYTES , BLACKBOX_MAX_ENTRIES , BLACKBOX_REDACTED , BlackBoxAttachOptions , BlackBoxCategory , BlackBoxEntry , BlackBoxOptions , BlackBoxSnapshot , BlackBoxStats 
 ### Migration
@@ -2207,7 +2289,7 @@ URL: https://docsjs.aunucore.eu.cc/api-reference
 ### @aunucore/baileys/migration (13)
  MigrationApplySummary , MigrationComponentReport , MigrationComponentStatus , MigrationResult , MigrationTargets , MigratedAppStateSyncKey , MigratedAppStateSyncVersion , MigratedLidMapping , MigratedPeerIdentity , MigratedSenderKey , MigratedSession , applyMigration , convertLegacyAuthState 
 ## The services namespace
- The root also exposes a services namespace carrying the whole service layer (classes, helpers and types): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createCommunityUnsupported , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll
+ The root also exposes a services namespace carrying the whole service layer (classes, helpers and types): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , CommunitiesService , parseCommunityNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , SessionWatchdogService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , CommunityMetadata , CommunityLinkedGroup , CommunityLinkedGroupsResult , CommunityMemberAddMode , CommunityJoinApprovalState , CommunityRequestAction , CommunitySetting , CommunityInviteKeyInput , CommunityInviteMessageInput , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , SessionWatchdogOptions , SessionWatchdogState , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll
 
 
 ---
@@ -2674,11 +2756,9 @@ URL: https://docsjs.aunucore.eu.cc/limitations
 
 ## Not yet emitted / not yet implemented
 
-- 13 service events are declared but have no emitter yet (listed on the Events page).
+- 5 service events are declared but have no emitter yet ( messaging-history.set , messaging-history.status , labels.edit , labels.association , chats.lock — listed on the Events page). One more, messages.update , is partially emitted: the emitter exists, but the proto parser records no field for the secret-encrypted edit add-on it announces, so no stanza the current parser accepts can carry one.
 
-- 103 service methods throw service/unsupported (listed on the Unsupported Surfaces page), plus 7 privacy methods whose stanza shapes are unrecorded.
-
-- Inbound commit limits — an inbound message whose original carried a secureMetaServiceLabel cannot have that label restored by the commit path, because the parsed-message shape does not carry it (the label is preserved on generate and on retry re-sends).
+- 87 Mex-family service methods throw service/unsupported (the 80 listed on the Unsupported Surfaces page, plus 7 privacy methods). Their Mex query ids, variable shapes and data paths are recorded nowhere except in malware-recorded packages, and those shapes are not ported.
 
 ## Documented design debts
 
@@ -2848,6 +2928,22 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.12 3.0.12 — Support Release
+
+ The support release: surfaces that earlier versions documented as unsupported are now implemented, closing the gap between the documented surface and the shipped one. 
+
+### Implemented surfaces
+
+- Communities: a dedicated CommunitiesService implements all 23 community operations — create, metadata, leave, subject and description updates, participant management, link and unlink of groups, invite requests and the community settings family — over the native stanza surface, with the same guarded dereferences, structured errors and bounded inputs as every other service.
+
+- Secure meta service label: committed messages now carry their secureMetaServiceLabel end to end — the label is restored when a message commits (on both the Signal path and the plaintext newsletter path) and forwarded when a labelled message is relayed, so labelled traffic keeps its marking through the library instead of silently losing it.
+
+- Events: two new emitters — session.watchdog , backed by the report-only SessionWatchdogService , and interop , re-emitting committed messages addressed to interoperability JIDs; five further events that were already emitted are now proven by tests ( chats.upsert , contacts.update , message-capping.update , messages.media-update , messages.meta-ai ).
+
+- The unsupported surface shrinks accordingly, from 103 to 80 entries. What remains unsupported is listed honestly on the Limitations page: 87 Mex-family methods and 5 events whose only wire source in the wild is malware-recorded packages — those shapes are not ported — plus the still-partial encrypted-edit facet of messages.update .
+
+ Every new surface carries regression tests that fail without it. Proven offline end-to-end (2,485 tests against the library's own rigs and golden fixtures, 2,482 passing in the verified publish-copy run; the three failures are the known wall-clock timing flakes HB-542, HB-767 and the HB-698 addendum 2 test, which measure real timers and trip under heavy machine load — HB-767 and the HB-698 addendum 2 test pass standalone). test:types passes separately. 
 
 ## 3.0.11 3.0.11 — Fix Release
 

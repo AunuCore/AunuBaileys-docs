@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Host &amp; Komposisi Layanan — @aunucore/baileys Docs</title>
-<meta name="description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, dan ClientEventBridge." />
+<meta name="description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, dan SessionWatchdogService." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/services" />
 <meta property="og:title" content="@aunucore/baileys Docs — Host &amp; Komposisi Layanan" />
-<meta property="og:description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, dan ClientEventBridge." />
+<meta property="og:description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, dan SessionWatchdogService." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/services" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.11</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/services" hreflang="en">EN</a><a class="active" href="/id/services" aria-current="true">ID</a></span>
@@ -142,6 +142,52 @@
 </table>
 <h2>ClientEventBridge</h2>
 <p><code>ClientEventBridge</code> menghubungkan bus siklus hidup client ke bus layanan: ia meneruskan fakta client yang memiliki nama peta layanan (<code>connection.update</code>, <code>creds.update</code>). Mendispose bridge menghapus tepat langganannya sendiri — tiga listener, nol yang tertinggal.</p>
+<h2>CommunitiesService (baru di 3.0.12)</h2>
+<p>Seluruh permukaan komunitas — semua 23 operasi yang pada versi sebelumnya dideklarasikan sebagai <code>service/unsupported</code> — diimplementasikan di atas permukaan stanza <code>w:g2</code> asli, di atas <code>IqClient</code> seperti layanan grup. <code>CommunitiesService</code> adalah <code>DomainService</code> (nama: <code>communities</code>), dikonstruksi dengan port sesi dan bus layanan opsional (<code>new CommunitiesService(port, bus?)</code>). Input divalidasi di batas dan respons yang cacat gagal dengan error <code>communities/*</code> terstruktur — tidak pernah hasil karangan. Parser node komunitas diekspor sebagai <code>parseCommunityNode</code>.</p>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>communityMetadata</code></td><td><code>communityMetadata(jid: string): Promise&lt;CommunityMetadata&gt;</code></td><td>Ambil dan parse metadata sebuah komunitas</td></tr>
+<tr><td><code>communityCreate</code></td><td><code>communityCreate(subject: string, body?: string): Promise&lt;GroupMetadata | null&gt;</code></td><td>Buat sebuah komunitas</td></tr>
+<tr><td><code>communityCreateGroup</code></td><td><code>communityCreateGroup(subject: string, participants: string[], parentCommunityJid: string): Promise&lt;GroupMetadata | null&gt;</code></td><td>Buat grup di dalam sebuah komunitas</td></tr>
+<tr><td><code>communityLinkGroup</code></td><td><code>communityLinkGroup(groupJid: string, communityJid: string): Promise&lt;void&gt;</code></td><td>Tautkan grup yang ada ke dalam sebuah komunitas</td></tr>
+<tr><td><code>communityUnlinkGroup</code></td><td><code>communityUnlinkGroup(groupJid: string, communityJid: string): Promise&lt;void&gt;</code></td><td>Lepaskan grup dari sebuah komunitas</td></tr>
+<tr><td><code>communityFetchLinkedGroups</code></td><td><code>communityFetchLinkedGroups(jid: string): Promise&lt;CommunityLinkedGroupsResult&gt;</code></td><td>Daftar grup yang tertaut ke sebuah komunitas (dan apakah jid itu sendiri sebuah komunitas)</td></tr>
+<tr><td><code>communityFetchAllParticipating</code></td><td><code>communityFetchAllParticipating(): Promise&lt;Record&lt;string, CommunityMetadata&gt;&gt;</code></td><td>Metadata setiap komunitas yang diikuti akun</td></tr>
+<tr><td><code>communityParticipantsUpdate</code></td><td><code>communityParticipantsUpdate(jid: string, participants: string[], action: ParticipantAction): Promise&lt;ParticipantOutcome[]&gt;</code></td><td>Tambah atau hapus peserta komunitas, satu outcome per peserta</td></tr>
+<tr><td><code>communityRequestParticipantsList</code></td><td><code>communityRequestParticipantsList(jid: string): Promise&lt;Record&lt;string, string&gt;[]&gt;</code></td><td>Daftar permintaan bergabung yang tertunda dari sebuah komunitas</td></tr>
+<tr><td><code>communityRequestParticipantsUpdate</code></td><td><code>communityRequestParticipantsUpdate(jid: string, participants: string[], action: CommunityRequestAction): Promise&lt;ParticipantOutcome[]&gt;</code></td><td>Setujui atau tolak permintaan bergabung yang tertunda</td></tr>
+<tr><td><code>communityAcceptInvite</code></td><td><code>communityAcceptInvite(code: string): Promise&lt;string&gt;</code></td><td>Bergabung ke komunitas lewat kode undangan; resolve dengan jid komunitas</td></tr>
+<tr><td><code>communityAcceptInviteV4</code></td><td><code>communityAcceptInviteV4(key: CommunityInviteKeyInput, inviteMessage: CommunityInviteMessageInput): Promise&lt;string&gt;</code></td><td>Bergabung ke komunitas dari pesan undangan v4</td></tr>
+<tr><td><code>communityGetInviteInfo</code></td><td><code>communityGetInviteInfo(code: string): Promise&lt;CommunityMetadata&gt;</code></td><td>Ambil metadata komunitas yang ditunjuk kode undangan, tanpa bergabung</td></tr>
+<tr><td><code>communityInviteCode</code></td><td><code>communityInviteCode(jid: string): Promise&lt;string&gt;</code></td><td>Dapatkan kode undangan komunitas saat ini</td></tr>
+<tr><td><code>communityRevokeInvite</code></td><td><code>communityRevokeInvite(jid: string): Promise&lt;string&gt;</code></td><td>Cabut kode undangan dan kembalikan yang baru</td></tr>
+<tr><td><code>communityRevokeInviteV4</code></td><td><code>communityRevokeInviteV4(communityJid: string, invitedJid: string): Promise&lt;true&gt;</code></td><td>Cabut undangan v4 yang ditujukan ke satu penerima undangan</td></tr>
+<tr><td><code>communityLeave</code></td><td><code>communityLeave(id: string): Promise&lt;void&gt;</code></td><td>Keluar dari sebuah komunitas</td></tr>
+<tr><td><code>communityUpdateSubject</code></td><td><code>communityUpdateSubject(jid: string, subject: string): Promise&lt;void&gt;</code></td><td>Ubah subjek sebuah komunitas</td></tr>
+<tr><td><code>communityUpdateDescription</code></td><td><code>communityUpdateDescription(jid: string, description?: string): Promise&lt;string&gt;</code></td><td>Ubah (atau kosongkan) deskripsi sebuah komunitas; resolve dengan id deskripsi baru</td></tr>
+<tr><td><code>communityToggleEphemeral</code></td><td><code>communityToggleEphemeral(jid: string, expiration: number): Promise&lt;void&gt;</code></td><td>Aktif/nonaktifkan pesan sementara untuk komunitas</td></tr>
+<tr><td><code>communitySettingUpdate</code></td><td><code>communitySettingUpdate(jid: string, setting: CommunitySetting): Promise&lt;void&gt;</code></td><td>Perbarui pengaturan komunitas</td></tr>
+<tr><td><code>communityMemberAddMode</code></td><td><code>communityMemberAddMode(jid: string, mode: CommunityMemberAddMode): Promise&lt;void&gt;</code></td><td>Atur siapa yang dapat menambahkan anggota ke komunitas</td></tr>
+<tr><td><code>communityJoinApprovalMode</code></td><td><code>communityJoinApprovalMode(jid: string, mode: CommunityJoinApprovalState): Promise&lt;void&gt;</code></td><td>Atur apakah bergabung ke komunitas memerlukan persetujuan admin</td></tr>
+</table>
+<h2>SessionWatchdogService (baru di 3.0.12)</h2>
+<p>Sebuah sesi dapat tampak hidup padahal tuli: transport masih terhubung (dan, ketika host menyediakan probe kesehatan, masih sehat) namun tidak ada lalu lintas masuk untuk waktu yang lama. <code>SessionWatchdogService</code> mengawasi tepat keadaan itu dan <b>hanya melaporkannya</b> — ia mengemit <code>session.watchdog</code> pada bus layanan dan menyerahkan setiap keputusan pemulihan (sambung ulang, sinkron ulang, tidak melakukan apa-apa) kepada host; ia tidak pernah menyambung ulang, mengirim, atau mengakhiri apa pun sendiri. Satu episode melaporkan sekali; episode mempersenjatai ulang ketika lalu lintas masuk nyata tiba (<code>markInbound()</code>), yang juga menutup episode yang sudah terpicu dengan satu laporan <code>recovered</code>. Layanan ini juga dapat dijangkau melalui opsi konfigurasi client <code>sessionWatchdog</code> (lihat <a href="/id/service-config">Konfigurasi Layanan</a>). Opsi (<code>SessionWatchdogOptions</code>):</p>
+<table>
+<tr><th>Opsi</th><th>Default</th><th>Makna</th></tr>
+<tr><td><code>bus</code></td><td>— (wajib)</td><td>Bus layanan tempat laporan diemit</td></tr>
+<tr><td><code>quietAfterMs</code></td><td>10 menit</td><td>Diam setelahnya sesi yang terhubung dan sehat dilaporkan tuli</td></tr>
+<tr><td><code>checkIntervalMs</code></td><td>30 detik</td><td>Interval antar pemeriksaan otomatis selama berjalan</td></tr>
+<tr><td><code>isConnected</code></td><td>selalu true</td><td>Probe host: apakah transport saat ini terhubung? Sesi yang terputus tidak pernah dilaporkan tuli</td></tr>
+<tr><td><code>isHealthy</code></td><td>selalu true</td><td>Probe host: apakah sesi saat ini sehat? Probe yang melempar dihitung tidak dapat digunakan, tidak pernah sebagai bukti</td></tr>
+<tr><td><code>now</code></td><td><code>Date.now</code></td><td>Penggantian jam untuk pengujian</td></tr>
+</table><table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>Mulai pemeriksaan berkala</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Hentikan pemeriksaan dan lepaskan timer</td></tr>
+<tr><td><code>markInbound</code></td><td><code>markInbound(): void</code></td><td>Catat lalu lintas masuk: mempersenjatai ulang episode, dan menutup episode yang terpicu dengan laporan <code>recovered</code></td></tr>
+<tr><td><code>checkNow</code></td><td><code>checkNow(): boolean</code></td><td>Jalankan satu pemeriksaan segera; true ketika pemeriksaan ini memicu laporan tuli</td></tr>
+<tr><td><code>getState</code></td><td><code>getState(): SessionWatchdogState</code></td><td>Keadaan saat ini: <code>{ lastInboundAt, quietForMs, running, firedForEpisode }</code></td></tr>
+</table>
 <h2>Namespace services</h2>
 <p>Semua layanan diekspor dari root paket di bawah namespace <code>services</code> dan dari path modul <code>@aunucore/baileys/services</code> yang digunakan dalam contoh di dokumen ini. Tidak ada yang merupakan singleton tingkat modul: dua client dalam satu proses masing-masing memiliki layanan, store, dan bus mereka sendiri.</p>
 
@@ -152,7 +198,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.11</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.12</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

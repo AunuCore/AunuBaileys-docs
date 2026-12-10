@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Events Reference — @aunucore/baileys Docs</title>
-<meta name="description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the 13 declared events that are documented debt." />
+<meta name="description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the six declared events that remain documented debt (five with no emitter, one partially emitted)." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/events" />
 <meta property="og:title" content="@aunucore/baileys Docs — Events Reference" />
-<meta property="og:description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the 13 declared events that are documented debt." />
+<meta property="og:description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the six declared events that remain documented debt (five with no emitter, one partially emitted)." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/events" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.11</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/events" aria-current="true">EN</a><a href="/id/events" hreflang="id">ID</a></span>
@@ -101,20 +101,24 @@
 <h1 class="page">Events Reference</h1>
 <p class="muted">Every event name in the library, its payload, and whether it is actually emitted.</p>
 <p>Events travel on <code>TypedBus</code> instances. There are four event maps: the shared <b>service event map</b> (39 names, exported as <code>SERVICE_EVENT_NAMES</code>), the <b>client event map</b> (8 names, on <code>client.events</code>), the <b>messages service map</b> (7 names, on the MessagesService's own bus) and the <b>call map</b> (1 name). Service-event payloads are loosely structured: the principal fields are documented per event.</p>
-<h2>Service events — emitted (26)</h2>
+<h2>Service events — emitted (33)</h2>
 <table>
 <tr><th>Event</th><th>Payload (principal fields)</th><th>When it is emitted</th></tr>
 <tr><td><code>connection.update</code></td><td><code>{ connection?: string; isOnline?: boolean; reason?: string }</code></td><td>Forwarded by the ClientEventBridge from the client lifecycle</td></tr>
 <tr><td><code>creds.update</code></td><td><code>{ changed?: string[] }</code></td><td>Forwarded by the ClientEventBridge when credentials change</td></tr>
+<tr><td><code>chats.upsert</code></td><td><code>{ chats: unknown[] }</code></td><td>A new group's chat record was announced by a group notification (creation/join); the record is announced alongside its <code>groups.upsert</code> metadata</td></tr>
 <tr><td><code>chats.update</code></td><td><code>{ chats: unknown[] }</code></td><td>Chat records changed (inbound chat sync / app-state patches)</td></tr>
 <tr><td><code>chats.delete</code></td><td><code>{ ids: string[] }</code></td><td>Chats were deleted</td></tr>
 <tr><td><code>lid-mapping.update</code></td><td><code>{ mappings?: { lid: string; pn: string }[] }</code></td><td>LID↔PN mappings were learned (including from <code>participant_alt</code> on inbound stanzas)</td></tr>
 <tr><td><code>presence.update</code></td><td><code>{ id: string; presences: Record&lt;string, unknown&gt; }</code></td><td>Presence changed for a chat or participant</td></tr>
 <tr><td><code>contacts.upsert</code></td><td><code>{ contacts: unknown[] }</code></td><td>Contacts were added (a single SET patch announces adds and changes together as an upsert)</td></tr>
+<tr><td><code>contacts.update</code></td><td><code>{ contacts: unknown[] }</code></td><td>A contact's profile picture was set or removed (<code>imgUrl: 'changed' | 'removed'</code>); a group icon change surfaces here for the group JID as well</td></tr>
 <tr><td><code>messages.upsert</code></td><td><code>{ messages: unknown[]; type?: string }</code></td><td>Messages were received and stored</td></tr>
 <tr><td><code>messages.delete</code></td><td><code>{ keys: unknown[] }</code></td><td>Messages were deleted</td></tr>
+<tr><td><code>messages.media-update</code></td><td><code>{ updates: unknown[] }</code></td><td>A media-retry receipt for an earlier upload was surfaced as an update</td></tr>
 <tr><td><code>messages.reaction</code></td><td><code>{ reactions: unknown[] }</code></td><td>Reactions were received</td></tr>
 <tr><td><code>messages.decrypt-failure</code></td><td><code>{ messageId?: string; reason?: string }</code></td><td>An inbound message could not be decrypted</td></tr>
+<tr><td><code>messages.meta-ai</code></td><td><code>{ payload?: unknown }</code></td><td>A decrypted bot (msmsg) payload was announced — chat id, message id, sender, text and response</td></tr>
 <tr><td><code>message-receipt.update</code></td><td><code>{ receipts: unknown[] }</code></td><td>Delivery/read receipts arrived (inbound message status changes also surface here)</td></tr>
 <tr><td><code>groups.upsert</code></td><td><code>{ groups: unknown[] }</code></td><td>Groups were added or fully refreshed</td></tr>
 <tr><td><code>groups.update</code></td><td><code>{ groups: unknown[] }</code></td><td>Group records changed</td></tr>
@@ -129,25 +133,21 @@
 <tr><td><code>newsletter-participants.update</code></td><td><code>{ jid: string; action?: string }</code></td><td>Newsletter participants changed</td></tr>
 <tr><td><code>newsletter-settings.update</code></td><td><code>{ jid: string; settings?: Record&lt;string, unknown&gt; }</code></td><td>Newsletter settings changed (image bytes are replaced by a marker — never carried in the payload)</td></tr>
 <tr><td><code>newsletter.status</code></td><td><code>{ jid: string; status?: string }</code></td><td>Newsletter status changed</td></tr>
+<tr><td><code>message-capping.update</code></td><td><code>{ cap?: number }</code></td><td>A message-capping notification arrived; carries the parsed cap when the stanza states one</td></tr>
 <tr><td><code>settings.update</code></td><td><code>{ category?: string; value?: string; coverPhoto?: string }</code></td><td>An account setting changed (privacy categories, cover photo, …)</td></tr>
+<tr><td><code>interop</code></td><td><code>{ type: string; payload?: unknown }</code></td><td>A committed inbound message from an interop JID was re-emitted so hosts can route that traffic without sniffing JIDs (<code>type: 'message'</code>; the payload is the stored message, or the batch when several commit together)</td></tr>
+<tr><td><code>session.watchdog</code></td><td><code>{ state: string; detail?: string }</code></td><td>The SessionWatchdogService reported a connected, healthy session silent past its quiet bound (<code>state: 'deaf'</code>), or the recovery of such an episode (<code>state: 'recovered'</code>). Report-only: the service never reconnects, sends or ends anything itself</td></tr>
 </table>
-<h2>Service events — declared, not yet emitted (13)</h2>
-<p>These names are part of the 39-name map so hosts can subscribe ahead of time, but no code path emits them yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire.</p>
+<h2>Service events — declared, not yet (fully) emitted (6)</h2>
+<p>These names are part of the 39-name map so hosts can subscribe ahead of time. Five have no emitter yet; the sixth, <code>messages.update</code>, is partially emitted — its emitter exists, but the proto parser records no field for the add-on it announces, so the wire half cannot fire yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire, or on the half of one that cannot.</p>
 <table>
-<tr><th>Event</th><th>Payload (principal fields)</th><th>Why it is not emitted yet</th></tr>
+<tr><th>Event</th><th>Payload (principal fields)</th><th>Why it is not (fully) emitted yet</th></tr>
 <tr><td><code>messaging-history.set</code></td><td><code>{ chats?: unknown[]; messages?: unknown[]; isLatest?: boolean }</code></td><td>No real history-sync path exists yet; the history config options are not wired to any pipeline</td></tr>
 <tr><td><code>messaging-history.status</code></td><td><code>{ progress?: number; status?: string }</code></td><td>Same reason as <code>messaging-history.set</code></td></tr>
-<tr><td><code>chats.upsert</code></td><td><code>{ chats: unknown[] }</code></td><td>No recorded chat store/fetch surface exists to announce additions separately from updates</td></tr>
-<tr><td><code>contacts.update</code></td><td><code>{ contacts: unknown[] }</code></td><td>One SET patch covers adds and changes; changes are announced as <code>contacts.upsert</code></td></tr>
-<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>Inbound status changes map to <code>message-receipt.update</code>; the message-edit path has no recorded shape</td></tr>
-<tr><td><code>messages.media-update</code></td><td><code>{ updates: unknown[] }</code></td><td>No recorded shape</td></tr>
-<tr><td><code>messages.meta-ai</code></td><td><code>{ payload?: unknown }</code></td><td>No recorded shape</td></tr>
+<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>Partially emitted: the emitter exists — a decrypted secret-encrypted edit add-on is surfaced as an update — but the proto parser records no field for that add-on, so no stanza the current parser accepts can carry one; the wire half is outstanding. Inbound status changes map to <code>message-receipt.update</code></td></tr>
 <tr><td><code>labels.edit</code></td><td><code>{ label: unknown }</code></td><td>No label method or shape is recorded</td></tr>
 <tr><td><code>labels.association</code></td><td><code>{ association: unknown; type?: string }</code></td><td>No label method or shape is recorded</td></tr>
-<tr><td><code>message-capping.update</code></td><td><code>{ cap?: number }</code></td><td>No recorded field or shape</td></tr>
 <tr><td><code>chats.lock</code></td><td><code>{ id: string; locked?: boolean }</code></td><td>No recorded field or shape</td></tr>
-<tr><td><code>interop</code></td><td><code>{ type: string; payload?: unknown }</code></td><td>By design outside the session layer</td></tr>
-<tr><td><code>session.watchdog</code></td><td><code>{ state: string; detail?: string }</code></td><td>Integration debt: the <code>Transport</code> contract has no watchdog event surface; the one transport watchdog (keepalive dead-peer detection) surfaces only as an ordinary close, and emitting an event from a close would fabricate semantics</td></tr>
 </table>
 <h2>Client events (8)</h2>
 <p>On <code>client.events</code> — see <a href="/client">The Client Facade</a> for the full table: <code>connection</code>, <code>pairingState</code>, <code>qr</code>, <code>pairingCode</code>, <code>creds</code>, <code>close</code>, <code>prekeys.upload</code>, <code>prewarm</code>. The <code>ClientEventBridge</code> forwards the two lifecycle facts that have service-map names (<code>connection.update</code>, <code>creds.update</code>) onto the service bus.</p>
@@ -175,7 +175,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.11</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.12</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

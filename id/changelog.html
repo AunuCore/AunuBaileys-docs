@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.11</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -100,6 +100,18 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3012">
+<h2><span class="ver-chip">3.0.12</span> 3.0.12 — Rilis Dukungan</h2>
+<p>Rilis dukungan: permukaan yang pada versi sebelumnya didokumentasikan sebagai belum didukung kini diimplementasikan, menutup celah antara permukaan yang terdokumentasi dan yang dikirim.</p>
+<h3>Permukaan yang diimplementasikan</h3>
+<ul>
+<li>Komunitas: <code>CommunitiesService</code> khusus mengimplementasikan semua 23 operasi komunitas — buat, metadata, keluar, pembaruan subjek dan deskripsi, pengelolaan peserta, taut dan lepas grup, permintaan undangan, dan keluarga pengaturan komunitas — di atas permukaan stanza asli, dengan dereferensi terjaga, error terstruktur, dan input berbatas yang sama seperti setiap layanan lain.</li>
+<li>Label layanan meta aman: pesan yang ter-commit kini membawa <code>secureMetaServiceLabel</code>-nya ujung-ke-ujung — label dipulihkan ketika pesan ter-commit (baik di jalur Signal maupun jalur newsletter plaintext) dan diteruskan ketika pesan berlabel di-relay, sehingga lalu lintas berlabel mempertahankan tandanya melalui library alih-alih kehilangannya diam-diam.</li>
+<li>Event: dua emitter baru — <code>session.watchdog</code>, didukung <code>SessionWatchdogService</code> yang hanya melaporkan, dan <code>interop</code>, yang mengemit ulang pesan ter-commit yang ditujukan ke JID interoperabilitas; lima event lain yang sudah diemit kini terbukti oleh tes (<code>chats.upsert</code>, <code>contacts.update</code>, <code>message-capping.update</code>, <code>messages.media-update</code>, <code>messages.meta-ai</code>).</li>
+<li>Permukaan yang belum didukung menyusut sesuai itu, dari 103 menjadi 80 entri. Yang tersisa belum didukung tercantum secara jujur di halaman <a href="/id/limitations">Keterbatasan</a>: 87 metode keluarga Mex dan 5 event yang satu-satunya sumber wire-nya di luar sana adalah paket yang terekam malware — shape itu tidak diporting — ditambah faset edit terenkripsi yang masih sebagian dari <code>messages.update</code>.</li>
+</ul>
+<p>Setiap permukaan baru membawa tes regresi yang gagal tanpanya. Terbukti offline ujung-ke-ujung (2.485 tes terhadap rig dan fixture emas milik library sendiri, 2.482 lulus dalam run salinan publish yang terverifikasi; tiga kegagalan adalah flake timing wall-clock yang dikenal HB-542, HB-767, dan tes HB-698 addendum 2, yang mengukur timer nyata dan tersandung di bawah beban mesin berat — HB-767 dan tes HB-698 addendum 2 lulus standalone). <code>test:types</code> lulus secara terpisah.</p>
+</div>
 <div class="ver-block" id="v3011">
 <h2><span class="ver-chip">3.0.11</span> 3.0.11 — Rilis Perbaikan</h2>
 <p>Rilis perbaikan yang terfokus: transport WebSocket bawaan kini mengirim header <code>Origin</code> yang diwajibkan gateway WA Web, sehingga klien yang dibangun dengan factory standar benar-benar bisa terhubung. Rilis ini juga membawa knob <code>headers</code> di <code>ClientOptions</code> untuk header dari host.</p>
@@ -324,7 +336,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.11</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.12</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

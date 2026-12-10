@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.11)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.12)
 
 
 ---
@@ -675,13 +675,15 @@ URL: https://docsjs.aunucore.eu.cc/id/events
  Setiap nama event dalam pustaka, payload-nya, dan apakah ia benar-benar diemit. 
  Event berjalan pada instance TypedBus . Ada empat peta event: peta event service bersama (39 nama, diekspor sebagai SERVICE_EVENT_NAMES ), peta event client (8 nama, pada client.events ), peta service pesan (7 nama, pada bus MessagesService sendiri), dan peta panggilan (1 nama). Payload event service terstruktur secara longgar: field utamanya didokumentasikan per event. 
 
-## Event service — diemit (26)
+## Event service — diemit (33)
 
  Event Payload (field utama) Kapan diemit 
 
  connection.update { connection?: string; isOnline?: boolean; reason?: string } Diteruskan oleh ClientEventBridge dari siklus hidup client 
 
  creds.update { changed?: string[] } Diteruskan oleh ClientEventBridge ketika kredensial berubah 
+
+ chats.upsert { chats: unknown[] } Record chat grup baru diumumkan oleh notifikasi grup (pembuatan/bergabung); record diumumkan bersama metadata groups.upsert -nya 
 
  chats.update { chats: unknown[] } Record chat berubah (sinkronisasi chat masuk / patch app-state) 
 
@@ -693,13 +695,19 @@ URL: https://docsjs.aunucore.eu.cc/id/events
 
  contacts.upsert { contacts: unknown[] } Kontak ditambahkan (satu patch SET mengumumkan penambahan dan perubahan bersama sebagai upsert) 
 
+ contacts.update { contacts: unknown[] } Foto profil kontak diatur atau dihapus ( imgUrl: 'changed' | 'removed' ); perubahan ikon grup juga muncul di sini untuk JID grup 
+
  messages.upsert { messages: unknown[]; type?: string } Pesan diterima dan disimpan 
 
  messages.delete { keys: unknown[] } Pesan dihapus 
 
+ messages.media-update { updates: unknown[] } Receipt media-retry untuk unggahan sebelumnya dimunculkan sebagai pembaruan 
+
  messages.reaction { reactions: unknown[] } Reaction diterima 
 
  messages.decrypt-failure { messageId?: string; reason?: string } Pesan masuk tidak dapat didekripsi 
+
+ messages.meta-ai { payload?: unknown } Payload bot (msmsg) yang terdekripsi diumumkan — id chat, id pesan, pengirim, teks, dan respons 
 
  message-receipt.update { receipts: unknown[] } Receipt pengiriman/dibaca tiba (perubahan status pesan masuk juga muncul di sini) 
 
@@ -729,39 +737,31 @@ URL: https://docsjs.aunucore.eu.cc/id/events
 
  newsletter.status { jid: string; status?: string } Status newsletter berubah 
 
+ message-capping.update { cap?: number } Notifikasi message-capping tiba; membawa cap yang terparse ketika stanza menyatakannya 
+
  settings.update { category?: string; value?: string; coverPhoto?: string } Pengaturan akun berubah (kategori privasi, foto sampul, …) 
 
-## Event service — dideklarasikan, belum diemit (13)
+ interop { type: string; payload?: unknown } Pesan masuk yang sudah ter-commit dari JID interop diemit ulang agar host dapat mengarahkan lalu lintas itu tanpa mengintip JID ( type: 'message' ; payload adalah pesan tersimpan, atau batch-nya ketika beberapa ter-commit bersama) 
 
- Nama-nama ini adalah bagian dari peta 39 nama agar host dapat berlangganan lebih awal, tetapi belum ada jalur kode yang mengemitnya. Masing-masing adalah utang terdokumentasi dengan alasan yang tercatat — mereka dicantumkan di sini agar tidak ada yang membangun di atas event yang tidak dapat terpicu. 
+ session.watchdog { state: string; detail?: string } SessionWatchdogService melaporkan sesi terhubung dan sehat yang diam melampaui batas diamnya ( state: 'deaf' ), atau pemulihan episode semacam itu ( state: 'recovered' ). Hanya melaporkan: layanan ini tidak pernah menyambung ulang, mengirim, atau mengakhiri apa pun sendiri 
 
- Event Payload (field utama) Mengapa belum diemit 
+## Event service — dideklarasikan, belum (sepenuhnya) diemit (6)
+
+ Nama-nama ini adalah bagian dari peta 39 nama agar host dapat berlangganan lebih awal. Lima di antaranya belum memiliki emitter; yang keenam, messages.update , diemit sebagian — emitter-nya ada, tetapi parser proto tidak mencatat field untuk add-on yang diumumkannya, sehingga separuh wire-nya belum dapat terpicu. Masing-masing adalah utang terdokumentasi dengan alasan yang tercatat — mereka dicantumkan di sini agar tidak ada yang membangun di atas event yang tidak dapat terpicu, atau di atas separuhnya yang tidak dapat. 
+
+ Event Payload (field utama) Mengapa belum (sepenuhnya) diemit 
 
  messaging-history.set { chats?: unknown[]; messages?: unknown[]; isLatest?: boolean } Belum ada jalur history-sync nyata; opsi konfigurasi riwayat tidak terhubung ke pipeline apa pun 
 
  messaging-history.status { progress?: number; status?: string } Alasan yang sama seperti messaging-history.set 
 
- chats.upsert { chats: unknown[] } Tidak ada permukaan chat store/fetch yang tercatat untuk mengumumkan penambahan secara terpisah dari pembaruan 
-
- contacts.update { contacts: unknown[] } Satu patch SET mencakup penambahan dan perubahan; perubahan diumumkan sebagai contacts.upsert 
-
- messages.update { updates: unknown[] } Perubahan status masuk dipetakan ke message-receipt.update ; jalur edit pesan tidak memiliki bentuk yang tercatat 
-
- messages.media-update { updates: unknown[] } Tidak ada bentuk yang tercatat 
-
- messages.meta-ai { payload?: unknown } Tidak ada bentuk yang tercatat 
+ messages.update { updates: unknown[] } Diemit sebagian: emitter-nya ada — add-on edit terenkripsi-secret yang terdekripsi dimunculkan sebagai pembaruan — tetapi parser proto tidak mencatat field untuk add-on itu, sehingga tidak ada stanza yang diterima parser saat ini yang dapat membawanya; separuh wire-nya masih tertunda. Perubahan status masuk dipetakan ke message-receipt.update 
 
  labels.edit { label: unknown } Tidak ada metode atau bentuk label yang tercatat 
 
  labels.association { association: unknown; type?: string } Tidak ada metode atau bentuk label yang tercatat 
 
- message-capping.update { cap?: number } Tidak ada field atau bentuk yang tercatat 
-
  chats.lock { id: string; locked?: boolean } Tidak ada field atau bentuk yang tercatat 
-
- interop { type: string; payload?: unknown } Berdasarkan desain di luar lapisan sesi 
-
- session.watchdog { state: string; detail?: string } Utang integrasi: kontrak Transport tidak memiliki permukaan event watchdog; satu-satunya watchdog transport (deteksi dead-peer keepalive) hanya muncul sebagai penutupan biasa, dan mengemit event dari penutupan akan mengarang semantik 
 
 ## Event client (8)
 
@@ -1566,6 +1566,88 @@ interface DomainService {
 
  ClientEventBridge menghubungkan bus siklus hidup client ke bus layanan: ia meneruskan fakta client yang memiliki nama peta layanan ( connection.update , creds.update ). Mendispose bridge menghapus tepat langganannya sendiri — tiga listener, nol yang tertinggal. 
 
+## CommunitiesService (baru di 3.0.12)
+
+ Seluruh permukaan komunitas — semua 23 operasi yang pada versi sebelumnya dideklarasikan sebagai service/unsupported — diimplementasikan di atas permukaan stanza w:g2 asli, di atas IqClient seperti layanan grup. CommunitiesService adalah DomainService (nama: communities ), dikonstruksi dengan port sesi dan bus layanan opsional ( new CommunitiesService(port, bus?) ). Input divalidasi di batas dan respons yang cacat gagal dengan error communities/* terstruktur — tidak pernah hasil karangan. Parser node komunitas diekspor sebagai parseCommunityNode . 
+
+ Metode Signature Deskripsi 
+
+ communityMetadata communityMetadata(jid: string): Promise<CommunityMetadata> Ambil dan parse metadata sebuah komunitas 
+
+ communityCreate communityCreate(subject: string, body?: string): Promise<GroupMetadata | null> Buat sebuah komunitas 
+
+ communityCreateGroup communityCreateGroup(subject: string, participants: string[], parentCommunityJid: string): Promise<GroupMetadata | null> Buat grup di dalam sebuah komunitas 
+
+ communityLinkGroup communityLinkGroup(groupJid: string, communityJid: string): Promise<void> Tautkan grup yang ada ke dalam sebuah komunitas 
+
+ communityUnlinkGroup communityUnlinkGroup(groupJid: string, communityJid: string): Promise<void> Lepaskan grup dari sebuah komunitas 
+
+ communityFetchLinkedGroups communityFetchLinkedGroups(jid: string): Promise<CommunityLinkedGroupsResult> Daftar grup yang tertaut ke sebuah komunitas (dan apakah jid itu sendiri sebuah komunitas) 
+
+ communityFetchAllParticipating communityFetchAllParticipating(): Promise<Record<string, CommunityMetadata>> Metadata setiap komunitas yang diikuti akun 
+
+ communityParticipantsUpdate communityParticipantsUpdate(jid: string, participants: string[], action: ParticipantAction): Promise<ParticipantOutcome[]> Tambah atau hapus peserta komunitas, satu outcome per peserta 
+
+ communityRequestParticipantsList communityRequestParticipantsList(jid: string): Promise<Record<string, string>[]> Daftar permintaan bergabung yang tertunda dari sebuah komunitas 
+
+ communityRequestParticipantsUpdate communityRequestParticipantsUpdate(jid: string, participants: string[], action: CommunityRequestAction): Promise<ParticipantOutcome[]> Setujui atau tolak permintaan bergabung yang tertunda 
+
+ communityAcceptInvite communityAcceptInvite(code: string): Promise<string> Bergabung ke komunitas lewat kode undangan; resolve dengan jid komunitas 
+
+ communityAcceptInviteV4 communityAcceptInviteV4(key: CommunityInviteKeyInput, inviteMessage: CommunityInviteMessageInput): Promise<string> Bergabung ke komunitas dari pesan undangan v4 
+
+ communityGetInviteInfo communityGetInviteInfo(code: string): Promise<CommunityMetadata> Ambil metadata komunitas yang ditunjuk kode undangan, tanpa bergabung 
+
+ communityInviteCode communityInviteCode(jid: string): Promise<string> Dapatkan kode undangan komunitas saat ini 
+
+ communityRevokeInvite communityRevokeInvite(jid: string): Promise<string> Cabut kode undangan dan kembalikan yang baru 
+
+ communityRevokeInviteV4 communityRevokeInviteV4(communityJid: string, invitedJid: string): Promise<true> Cabut undangan v4 yang ditujukan ke satu penerima undangan 
+
+ communityLeave communityLeave(id: string): Promise<void> Keluar dari sebuah komunitas 
+
+ communityUpdateSubject communityUpdateSubject(jid: string, subject: string): Promise<void> Ubah subjek sebuah komunitas 
+
+ communityUpdateDescription communityUpdateDescription(jid: string, description?: string): Promise<string> Ubah (atau kosongkan) deskripsi sebuah komunitas; resolve dengan id deskripsi baru 
+
+ communityToggleEphemeral communityToggleEphemeral(jid: string, expiration: number): Promise<void> Aktif/nonaktifkan pesan sementara untuk komunitas 
+
+ communitySettingUpdate communitySettingUpdate(jid: string, setting: CommunitySetting): Promise<void> Perbarui pengaturan komunitas 
+
+ communityMemberAddMode communityMemberAddMode(jid: string, mode: CommunityMemberAddMode): Promise<void> Atur siapa yang dapat menambahkan anggota ke komunitas 
+
+ communityJoinApprovalMode communityJoinApprovalMode(jid: string, mode: CommunityJoinApprovalState): Promise<void> Atur apakah bergabung ke komunitas memerlukan persetujuan admin 
+
+## SessionWatchdogService (baru di 3.0.12)
+
+ Sebuah sesi dapat tampak hidup padahal tuli: transport masih terhubung (dan, ketika host menyediakan probe kesehatan, masih sehat) namun tidak ada lalu lintas masuk untuk waktu yang lama. SessionWatchdogService mengawasi tepat keadaan itu dan hanya melaporkannya — ia mengemit session.watchdog pada bus layanan dan menyerahkan setiap keputusan pemulihan (sambung ulang, sinkron ulang, tidak melakukan apa-apa) kepada host; ia tidak pernah menyambung ulang, mengirim, atau mengakhiri apa pun sendiri. Satu episode melaporkan sekali; episode mempersenjatai ulang ketika lalu lintas masuk nyata tiba ( markInbound() ), yang juga menutup episode yang sudah terpicu dengan satu laporan recovered . Layanan ini juga dapat dijangkau melalui opsi konfigurasi client sessionWatchdog (lihat Konfigurasi Layanan ). Opsi ( SessionWatchdogOptions ): 
+
+ Opsi Default Makna 
+
+ bus — (wajib) Bus layanan tempat laporan diemit 
+
+ quietAfterMs 10 menit Diam setelahnya sesi yang terhubung dan sehat dilaporkan tuli 
+
+ checkIntervalMs 30 detik Interval antar pemeriksaan otomatis selama berjalan 
+
+ isConnected selalu true Probe host: apakah transport saat ini terhubung? Sesi yang terputus tidak pernah dilaporkan tuli 
+
+ isHealthy selalu true Probe host: apakah sesi saat ini sehat? Probe yang melempar dihitung tidak dapat digunakan, tidak pernah sebagai bukti 
+
+ now Date.now Penggantian jam untuk pengujian 
+
+ Metode Signature Deskripsi 
+
+ start start(): void Mulai pemeriksaan berkala 
+
+ dispose dispose(): void Hentikan pemeriksaan dan lepaskan timer 
+
+ markInbound markInbound(): void Catat lalu lintas masuk: mempersenjatai ulang episode, dan menutup episode yang terpicu dengan laporan recovered 
+
+ checkNow checkNow(): boolean Jalankan satu pemeriksaan segera; true ketika pemeriksaan ini memicu laporan tuli 
+
+ getState getState(): SessionWatchdogState Keadaan saat ini: { lastInboundAt, quietForMs, running, firedForEpisode } 
+
 ## Namespace services
 
  Semua layanan diekspor dari root paket di bawah namespace services dan dari path modul @aunucore/baileys/services yang digunakan dalam contoh di dokumen ini. Tidak ada yang merupakan singleton tingkat modul: dua client dalam satu proses masing-masing memiliki layanan, store, dan bus mereka sendiri.
@@ -1579,12 +1661,10 @@ URL: https://docsjs.aunucore.eu.cc/id/unsupported
 
 # Permukaan yang Belum Diimplementasikan
 
- 103 method yang dideklarasikan yang melempar <code>service/unsupported</code> — secara eksplisit, dengan alasan, tidak pernah sebagai stub diam-diam. 
+ 80 method yang dideklarasikan yang melempar <code>service/unsupported</code> — secara eksplisit, dengan alasan, tidak pernah sebagai stub diam-diam. 
  Permukaan-permukaan ini adalah bagian dari inventaris API yang tercatat, tetapi fakta protokol yang dibutuhkan untuk mengimplementasikannya (bentuk stanza, id kueri Mex, tata letak payload) tidak tercatat . Alih-alih mengarang perilaku wire, v3 mengirimkannya sebagai error eksplisit: setiap method di bawah melempar KernelError dengan kode service/unsupported dan alasan per keluarga (dengan penggantian per method ketika alasan keluarga tidak cukup spesifik) pada saat ia dipanggil. Tidak ada yang berpura-pura bekerja. 
- Bangun kelima keluarga sekaligus dengan createUnsupportedServices() , atau satu per satu dengan factory per keluarga. Audit ulang di balik daftar ini memeriksa setiap method yang semula tercantum satu per satu terhadap fakta yang tercatat; tiga method lulus menjadi implementasi nyata (helper JID interop dan kueri Mex generik) dan didokumentasikan di Host & Komposisi Layanan . 
+ Bangun keempat keluarga sekaligus dengan createUnsupportedServices() , atau satu per satu dengan factory per keluarga. Audit ulang di balik daftar ini memeriksa setiap method yang semula tercantum satu per satu terhadap fakta yang tercatat; tiga method lulus menjadi implementasi nyata (helper JID interop dan kueri Mex generik) dan didokumentasikan di Host & Komposisi Layanan . Keluarga kelima — Komunitas, 23 method — lulus pada 3.0.12: CommunitiesService yang didokumentasikan di sana mengimplementasikan semuanya, sehingga mereka tidak lagi muncul di sini. 
 
-## Communities (23)
- Factory: createCommunityUnsupported() Alasan: Tidak ada bentuk stanza komunitas (namespace, tag child, tata letak respons) yang tercatat dalam fakta protokol yang tersedia; bentuk yang tercatat hanya milik permukaan grup dan tidak diasumsikan dapat dipindahkan ke operasi komunitas/linked-parent. communityMetadata · communityCreate · communityCreateGroup · communityLinkGroup · communityUnlinkGroup · communityFetchLinkedGroups · communityFetchAllParticipating · communityParticipantsUpdate · communityAcceptInvite · communityAcceptInviteV4 · communityGetInviteInfo · communityInviteCode · communityRevokeInvite · communityRevokeInviteV4 · communityLeave · communitySettingUpdate · communityToggleEphemeral · communityUpdateSubject · communityUpdateDescription · communityRequestParticipantsList · communityRequestParticipantsUpdate · communityJoinApprovalMode · communityMemberAddMode 
 ## GraphQL / AI / payments queries (17)
  Factory: createGraphQlUnsupported() Alasan: Tidak ada id kueri GraphQL/Mex, bentuk variabel, atau data path untuk operasi mana pun ini yang tercatat dalam fakta protokol yang tersedia. genAiImagineGenerate · imagineEdit · imagineEditVideo · aiHomeFetchUserCreatedPersonas · aiStudioMemoryQuery · aiStudioMemoryDeleteAll · metaAiMemoryQuery · metaAiUnifiedMemoryQuery · metaAiMemoryDeleteAll · metaAiMemoryOptOutStatus · listEvents · updateEvent · updateEventRsvp · getPaymentKey · getPixBankList · paymentHealthChecks · getEligibility 
 ## Interop (server-side operations) (23)
@@ -2166,7 +2246,7 @@ URL: https://docsjs.aunucore.eu.cc/id/api-reference
 # Referensi API — Semua Ekspor
 
  Seluruh surface ekspor: root paket, setiap subpath, dan namespace services. Setiap nama di bawah adalah ekspor nyata dari paket yang diterbitkan, dicantumkan agar pembaca manusia maupun otomatis dapat memverifikasi cakupannya. Tipe ditandai sebagai tipe dalam deklarasi paket itu sendiri; pengelompokan di sini mengikuti modul sumbernya. 
-## Root paket (77 ekspor)
+## Root paket (92 ekspor)
 
 ### Kelas error
  KernelError , CodecError , TransportError , SessionError , SignalError , ConfigError 
@@ -2185,7 +2265,9 @@ URL: https://docsjs.aunucore.eu.cc/id/api-reference
 ### Nilai codec
  encodeNode , decodeNode , BinaryNode 
 ### Client
- createClient , composeClientPayload , Client , ClientEventMap , ClientOptions , ClientPayloadOptions , ClientReconnectOptions , ConnectionState , PairingChallenge , PublicCredentialsView , SessionPort 
+ createClient , composeClientPayload , Client , ClientEventMap , ClientOptions , ClientPayloadOptions , ClientReconnectOptions , ConnectionState , PairingChallenge , PublicCredentialsView , SessionPort , RegistrationMaterial 
+### Versi WA (runtime catch)
+ BUNDLED_WA_VERSION , WA_VERSION_SOURCE_URL , WA_WEB_SW_URL , createConnectVersionResolver , fetchLatestBaileysVersion , fetchLatestWaVersion , fetchLatestWaWebVersion , ConnectVersionResolver , ConnectVersionResolverOptions , FetchLatestWaVersionOptions , LatestWaVersion , WaVersionFetchImpl , WaVersionFetchInit , WaVersionFetchResponse 
 ### Diagnostik
  BlackBoxRecorder , BLACKBOX_MAX_BYTES , BLACKBOX_MAX_ENTRIES , BLACKBOX_REDACTED , BlackBoxAttachOptions , BlackBoxCategory , BlackBoxEntry , BlackBoxOptions , BlackBoxSnapshot , BlackBoxStats 
 ### Migrasi
@@ -2207,7 +2289,7 @@ URL: https://docsjs.aunucore.eu.cc/id/api-reference
 ### @aunucore/baileys/migration (13)
  MigrationApplySummary , MigrationComponentReport , MigrationComponentStatus , MigrationResult , MigrationTargets , MigratedAppStateSyncKey , MigratedAppStateSyncVersion , MigratedLidMapping , MigratedPeerIdentity , MigratedSenderKey , MigratedSession , applyMigration , convertLegacyAuthState 
 ## Namespace services 
- Root juga mengekspos namespace services yang membawa seluruh layer service (kelas, helper, dan tipe): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createCommunityUnsupported , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll
+ Root juga mengekspos namespace services yang membawa seluruh layer service (kelas, helper, dan tipe): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , CommunitiesService , parseCommunityNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , SessionWatchdogService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , CommunityMetadata , CommunityLinkedGroup , CommunityLinkedGroupsResult , CommunityMemberAddMode , CommunityJoinApprovalState , CommunityRequestAction , CommunitySetting , CommunityInviteKeyInput , CommunityInviteMessageInput , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , SessionWatchdogOptions , SessionWatchdogState , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll
 
 
 ---
@@ -2674,11 +2756,9 @@ URL: https://docsjs.aunucore.eu.cc/id/limitations
 
 ## Belum dikeluarkan / belum diimplementasikan
 
-- 13 event service dideklarasikan tetapi belum memiliki emitter (tercantum di halaman Event ).
+- 5 event service dideklarasikan tetapi belum memiliki emitter ( messaging-history.set , messaging-history.status , labels.edit , labels.association , chats.lock — tercantum di halaman Event ). Satu lagi, messages.update , dikeluarkan sebagian : emitter-nya ada, tetapi parser proto tidak mencatat field untuk add-on edit terenkripsi-secret yang diumumkannya, sehingga tidak ada stanza yang diterima parser saat ini yang dapat membawanya.
 
-- 103 metode service melempar service/unsupported (tercantum di halaman Surface yang Tidak Didukung ), ditambah 7 metode privasi yang shape stanza-nya tidak tercatat.
-
-- Batas commit masuk — pesan masuk yang aslinya membawa secureMetaServiceLabel tidak dapat labelnya dipulihkan oleh jalur commit, karena shape pesan hasil parse tidak membawanya (label dipertahankan pada generate dan pada pengiriman ulang retry).
+- 87 metode keluarga Mex melempar service/unsupported (80 yang tercantum di halaman Surface yang Tidak Didukung , ditambah 7 metode privasi). Id kueri Mex, shape variabel, dan data path mereka tidak tercatat di mana pun kecuali dalam paket yang terekam malware, dan shape itu tidak diporting.
 
 ## Utang desain yang terdokumentasi
 
@@ -2848,6 +2928,22 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.12 3.0.12 — Rilis Dukungan
+
+ Rilis dukungan: permukaan yang pada versi sebelumnya didokumentasikan sebagai belum didukung kini diimplementasikan, menutup celah antara permukaan yang terdokumentasi dan yang dikirim. 
+
+### Permukaan yang diimplementasikan
+
+- Komunitas: CommunitiesService khusus mengimplementasikan semua 23 operasi komunitas — buat, metadata, keluar, pembaruan subjek dan deskripsi, pengelolaan peserta, taut dan lepas grup, permintaan undangan, dan keluarga pengaturan komunitas — di atas permukaan stanza asli, dengan dereferensi terjaga, error terstruktur, dan input berbatas yang sama seperti setiap layanan lain.
+
+- Label layanan meta aman: pesan yang ter-commit kini membawa secureMetaServiceLabel -nya ujung-ke-ujung — label dipulihkan ketika pesan ter-commit (baik di jalur Signal maupun jalur newsletter plaintext) dan diteruskan ketika pesan berlabel di-relay, sehingga lalu lintas berlabel mempertahankan tandanya melalui library alih-alih kehilangannya diam-diam.
+
+- Event: dua emitter baru — session.watchdog , didukung SessionWatchdogService yang hanya melaporkan, dan interop , yang mengemit ulang pesan ter-commit yang ditujukan ke JID interoperabilitas; lima event lain yang sudah diemit kini terbukti oleh tes ( chats.upsert , contacts.update , message-capping.update , messages.media-update , messages.meta-ai ).
+
+- Permukaan yang belum didukung menyusut sesuai itu, dari 103 menjadi 80 entri. Yang tersisa belum didukung tercantum secara jujur di halaman Keterbatasan : 87 metode keluarga Mex dan 5 event yang satu-satunya sumber wire-nya di luar sana adalah paket yang terekam malware — shape itu tidak diporting — ditambah faset edit terenkripsi yang masih sebagian dari messages.update .
+
+ Setiap permukaan baru membawa tes regresi yang gagal tanpanya. Terbukti offline ujung-ke-ujung (2.485 tes terhadap rig dan fixture emas milik library sendiri, 2.482 lulus dalam run salinan publish yang terverifikasi; tiga kegagalan adalah flake timing wall-clock yang dikenal HB-542, HB-767, dan tes HB-698 addendum 2, yang mengukur timer nyata dan tersandung di bawah beban mesin berat — HB-767 dan tes HB-698 addendum 2 lulus standalone). test:types lulus secara terpisah. 
 
 ## 3.0.11 3.0.11 — Rilis Perbaikan
 

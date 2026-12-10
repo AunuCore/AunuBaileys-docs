@@ -1,6 +1,6 @@
 # @aunucore/baileys
 
-> AunuCore's third-generation WhatsApp Web protocol library (v3.0.11): an independent, clean-room implementation with a layered kernel — transport, stanza codec, session/pairing, the Signal protocol behind a provider interface, LID-first identities, and typed domain services on a typed event bus. Dual ESM + CommonJS, TypeScript types for both, Node.js >= 20, AGPL-3.0.
+> AunuCore's third-generation WhatsApp Web protocol library (v3.0.12): an independent, clean-room implementation with a layered kernel — transport, stanza codec, session/pairing, the Signal protocol behind a provider interface, LID-first identities, and typed domain services on a typed event bus. Dual ESM + CommonJS, TypeScript types for both, Node.js >= 20, AGPL-3.0.
 
 ## Docs
 
@@ -11,7 +11,7 @@
 - [Client Options](https://docsjs.aunucore.eu.cc/configuration): Every ClientOptions field accepted by createClient, plus ClientReconnectOptions and the ClientPayloadOptions that shape the login payload — with defaults and sanitization rules.
 - [Service Configuration](https://docsjs.aunucore.eu.cc/service-config): The 45-option ClientConfigOptions surface of the v3 service layer with every default, plus the two options deliberately excluded from v3 and why.
 - [Sending & Receiving Messages](https://docsjs.aunucore.eu.cc/messages): The MessagesService in full: send pipeline, per-chat locks, receive ordering, retry receipts for 1:1 and group chats, the message store, dead letters, and every send option.
-- [Events Reference](https://docsjs.aunucore.eu.cc/events): All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the 13 declared events that are documented debt.
+- [Events Reference](https://docsjs.aunucore.eu.cc/events): All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the six declared events that remain documented debt (five with no emitter, one partially emitted).
 - [Content Types Overview & Rules](https://docsjs.aunucore.eu.cc/content-types): The ContentInput union (34 shapes), the shared generate/relay builder, addressing rules, biz-node and messageSecret requirements, nesting caps, and how malformed content fails.
 - [Content: Media Shapes](https://docsjs.aunucore.eu.cc/content-media): Media content shapes in @aunucore/baileys v3: image, video (incl. video notes), audio/voice notes, stickers, documents, albums, sound stickers and sticker packs — proto fields and generate rules.
 - [Content: Structured Shapes](https://docsjs.aunucore.eu.cc/content-structured): Structured content shapes in @aunucore/baileys v3: plain and extended text, events, poll creation/vote/result, contact cards and locations — proto fields and generate rules.
@@ -28,8 +28,8 @@
 - [App-State Sync](https://docsjs.aunucore.eu.cc/app-state): The AppStatePatcher: encrypted app-state patches with LT-hash state per collection, ordered application, snapshot resync, and the key-material contract (including the 32-byte cipher key rule).
 - [Polls](https://docsjs.aunucore.eu.cc/polls): The PollManager: creating polls, registering received polls, ingesting and decrypting votes, encrypting your vote, and reading results.
 - [Notifications](https://docsjs.aunucore.eu.cc/notifications): The NotificationsService: inbound notification stanza handling — group notifications, account-sync notifications and app-state dirty marks — and the acknowledgements it sends.
-- [Service Host & Composition](https://docsjs.aunucore.eu.cc/services): How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers and the ClientEventBridge.
-- [Not-Yet-Implemented Surfaces](https://docsjs.aunucore.eu.cc/unsupported): All 103 service/unsupported methods in @aunucore/baileys v3, grouped by family (communities, GraphQL, interop, managed accounts, registration) with the recorded reason for each family.
+- [Service Host & Composition](https://docsjs.aunucore.eu.cc/services): How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers, the ClientEventBridge, the CommunitiesService and the SessionWatchdogService.
+- [Not-Yet-Implemented Surfaces](https://docsjs.aunucore.eu.cc/unsupported): All 80 service/unsupported methods in @aunucore/baileys v3, grouped by family (GraphQL, interop, managed accounts, registration) with the recorded reason for each family.
 - [BlackBox Diagnostics](https://docsjs.aunucore.eu.cc/blackbox): The BlackBoxRecorder: a bounded, absolutely-redacted flight recorder for client and service events and stanza shapes — 2,000 entries / 32 MiB ring, zero payload values.
 - [Prewarm](https://docsjs.aunucore.eu.cc/prewarm): Client.prewarm(): schedule the single warm-up job so the first real connect or send reuses a warmed session — lifecycle, replacement and cancellation semantics, and the prewarm event.
 - [Identity & LID Addressing](https://docsjs.aunucore.eu.cc/identity): The L4 identity layer: IdentityMap (LID↔PN links), classifyAddress, resolveOutboundAddress and the PN-only content rule that keeps interactive content renderable.
@@ -39,12 +39,12 @@
 - [Binary Codec (L1)](https://docsjs.aunucore.eu.cc/codec): The stanza binary codec: encodeNode/decodeNode, the token dictionaries, JID parsing and the codec's hard limits (512 node depth, 128 MiB decompressed).
 - [Transport (L0)](https://docsjs.aunucore.eu.cc/transport): The Transport contract, WsTransport, deterministic reconnect backoff and the ReconnectTimer — including the tracked-send guarantee behind delivery confirmation.
 - [Event Bus & Bounded Store](https://docsjs.aunucore.eu.cc/bus-store): TypedBus (typed events with handler isolation) and BoundedMap (LRU + TTL bounded collections with eviction hooks) — the two primitives every layer builds on.
-- [API Reference — Every Export](https://docsjs.aunucore.eu.cc/api-reference): Every export of @aunucore/baileys v3: the 77 root exports, all seven subpaths (./codec, ./transport, ./session, ./signal, ./bus, ./diagnostics, ./migration) and the services namespace.
+- [API Reference — Every Export](https://docsjs.aunucore.eu.cc/api-reference): Every export of @aunucore/baileys v3: the 92 root exports, all seven subpaths (./codec, ./transport, ./session, ./signal, ./bus, ./diagnostics, ./migration) and the services namespace.
 - [Error Codes Reference](https://docsjs.aunucore.eu.cc/errors): All 175 structured error codes of @aunucore/baileys v3, grouped by family (codec, transport, session, signal, config, content, service, messages, iq, groups, identity, diagnostics, bus, migration) with meanings.
 - [Limitations & Honest Debts](https://docsjs.aunucore.eu.cc/limitations): What @aunucore/baileys v3 does not do yet: offline-proven vs wire-unverified shapes, the documented debts, and the one verification only a live pairing can settle.
 - [Troubleshooting](https://docsjs.aunucore.eu.cc/troubleshooting): Symptom-to-cause map for @aunucore/baileys v3: error codes to check first, what each pattern means, and the BlackBox workflow for production incidents.
 - [Live Field Test](https://docsjs.aunucore.eu.cc/field-test): The first real-connection attempt of @aunucore/baileys v3 (9 December 2026): what was tested, what happened live, the root cause (HB-962), the fix, and what still has to be proven against the production service.
-- [Changelog](https://docsjs.aunucore.eu.cc/changelog): Release notes for @aunucore/baileys: 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below.
+- [Changelog](https://docsjs.aunucore.eu.cc/changelog): Release notes for @aunucore/baileys: 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below.
 
 ## Full text
 

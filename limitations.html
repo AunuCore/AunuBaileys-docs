@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.11</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/limitations" aria-current="true">EN</a><a href="/id/limitations" hreflang="id">ID</a></span>
@@ -113,9 +113,8 @@
 </ul>
 <h2>Not yet emitted / not yet implemented</h2>
 <ul>
-<li><b>13 service events</b> are declared but have no emitter yet (listed on the <a href="/events">Events</a> page).</li>
-<li><b>103 service methods</b> throw <code>service/unsupported</code> (listed on the <a href="/unsupported">Unsupported Surfaces</a> page), plus 7 privacy methods whose stanza shapes are unrecorded.</li>
-<li><b>Inbound commit limits</b> — an inbound message whose original carried a <code>secureMetaServiceLabel</code> cannot have that label restored by the commit path, because the parsed-message shape does not carry it (the label is preserved on generate and on retry re-sends).</li>
+<li><b>5 service events</b> are declared but have no emitter yet (<code>messaging-history.set</code>, <code>messaging-history.status</code>, <code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code> — listed on the <a href="/events">Events</a> page). One more, <code>messages.update</code>, is <b>partially</b> emitted: the emitter exists, but the proto parser records no field for the secret-encrypted edit add-on it announces, so no stanza the current parser accepts can carry one.</li>
+<li><b>87 Mex-family service methods</b> throw <code>service/unsupported</code> (the 80 listed on the <a href="/unsupported">Unsupported Surfaces</a> page, plus 7 privacy methods). Their Mex query ids, variable shapes and data paths are recorded nowhere except in malware-recorded packages, and those shapes are not ported.</li>
 </ul>
 <h2>Documented design debts</h2>
 <ul>
@@ -137,7 +136,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.11</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.12</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
