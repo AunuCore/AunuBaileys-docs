@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Host &amp; Komposisi Layanan — @aunucore/baileys Docs</title>
-<meta name="description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, dan SessionWatchdogService." />
+<meta name="description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, SessionWatchdogService, ChannelStatusService, dan HistorySyncService." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/services" />
 <meta property="og:title" content="@aunucore/baileys Docs — Host &amp; Komposisi Layanan" />
-<meta property="og:description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, dan SessionWatchdogService." />
+<meta property="og:description" content="Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, SessionWatchdogService, ChannelStatusService, dan HistorySyncService." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/services" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/services" hreflang="en">EN</a><a class="active" href="/id/services" aria-current="true">ID</a></span>
@@ -188,6 +188,30 @@
 <tr><td><code>checkNow</code></td><td><code>checkNow(): boolean</code></td><td>Jalankan satu pemeriksaan segera; true ketika pemeriksaan ini memicu laporan tuli</td></tr>
 <tr><td><code>getState</code></td><td><code>getState(): SessionWatchdogState</code></td><td>Keadaan saat ini: <code>{ lastInboundAt, quietForMs, running, firedForEpisode }</code></td></tr>
 </table>
+<h2>ChannelStatusService (baru di 3.0.13)</h2>
+<p>Memposting status ke channel WhatsApp (newsletter) sebagai operasi kelas-satu yang tervalidasi, alih-alih stanza mentah yang dirakit host sendiri. <code>ChannelStatusService</code> adalah <code>DomainService</code> (nama: <code>channel-status</code>), dibangun dengan session port, sebuah fetch metadata (biasanya panggilan metadata newsletter service), dan bus layanan opsional: <code>new ChannelStatusService(port, fetchMetadata, bus?)</code>. Ia menyelesaikan peran pemanggil pada channel dari <code>viewerRole</code> metadata (dimunculkan pada <code>NewsletterMetadata</code> sejak 3.0.13) dan menolak siapa pun yang bukan <code>OWNER</code> atau <code>ADMIN</code> channel — fail-closed: peran yang hilang adalah penolakan (<code>newsletter-status/not-admin</code>), tidak pernah lolos. Id pesan dibangkitkan secara internal; konten teks membawa satu-satunya pemetaan tipe yang tercatat (<code>'text'</code>), dan kind konten lain harus menyatakan tipenya secara eksplisit (<code>newsletter-status/type-required</code>) — tidak ada pemetaan tipe per-kind yang dikarang. Hasil dinormalisasi menjadi <code>{ id, jid, type }</code>.</p>
+<table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>postStatus</code></td><td><code>postStatus(input: ChannelStatusPostInput): Promise&lt;ChannelStatusPostResult&gt;</code></td><td>Posting satu status ke channel yang dimiliki atau diadmini pemanggil. Input: <code>{ jid, content, type? }</code> — nilai konten apa pun yang didukung encoder pesan; <code>type</code> wajib untuk konten non-teks</td></tr>
+<tr><td><code>postTextStatus</code></td><td><code>postTextStatus(jid: string, text: string): Promise&lt;ChannelStatusPostResult&gt;</code></td><td>Helper ergonomisnya: posting status teks polos (teks tidak kosong, tipe diturunkan sebagai <code>'text'</code>)</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>No-op — permukaan khusus-kirim tidak memiliki langganan</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>No-op — tidak ada yang perlu dilepaskan</td></tr>
+</table>
+<h2>HistorySyncService (baru di 3.0.13)</h2>
+<p>Pipeline terima di balik <code>messaging-history.set</code> dan <code>messaging-history.status</code>. Notifikasi history-sync (pesan protokol tipe 5) membawa chunk pertamanya secara inline atau menyebutkan blob media; layanan ini mengunduh blob melalui downloader yang diinjeksi (media service, tipe media <code>md-msg-hist</code>), meng-inflate dan mendekode dokumen HistorySync, lalu memunculkan chat (masing-masing hanya memegang pesan terakhirnya), kontak, daftar pesan datar, dan pemetaan LID↔PN pada bus layanan, dengan pelacakan penyelesaian per tipe sinkronisasi. Host menghubungkannya ke service pesan sebagai opsi <code>historySyncProcessor</code> (<code>MessagesServiceOptions</code>); tanpa injeksi itu, notifikasi history-sync ter-commit seperti konten biasa, persis seperti sebelumnya. Gerbangnya, berurutan: hanya notifikasi milik akun sendiri (fromMe) yang diproses; hanya tipe sinkronisasi yang dapat diproses (<code>PROCESSABLE_HISTORY_TYPES</code>); lalu predikat host. Opsi (<code>HistorySyncServiceOptions</code>):</p>
+<table>
+<tr><th>Opsi</th><th>Default</th><th>Makna</th></tr>
+<tr><td><code>bus</code></td><td>— (wajib)</td><td>Bus layanan tempat event riwayat diemit</td></tr>
+<tr><td><code>downloader</code></td><td>—</td><td>Pengunduh media untuk jalur blob (<code>HistorySyncDownloader</code>); wajib kecuali setiap notifikasi tiba secara inline</td></tr>
+<tr><td><code>shouldSyncHistoryMessage</code></td><td>semua tipe kecuali FULL</td><td>Predikat host yang memutuskan apakah notifikasi diproses, di atas gerbang bawaan</td></tr>
+<tr><td><code>pausedTimeoutMs</code></td><td>2 menit (<code>HISTORY_SYNC_PAUSED_TIMEOUT_MS</code>)</td><td>Horizon jeda untuk sinkronisasi RECENT: chunk yang tiba lebih lambat dari ini sesudah chunk sebelumnya melaporkan sinkronisasi sebagai <code>paused</code></td></tr>
+</table><table>
+<tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr>
+<tr><td><code>handleNotification</code></td><td><code>handleNotification(input: HistorySyncRouteInput): Promise&lt;boolean&gt;</code></td><td>Arahkan satu notifikasi history-sync yang terparse (<code>{ notification, fromMe }</code>). True ketika ia diproses dan diemit, false ketika gerbang menolaknya; kegagalan unduh/dekode menyebar sebagai error terstruktur</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>No-op — layanan digerakkan oleh notifikasi yang diarahkan</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Bersihkan timer jeda yang dimiliki dan kunci tertutup: layanan yang sudah dibuang tidak memproses dan tidak mengemit apa pun</td></tr>
+</table>
+<p>Satu batas yang tercatat: kredensial tidak membawa record riwayat-terproses, sehingga <code>isLatest</code> didefinisikan per instance layanan — chunk pertama yang diproses sebuah instance adalah yang terbarunya. Host yang memulai ulang layanan di tengah sinkronisasi melihat <code>isLatest</code> true lagi untuk chunk pertama yang baru.</p>
 <h2>Namespace services</h2>
 <p>Semua layanan diekspor dari root paket di bawah namespace <code>services</code> dan dari path modul <code>@aunucore/baileys/services</code> yang digunakan dalam contoh di dokumen ini. Tidak ada yang merupakan singleton tingkat modul: dua client dalam satu proses masing-masing memiliki layanan, store, dan bus mereka sendiri.</p>
 
@@ -198,7 +222,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.12</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.13</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

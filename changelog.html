@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -100,6 +100,23 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3013">
+<h2><span class="ver-chip">3.0.13</span> 3.0.13 — Fix, Support &amp; Helper Release</h2>
+<p>The queue-closing release: the full verified maintenance queue is fixed, the remaining supportable surfaces are implemented, every feature gains its ergonomic helper, and posting a status to a WhatsApp channel becomes a first-class operation.</p>
+<h3>Fixes</h3>
+<ul>
+<li>The entire queue is closed — all 55 queued findings plus the held items confirmed alongside them, across the receive pipeline (pre-decrypt validation mirror, redelivery recovery, receive-queue byte bound), the send pipeline (retry, duplicate and receipt handling, group member bound), Signal/store/migration (session and identity guards, 32-byte signing-key translation), client/pairing (write serialization, reconnect attempt accounting, bounded host calls), service validation, communities and media (strict numeric parsing, keyless-media refusal including nested slots, sound-sticker inspection). Every fix carries a regression test that fails without it.</li>
+</ul>
+<h3>Implemented surfaces</h3>
+<ul>
+<li>History sync: <code>messaging-history.set</code> and <code>messaging-history.status</code> are emitted by the new <code>HistorySyncService</code> — inline chunks and downloaded <code>md-msg-hist</code> blobs, typed payloads, per-sync-type completion tracking. The host wires it into the messages service as <code>historySyncProcessor</code>; see <a href="/services">Service Host &amp; Composition</a>.</li>
+<li><code>messages.update</code> is no longer partial: the proto parser records the secret-encrypted edit add-on (field 82) and the decrypted-edit hook surfaces it as an update to its target message.</li>
+<li>Channel status (SW CH): the new <code>ChannelStatusService</code> posts a status to a channel the caller owns or administers — fail-closed OWNER/ADMIN gate on the metadata's <code>viewerRole</code>, internally generated message id, normalized <code>{ id, jid, type }</code> result — with the <code>postTextStatus(jid, text)</code> helper for the common case.</li>
+<li>Helpers on every feature that still exposed a raw surface: <code>ChatsService.muteChatFor</code> (relative, sanitized mute duration), <code>BusinessService.getAllCatalogProducts</code> (bounded cursor pagination with a truncation report), <code>ContactsService.deleteSidelistEntry</code>, <code>buildEqualSplitPayment</code> (exact equal split in thousandths, participant-capped), <code>PollManager.ingestVoteByOptions</code> / <code>encryptVoteForPoll</code> (option names in, recorded hashes resolved), <code>ScheduledMessageRegistry.dueEntries</code> (due entries across chats, read-only), and <code>resendTargetForDeleted</code> (validated anti-delete re-send target).</li>
+<li>What remains unsupported is unchanged in count and stated honestly: the unsupported surface stays at 80 entries (87 Mex-family methods with the privacy family). A full dissection of the clean donors confirmed those operations exist in no clean donor — only in malware-recorded packages, which are not ported and not fabricated around. Three events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still have no emitter: their payload facts are recorded, but the app-state receive pipeline that would produce them does not exist yet. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (2,678 tests against the library's own rigs and golden fixtures, 2,675 passing in the verified publish-copy run; the three failures are wall-clock timing flakes — HB-542, HB-767 and the HB-962 origin control — which measure real timers and trip under heavy machine load, and pass standalone). <code>test:types</code> passes separately.</p>
+</div>
 <div class="ver-block" id="v3012">
 <h2><span class="ver-chip">3.0.12</span> 3.0.12 — Support Release</h2>
 <p>The support release: surfaces that earlier versions documented as unsupported are now implemented, closing the gap between the documented surface and the shipped one.</p>
@@ -336,7 +353,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.12</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.13</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

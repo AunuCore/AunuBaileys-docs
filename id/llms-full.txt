@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.12)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.13)
 
 
 ---
@@ -675,7 +675,7 @@ URL: https://docsjs.aunucore.eu.cc/id/events
  Setiap nama event dalam pustaka, payload-nya, dan apakah ia benar-benar diemit. 
  Event berjalan pada instance TypedBus . Ada empat peta event: peta event service bersama (39 nama, diekspor sebagai SERVICE_EVENT_NAMES ), peta event client (8 nama, pada client.events ), peta service pesan (7 nama, pada bus MessagesService sendiri), dan peta panggilan (1 nama). Payload event service terstruktur secara longgar: field utamanya didokumentasikan per event. 
 
-## Event service — diemit (33)
+## Event service — diemit (36)
 
  Event Payload (field utama) Kapan diemit 
 
@@ -745,23 +745,23 @@ URL: https://docsjs.aunucore.eu.cc/id/events
 
  session.watchdog { state: string; detail?: string } SessionWatchdogService melaporkan sesi terhubung dan sehat yang diam melampaui batas diamnya ( state: 'deaf' ), atau pemulihan episode semacam itu ( state: 'recovered' ). Hanya melaporkan: layanan ini tidak pernah menyambung ulang, mengirim, atau mengakhiri apa pun sendiri 
 
-## Event service — dideklarasikan, belum (sepenuhnya) diemit (6)
+ messaging-history.set { chats: MessagingHistoryChat[]; contacts: MessagingHistoryContact[]; messages: MessagingHistoryMessage[]; lidPnMappings?: MessagingHistoryLidPnMapping[]; isLatest?: boolean; progress?: number; syncType?: number } HistorySyncService memproses notifikasi history-sync (chunk inline atau blob md-msg-hist yang diunduh) dan memunculkan chat, kontak, pesan, serta pemetaan LID↔PN-nya. Host menghubungkan layanan ini sebagai historySyncProcessor pada service pesan — lihat Host & Komposisi Layanan (baru di 3.0.13) 
 
- Nama-nama ini adalah bagian dari peta 39 nama agar host dapat berlangganan lebih awal. Lima di antaranya belum memiliki emitter; yang keenam, messages.update , diemit sebagian — emitter-nya ada, tetapi parser proto tidak mencatat field untuk add-on yang diumumkannya, sehingga separuh wire-nya belum dapat terpicu. Masing-masing adalah utang terdokumentasi dengan alasan yang tercatat — mereka dicantumkan di sini agar tidak ada yang membangun di atas event yang tidak dapat terpicu, atau di atas separuhnya yang tidak dapat. 
+ messaging-history.status { syncType: number; status: 'complete' | 'paused'; explicit: boolean } Satu tipe sinkronisasi riwayat selesai (eksplisit) atau diam melampaui horizon jeda ( paused , non-eksplisit); dilacak per tipe sinkronisasi oleh HistorySyncService (baru di 3.0.13) 
 
- Event Payload (field utama) Mengapa belum (sepenuhnya) diemit 
+ messages.update { updates: unknown[] } Add-on edit terenkripsi-secret yang terdekripsi dimunculkan sebagai pembaruan atas pesan targetnya — diemit penuh sejak 3.0.13, ketika parser proto belajar mencatat field add-on itu. Perubahan status masuk dipetakan ke message-receipt.update 
 
- messaging-history.set { chats?: unknown[]; messages?: unknown[]; isLatest?: boolean } Belum ada jalur history-sync nyata; opsi konfigurasi riwayat tidak terhubung ke pipeline apa pun 
+## Event service — dideklarasikan, belum diemit (3)
 
- messaging-history.status { progress?: number; status?: string } Alasan yang sama seperti messaging-history.set 
+ Nama-nama ini adalah bagian dari peta 39 nama agar host dapat berlangganan lebih awal, tetapi belum satu pun memiliki emitter. Fakta payload mereka tercatat; yang hilang adalah seluruh pipeline terima app-state yang akan menghasilkannya dari data yang diterima. Masing-masing adalah utang terdokumentasi dengan alasan yang tercatat — mereka dicantumkan di sini agar tidak ada yang membangun di atas event yang tidak dapat terpicu. 
 
- messages.update { updates: unknown[] } Diemit sebagian: emitter-nya ada — add-on edit terenkripsi-secret yang terdekripsi dimunculkan sebagai pembaruan — tetapi parser proto tidak mencatat field untuk add-on itu, sehingga tidak ada stanza yang diterima parser saat ini yang dapat membawanya; separuh wire-nya masih tertunda. Perubahan status masuk dipetakan ke message-receipt.update 
+ Event Payload (field utama) Mengapa belum diemit 
 
- labels.edit { label: unknown } Tidak ada metode atau bentuk label yang tercatat 
+ labels.edit { label: unknown } Fakta payload-nya tercatat (nilai aksi sinkronisasi app-state dan bentuk emit-nya), tetapi pohon ini tidak memiliki pipeline terima app-state — tidak ada dekoder SyncdPatch/SyncdSnapshot, tidak ada padanan processSyncAction, dan kredensial tidak membawa kunci sinkronisasi app-state — sehingga belum ada yang dapat menghasilkannya dari data yang diterima 
 
- labels.association { association: unknown; type?: string } Tidak ada metode atau bentuk label yang tercatat 
+ labels.association { association: unknown; type?: string } Alasan yang sama seperti labels.edit : fakta payload tercatat, tidak ada pipeline terima app-state untuk menghasilkannya 
 
- chats.lock { id: string; locked?: boolean } Tidak ada field atau bentuk yang tercatat 
+ chats.lock { id: string; locked?: boolean } Alasan yang sama seperti labels.edit : fakta payload tercatat, tidak ada pipeline terima app-state untuk menghasilkannya 
 
 ## Event client (8)
 
@@ -1648,6 +1648,44 @@ interface DomainService {
 
  getState getState(): SessionWatchdogState Keadaan saat ini: { lastInboundAt, quietForMs, running, firedForEpisode } 
 
+## ChannelStatusService (baru di 3.0.13)
+
+ Memposting status ke channel WhatsApp (newsletter) sebagai operasi kelas-satu yang tervalidasi, alih-alih stanza mentah yang dirakit host sendiri. ChannelStatusService adalah DomainService (nama: channel-status ), dibangun dengan session port, sebuah fetch metadata (biasanya panggilan metadata newsletter service), dan bus layanan opsional: new ChannelStatusService(port, fetchMetadata, bus?) . Ia menyelesaikan peran pemanggil pada channel dari viewerRole metadata (dimunculkan pada NewsletterMetadata sejak 3.0.13) dan menolak siapa pun yang bukan OWNER atau ADMIN channel — fail-closed: peran yang hilang adalah penolakan ( newsletter-status/not-admin ), tidak pernah lolos. Id pesan dibangkitkan secara internal; konten teks membawa satu-satunya pemetaan tipe yang tercatat ( 'text' ), dan kind konten lain harus menyatakan tipenya secara eksplisit ( newsletter-status/type-required ) — tidak ada pemetaan tipe per-kind yang dikarang. Hasil dinormalisasi menjadi { id, jid, type } . 
+
+ Metode Signature Deskripsi 
+
+ postStatus postStatus(input: ChannelStatusPostInput): Promise<ChannelStatusPostResult> Posting satu status ke channel yang dimiliki atau diadmini pemanggil. Input: { jid, content, type? } — nilai konten apa pun yang didukung encoder pesan; type wajib untuk konten non-teks 
+
+ postTextStatus postTextStatus(jid: string, text: string): Promise<ChannelStatusPostResult> Helper ergonomisnya: posting status teks polos (teks tidak kosong, tipe diturunkan sebagai 'text' ) 
+
+ start start(): void No-op — permukaan khusus-kirim tidak memiliki langganan 
+
+ dispose dispose(): void No-op — tidak ada yang perlu dilepaskan 
+
+## HistorySyncService (baru di 3.0.13)
+
+ Pipeline terima di balik messaging-history.set dan messaging-history.status . Notifikasi history-sync (pesan protokol tipe 5) membawa chunk pertamanya secara inline atau menyebutkan blob media; layanan ini mengunduh blob melalui downloader yang diinjeksi (media service, tipe media md-msg-hist ), meng-inflate dan mendekode dokumen HistorySync, lalu memunculkan chat (masing-masing hanya memegang pesan terakhirnya), kontak, daftar pesan datar, dan pemetaan LID↔PN pada bus layanan, dengan pelacakan penyelesaian per tipe sinkronisasi. Host menghubungkannya ke service pesan sebagai opsi historySyncProcessor ( MessagesServiceOptions ); tanpa injeksi itu, notifikasi history-sync ter-commit seperti konten biasa, persis seperti sebelumnya. Gerbangnya, berurutan: hanya notifikasi milik akun sendiri (fromMe) yang diproses; hanya tipe sinkronisasi yang dapat diproses ( PROCESSABLE_HISTORY_TYPES ); lalu predikat host. Opsi ( HistorySyncServiceOptions ): 
+
+ Opsi Default Makna 
+
+ bus — (wajib) Bus layanan tempat event riwayat diemit 
+
+ downloader — Pengunduh media untuk jalur blob ( HistorySyncDownloader ); wajib kecuali setiap notifikasi tiba secara inline 
+
+ shouldSyncHistoryMessage semua tipe kecuali FULL Predikat host yang memutuskan apakah notifikasi diproses, di atas gerbang bawaan 
+
+ pausedTimeoutMs 2 menit ( HISTORY_SYNC_PAUSED_TIMEOUT_MS ) Horizon jeda untuk sinkronisasi RECENT: chunk yang tiba lebih lambat dari ini sesudah chunk sebelumnya melaporkan sinkronisasi sebagai paused 
+
+ Metode Signature Deskripsi 
+
+ handleNotification handleNotification(input: HistorySyncRouteInput): Promise<boolean> Arahkan satu notifikasi history-sync yang terparse ( { notification, fromMe } ). True ketika ia diproses dan diemit, false ketika gerbang menolaknya; kegagalan unduh/dekode menyebar sebagai error terstruktur 
+
+ start start(): void No-op — layanan digerakkan oleh notifikasi yang diarahkan 
+
+ dispose dispose(): void Bersihkan timer jeda yang dimiliki dan kunci tertutup: layanan yang sudah dibuang tidak memproses dan tidak mengemit apa pun 
+
+ Satu batas yang tercatat: kredensial tidak membawa record riwayat-terproses, sehingga isLatest didefinisikan per instance layanan — chunk pertama yang diproses sebuah instance adalah yang terbarunya. Host yang memulai ulang layanan di tengah sinkronisasi melihat isLatest true lagi untuk chunk pertama yang baru. 
+
 ## Namespace services
 
  Semua layanan diekspor dari root paket di bawah namespace services dan dari path modul @aunucore/baileys/services yang digunakan dalam contoh di dokumen ini. Tidak ada yang merupakan singleton tingkat modul: dua client dalam satu proses masing-masing memiliki layanan, store, dan bus mereka sendiri.
@@ -1662,17 +1700,17 @@ URL: https://docsjs.aunucore.eu.cc/id/unsupported
 # Permukaan yang Belum Diimplementasikan
 
  80 method yang dideklarasikan yang melempar <code>service/unsupported</code> — secara eksplisit, dengan alasan, tidak pernah sebagai stub diam-diam. 
- Permukaan-permukaan ini adalah bagian dari inventaris API yang tercatat, tetapi fakta protokol yang dibutuhkan untuk mengimplementasikannya (bentuk stanza, id kueri Mex, tata letak payload) tidak tercatat . Alih-alih mengarang perilaku wire, v3 mengirimkannya sebagai error eksplisit: setiap method di bawah melempar KernelError dengan kode service/unsupported dan alasan per keluarga (dengan penggantian per method ketika alasan keluarga tidak cukup spesifik) pada saat ia dipanggil. Tidak ada yang berpura-pura bekerja. 
+ Permukaan-permukaan ini adalah bagian dari inventaris API yang tercatat, tetapi fakta protokol yang dibutuhkan untuk mengimplementasikannya (bentuk stanza, id kueri Mex, tata letak payload) tidak ada di donor bersih mana pun : diseksi penuh donor bersih (10 Desember 2026) mengonfirmasi operasi-operasi ini hanya dibawa paket yang terekam malware, yang terlarang sebagai sumber fakta wire. Alih-alih memporting shape malware atau mengarang perilaku wire, v3 mengirimkannya sebagai error eksplisit: setiap method di bawah melempar KernelError dengan kode service/unsupported dan alasan per keluarga (dengan penggantian per method ketika alasan keluarga tidak cukup spesifik) pada saat ia dipanggil. Tidak ada yang berpura-pura bekerja. 
  Bangun keempat keluarga sekaligus dengan createUnsupportedServices() , atau satu per satu dengan factory per keluarga. Audit ulang di balik daftar ini memeriksa setiap method yang semula tercantum satu per satu terhadap fakta yang tercatat; tiga method lulus menjadi implementasi nyata (helper JID interop dan kueri Mex generik) dan didokumentasikan di Host & Komposisi Layanan . Keluarga kelima — Komunitas, 23 method — lulus pada 3.0.12: CommunitiesService yang didokumentasikan di sana mengimplementasikan semuanya, sehingga mereka tidak lagi muncul di sini. 
 
 ## GraphQL / AI / payments queries (17)
- Factory: createGraphQlUnsupported() Alasan: Tidak ada id kueri GraphQL/Mex, bentuk variabel, atau data path untuk operasi mana pun ini yang tercatat dalam fakta protokol yang tersedia. genAiImagineGenerate · imagineEdit · imagineEditVideo · aiHomeFetchUserCreatedPersonas · aiStudioMemoryQuery · aiStudioMemoryDeleteAll · metaAiMemoryQuery · metaAiUnifiedMemoryQuery · metaAiMemoryDeleteAll · metaAiMemoryOptOutStatus · listEvents · updateEvent · updateEventRsvp · getPaymentKey · getPixBankList · paymentHealthChecks · getEligibility 
+ Factory: createGraphQlUnsupported() Alasan: Tidak ada id kueri GraphQL/Mex, bentuk variabel, atau data path untuk operasi mana pun ini di donor bersih mana pun (dibedah 10 Desember 2026); satu-satunya pembawanya adalah paket yang terekam malware, terlarang sebagai sumber — sehingga tidak ada yang diporting dan tidak ada yang difabrikasi. genAiImagineGenerate · imagineEdit · imagineEditVideo · aiHomeFetchUserCreatedPersonas · aiStudioMemoryQuery · aiStudioMemoryDeleteAll · metaAiMemoryQuery · metaAiUnifiedMemoryQuery · metaAiMemoryDeleteAll · metaAiMemoryOptOutStatus · listEvents · updateEvent · updateEventRsvp · getPaymentKey · getPixBankList · paymentHealthChecks · getEligibility 
 ## Interop (server-side operations) (23)
- Factory: createInteropUnsupported() Alasan: Tidak ada id kueri Mex atau bentuk payload yang tercatat untuk operasi-operasi ini (inventaris menyebutkan konstanta query-id interop dan dua konstanta integrator, tetapi tidak mencatat nilai). Dua helper parsing murni dari keluarga ini BENAR-BENAR diimplementasikan — lihat Helper Interop . Alasan per method: initInterop dan resetInteropSession juga tidak memiliki permukaan sesi interop apa pun di lapisan ini; sendInteropMessage juga memerlukan sesi interop yang telah terbentuk dan bentuk stanza pesan yang tercatat. fetchIntegrators · acceptInteropTOS · optInIntegrators · optOutIntegrators · resolveInteropUser · resolveInteropUsers · getReachabilitySettings · setReachabilitySettings · blockInteropUser · unblockInteropUser · reportInteropSpam · trustInteropContact · initInterop · resetInteropSession · createInteropGroup · leaveInteropGroup · addParticipantsToInteropGroup · queryInteropGroupInfo · queryInteropPrivacySettings · updateInteropPrivacySetting · updateInteropPrivacySettingWithContactList · getInteropGroupAddPrivacy · sendInteropMessage 
+ Factory: createInteropUnsupported() Alasan: Tidak ada id kueri Mex atau bentuk payload untuk operasi-operasi ini di donor bersih mana pun (inventaris menyebutkan konstanta query-id interop dan dua konstanta integrator, tetapi tidak mencatat nilai; diseksi donor bersih 10 Desember 2026 juga tidak menemukan nilai — satu-satunya pembawanya adalah paket yang terekam malware, terlarang sebagai sumber). Dua helper parsing murni dari keluarga ini BENAR-BENAR diimplementasikan — lihat Helper Interop . Alasan per method: initInterop dan resetInteropSession juga tidak memiliki permukaan sesi interop apa pun di lapisan ini; sendInteropMessage juga memerlukan sesi interop yang telah terbentuk dan bentuk stanza pesan yang tercatat. fetchIntegrators · acceptInteropTOS · optInIntegrators · optOutIntegrators · resolveInteropUser · resolveInteropUsers · getReachabilitySettings · setReachabilitySettings · blockInteropUser · unblockInteropUser · reportInteropSpam · trustInteropContact · initInterop · resetInteropSession · createInteropGroup · leaveInteropGroup · addParticipantsToInteropGroup · queryInteropGroupInfo · queryInteropPrivacySettings · updateInteropPrivacySetting · updateInteropPrivacySettingWithContactList · getInteropGroupAddPrivacy · sendInteropMessage 
 ## Managed accounts & payment passkeys (20)
- Factory: createManagedAccountUnsupported() Alasan: Tidak ada id kueri Mex atau bentuk payload yang tercatat untuk operasi-operasi ini. Method passkey pembayaran juga memerlukan upacara kredensial platform yang tidak dimiliki lapisan ini. managedAccountQuery · managedAccountInitiateLinking · managedAccountValidateLinking · managedAccountAcceptLinking · managedAccountCompleteLinking · managedAccountRevokeLinking · managedAccountSyncActivities · managedAccountUpdatePin · managedAccountGetSponsorAgeVerification · paymentsPasskeyHasCredential · paymentsPasskeyEnrollChallenge · paymentsPasskeyEnrollVerify · paymentsPasskeyRegisterFinish · paymentsPasskeyAuthChallenge · paymentsPasskeyToggleOn · paymentsPasskeyToggleOff · paymentsPasskeyToggleChallenge · paymentsPasskeyToggleCleanup · paymentsPasskeyCleanup · paymentsIsAccountRecoverable 
+ Factory: createManagedAccountUnsupported() Alasan: Tidak ada id kueri Mex atau bentuk payload untuk operasi-operasi ini di donor bersih mana pun (dibedah 10 Desember 2026; satu-satunya pembawanya adalah paket yang terekam malware, terlarang sebagai sumber). Method passkey pembayaran juga memerlukan upacara kredensial platform yang tidak dimiliki lapisan ini. managedAccountQuery · managedAccountInitiateLinking · managedAccountValidateLinking · managedAccountAcceptLinking · managedAccountCompleteLinking · managedAccountRevokeLinking · managedAccountSyncActivities · managedAccountUpdatePin · managedAccountGetSponsorAgeVerification · paymentsPasskeyHasCredential · paymentsPasskeyEnrollChallenge · paymentsPasskeyEnrollVerify · paymentsPasskeyRegisterFinish · paymentsPasskeyAuthChallenge · paymentsPasskeyToggleOn · paymentsPasskeyToggleOff · paymentsPasskeyToggleChallenge · paymentsPasskeyToggleCleanup · paymentsPasskeyCleanup · paymentsIsAccountRecoverable 
 ## Registration, passwords & passkeys (20)
- Factory: createRegistrationUnsupported() Alasan: Tidak ada id kueri Mex atau bentuk payload yang tercatat; alur kata sandi/passkey milik lapisan pairing, dan pertukaran nonce/token www adalah permukaan HTTP web di luar lapisan ini. Alasan per method: method passkey akun memerlukan upacara kredensial platform yang ditangani oleh lapisan pairing; method www adalah permukaan HTTP web dengan bentuk yang tidak tercatat; getWaMeLink tidak memiliki bentuk URL tautan yang tercatat; userCountryCodeGet tidak memiliki tabel kode panggil yang tercatat. hasPassword · setPassword · checkPassword · deletePassword · passkeyExists · passkeyListExists · passkeyRequestChallenge · passkeyVerifyChallenge · passkeyDelete · regPasskeyStart · regPasskeyFinish · regPasskeyEnable · regPasskeyDisable · regPasskeyClear · regPasskeyUpdateEncryptionStatus · wwwGetNonce · wwwExchangeNonce · wwwCreateAccessToken · getWaMeLink · userCountryCodeGet 
+ Factory: createRegistrationUnsupported() Alasan: Tidak ada id kueri Mex atau bentuk payload untuk operasi-operasi ini di donor bersih mana pun (dibedah 10 Desember 2026; satu-satunya pembawanya adalah paket yang terekam malware, terlarang sebagai sumber); alur kata sandi/passkey milik lapisan pairing, dan pertukaran nonce/token www adalah permukaan HTTP web di luar lapisan ini. Alasan per method: method passkey akun memerlukan upacara kredensial platform yang ditangani oleh lapisan pairing; method www adalah permukaan HTTP web dengan bentuk yang tidak tercatat; getWaMeLink tidak memiliki bentuk URL tautan yang tercatat; userCountryCodeGet tidak memiliki tabel kode panggil yang tercatat. hasPassword · setPassword · checkPassword · deletePassword · passkeyExists · passkeyListExists · passkeyRequestChallenge · passkeyVerifyChallenge · passkeyDelete · regPasskeyStart · regPasskeyFinish · regPasskeyEnable · regPasskeyDisable · regPasskeyClear · regPasskeyUpdateEncryptionStatus · wwwGetNonce · wwwExchangeNonce · wwwCreateAccessToken · getWaMeLink · userCountryCodeGet 
 
 ## Juga dalam kategori ini
 
@@ -2289,7 +2327,7 @@ URL: https://docsjs.aunucore.eu.cc/id/api-reference
 ### @aunucore/baileys/migration (13)
  MigrationApplySummary , MigrationComponentReport , MigrationComponentStatus , MigrationResult , MigrationTargets , MigratedAppStateSyncKey , MigratedAppStateSyncVersion , MigratedLidMapping , MigratedPeerIdentity , MigratedSenderKey , MigratedSession , applyMigration , convertLegacyAuthState 
 ## Namespace services 
- Root juga mengekspos namespace services yang membawa seluruh layer service (kelas, helper, dan tipe): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , CommunitiesService , parseCommunityNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , SessionWatchdogService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , CommunityMetadata , CommunityLinkedGroup , CommunityLinkedGroupsResult , CommunityMemberAddMode , CommunityJoinApprovalState , CommunityRequestAction , CommunitySetting , CommunityInviteKeyInput , CommunityInviteMessageInput , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , SessionWatchdogOptions , SessionWatchdogState , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll
+ Root juga mengekspos namespace services yang membawa seluruh layer service (kelas, helper, dan tipe): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , CommunitiesService , parseCommunityNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , SessionWatchdogService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , CommunityMetadata , CommunityLinkedGroup , CommunityLinkedGroupsResult , CommunityMemberAddMode , CommunityJoinApprovalState , CommunityRequestAction , CommunitySetting , CommunityInviteKeyInput , CommunityInviteMessageInput , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , SessionWatchdogOptions , SessionWatchdogState , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll , ChannelStatusService , ChannelStatusPostInput , ChannelStatusPostResult , HistorySyncService , HistorySyncServiceOptions , HistorySyncDownloader , HistorySyncRouteInput , ProcessedHistory , PROCESSABLE_HISTORY_TYPES , HISTORY_SYNC_PAUSED_TIMEOUT_MS , processHistoryDocument , decodeHistorySync , HISTORY_SYNC_TYPES , HistorySyncDocument , MessagingHistorySetPayload , MessagingHistoryStatusPayload , MessagingHistoryChat , MessagingHistoryContact , MessagingHistoryMessage , MessagingHistoryLidPnMapping , buildEqualSplitPayment , MAX_EQUAL_SPLIT_PARTICIPANTS , EqualSplitPaymentInput , resendTargetForDeleted , DeletedMessageResendTarget , SecretEncryptedMessageInput , HistorySyncNotificationInput
 
 
 ---
@@ -2756,9 +2794,9 @@ URL: https://docsjs.aunucore.eu.cc/id/limitations
 
 ## Belum dikeluarkan / belum diimplementasikan
 
-- 5 event service dideklarasikan tetapi belum memiliki emitter ( messaging-history.set , messaging-history.status , labels.edit , labels.association , chats.lock — tercantum di halaman Event ). Satu lagi, messages.update , dikeluarkan sebagian : emitter-nya ada, tetapi parser proto tidak mencatat field untuk add-on edit terenkripsi-secret yang diumumkannya, sehingga tidak ada stanza yang diterima parser saat ini yang dapat membawanya.
+- 3 event service dideklarasikan tetapi belum memiliki emitter ( labels.edit , labels.association , chats.lock — tercantum di halaman Event ). Fakta payload mereka tercatat (nilai aksi sinkronisasi app-state dan bentuk emit-nya), tetapi pohon ini tidak memiliki pipeline terima app-state — tidak ada dekoder SyncdPatch/SyncdSnapshot, tidak ada padanan processSyncAction, dan kredensial tidak membawa kunci sinkronisasi app-state — sehingga belum ada yang dapat menghasilkannya dari data yang diterima. ( messaging-history.set / messaging-history.status mendapatkan pipeline-nya di 3.0.13, dan messages.update tidak lagi sebagian: parser mencatat field add-on edit terenkripsi-secret dan emitter-nya terpicu.)
 
-- 87 metode keluarga Mex melempar service/unsupported (80 yang tercantum di halaman Surface yang Tidak Didukung , ditambah 7 metode privasi). Id kueri Mex, shape variabel, dan data path mereka tidak tercatat di mana pun kecuali dalam paket yang terekam malware, dan shape itu tidak diporting.
+- 87 metode keluarga Mex melempar service/unsupported (80 yang tercantum di halaman Surface yang Tidak Didukung , ditambah 7 metode privasi). Diseksi penuh donor bersih (10 Desember 2026) mengonfirmasi operasi-operasi ini tidak ada di donor bersih mana pun; id kueri Mex, shape variabel, dan data path mereka hanya ada dalam paket yang terekam malware. Shape itu tidak diporting, dan tidak ada perilaku wire yang difabrikasi sebagai penggantinya.
 
 ## Utang desain yang terdokumentasi
 
@@ -2928,6 +2966,28 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.13 3.0.13 — Rilis Perbaikan, Dukungan & Helper
+
+ Rilis penutup antrean: seluruh antrean pemeliharaan terverifikasi diperbaiki, permukaan tersisa yang dapat didukung diimplementasikan, setiap fitur mendapatkan helper ergonomisnya, dan memposting status ke channel WhatsApp menjadi operasi kelas-satu. 
+
+### Perbaikan
+
+- Seluruh antrean tertutup — semua 55 temuan antrean ditambah item held yang terkonfirmasi bersamanya, melintasi pipa terima (cermin validasi pra-dekripsi, pemulihan redelivery, batas byte antrean terima), pipa kirim (penanganan retry, duplikat, dan receipt; batas anggota grup), Signal/store/migrasi (guard sesi dan identitas, translasi signing key 32-byte), client/pairing (serialisasi tulis, penghitungan upaya reconnect, panggilan host berbatas), validasi layanan, komunitas, dan media (parse numerik ketat, penolakan media keyless termasuk slot bersarang, inspeksi stiker suara). Setiap perbaikan membawa tes regresi yang gagal tanpanya.
+
+### Permukaan yang diimplementasikan
+
+- Sinkronisasi riwayat: messaging-history.set dan messaging-history.status diemit oleh HistorySyncService baru — chunk inline dan blob md-msg-hist yang diunduh, payload bertipe, pelacakan penyelesaian per tipe sinkronisasi. Host menghubungkannya ke service pesan sebagai historySyncProcessor ; lihat Host & Komposisi Layanan .
+
+- messages.update tidak lagi sebagian: parser proto mencatat add-on edit terenkripsi-secret (field 82) dan hook edit-terdekripsi memunculkannya sebagai pembaruan atas pesan targetnya.
+
+- Status channel (SW CH): ChannelStatusService baru memposting status ke channel yang dimiliki atau diadmini pemanggil — gerbang OWNER/ADMIN fail-closed pada viewerRole metadata, id pesan yang dibangkitkan internal, hasil ternormalisasi { id, jid, type } — dengan helper postTextStatus(jid, text) untuk kasus umum.
+
+- Helper pada setiap fitur yang masih mengekspos permukaan mentah: ChatsService.muteChatFor (durasi mute relatif yang tersanitasi), BusinessService.getAllCatalogProducts (paginasi cursor berbatas dengan laporan pemotongan), ContactsService.deleteSidelistEntry , buildEqualSplitPayment (bagi rata persis dalam ribuan, peserta berbatas), PollManager.ingestVoteByOptions / encryptVoteForPoll (nama opsi masuk, hash tercatat terselesaikan), ScheduledMessageRegistry.dueEntries (entri jatuh tempo lintas chat, read-only), dan resendTargetForDeleted (target kirim-ulang anti-delete tervalidasi).
+
+- Yang tersisa belum didukung tidak berubah jumlahnya dan dinyatakan jujur: permukaan yang belum didukung tetap 80 entri (87 metode keluarga Mex bersama keluarga privasi). Diseksi penuh donor bersih mengonfirmasi operasi-operasi itu tidak ada di donor bersih mana pun — hanya dalam paket yang terekam malware, yang tidak diporting dan tidak difabrikasi sekelilingnya. Tiga event ( labels.edit , labels.association , chats.lock ) tetap tanpa emitter: fakta payload mereka tercatat, tetapi pipeline terima app-state yang akan menghasilkannya belum ada. Lihat Keterbatasan .
+
+ Terbukti offline ujung-ke-ujung (2.678 tes terhadap rig dan fixture golden milik library sendiri, 2.675 lulus pada run salinan publish terverifikasi; tiga kegagalannya adalah flake timing wall-clock — HB-542, HB-767, dan kontrol origin HB-962 — yang mengukur timer nyata dan terpicu di bawah beban mesin berat, dan lulus secara standalone). test:types lulus terpisah. 
 
 ## 3.0.12 3.0.12 — Rilis Dukungan
 

@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Events Reference — @aunucore/baileys Docs</title>
-<meta name="description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the six declared events that remain documented debt (five with no emitter, one partially emitted)." />
+<meta name="description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the three declared events that remain documented debt (no emitter yet: the app-state receive pipeline does not exist)." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/events" />
 <meta property="og:title" content="@aunucore/baileys Docs — Events Reference" />
-<meta property="og:description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the six declared events that remain documented debt (five with no emitter, one partially emitted)." />
+<meta property="og:description" content="All 39 service events with payloads and emission status, plus the client event map, the messages service events and the call events — including the three declared events that remain documented debt (no emitter yet: the app-state receive pipeline does not exist)." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/events" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/events" aria-current="true">EN</a><a href="/id/events" hreflang="id">ID</a></span>
@@ -101,7 +101,7 @@
 <h1 class="page">Events Reference</h1>
 <p class="muted">Every event name in the library, its payload, and whether it is actually emitted.</p>
 <p>Events travel on <code>TypedBus</code> instances. There are four event maps: the shared <b>service event map</b> (39 names, exported as <code>SERVICE_EVENT_NAMES</code>), the <b>client event map</b> (8 names, on <code>client.events</code>), the <b>messages service map</b> (7 names, on the MessagesService's own bus) and the <b>call map</b> (1 name). Service-event payloads are loosely structured: the principal fields are documented per event.</p>
-<h2>Service events — emitted (33)</h2>
+<h2>Service events — emitted (36)</h2>
 <table>
 <tr><th>Event</th><th>Payload (principal fields)</th><th>When it is emitted</th></tr>
 <tr><td><code>connection.update</code></td><td><code>{ connection?: string; isOnline?: boolean; reason?: string }</code></td><td>Forwarded by the ClientEventBridge from the client lifecycle</td></tr>
@@ -137,17 +137,17 @@
 <tr><td><code>settings.update</code></td><td><code>{ category?: string; value?: string; coverPhoto?: string }</code></td><td>An account setting changed (privacy categories, cover photo, …)</td></tr>
 <tr><td><code>interop</code></td><td><code>{ type: string; payload?: unknown }</code></td><td>A committed inbound message from an interop JID was re-emitted so hosts can route that traffic without sniffing JIDs (<code>type: 'message'</code>; the payload is the stored message, or the batch when several commit together)</td></tr>
 <tr><td><code>session.watchdog</code></td><td><code>{ state: string; detail?: string }</code></td><td>The SessionWatchdogService reported a connected, healthy session silent past its quiet bound (<code>state: 'deaf'</code>), or the recovery of such an episode (<code>state: 'recovered'</code>). Report-only: the service never reconnects, sends or ends anything itself</td></tr>
+<tr><td><code>messaging-history.set</code></td><td><code>{ chats: MessagingHistoryChat[]; contacts: MessagingHistoryContact[]; messages: MessagingHistoryMessage[]; lidPnMappings?: MessagingHistoryLidPnMapping[]; isLatest?: boolean; progress?: number; syncType?: number }</code></td><td>The HistorySyncService processed a history-sync notification (inline chunk or downloaded <code>md-msg-hist</code> blob) and surfaced its chats, contacts, messages and LID↔PN mappings. The host wires the service as the messages service's <code>historySyncProcessor</code> — see <a href="/services">Service Host &amp; Composition</a> (new in 3.0.13)</td></tr>
+<tr><td><code>messaging-history.status</code></td><td><code>{ syncType: number; status: 'complete' | 'paused'; explicit: boolean }</code></td><td>A history sync type completed (explicit) or went quiet past the pause horizon (<code>paused</code>, non-explicit); tracked per sync type by the HistorySyncService (new in 3.0.13)</td></tr>
+<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>A decrypted secret-encrypted edit add-on was surfaced as an update to its target message — fully emitted since 3.0.13, when the proto parser learned to record the add-on field. Inbound status changes map to <code>message-receipt.update</code></td></tr>
 </table>
-<h2>Service events — declared, not yet (fully) emitted (6)</h2>
-<p>These names are part of the 39-name map so hosts can subscribe ahead of time. Five have no emitter yet; the sixth, <code>messages.update</code>, is partially emitted — its emitter exists, but the proto parser records no field for the add-on it announces, so the wire half cannot fire yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire, or on the half of one that cannot.</p>
+<h2>Service events — declared, not yet emitted (3)</h2>
+<p>These names are part of the 39-name map so hosts can subscribe ahead of time, but none of them has an emitter yet. Their payload facts are recorded; what is missing is the whole app-state receive pipeline that would produce them from received data. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire.</p>
 <table>
-<tr><th>Event</th><th>Payload (principal fields)</th><th>Why it is not (fully) emitted yet</th></tr>
-<tr><td><code>messaging-history.set</code></td><td><code>{ chats?: unknown[]; messages?: unknown[]; isLatest?: boolean }</code></td><td>No real history-sync path exists yet; the history config options are not wired to any pipeline</td></tr>
-<tr><td><code>messaging-history.status</code></td><td><code>{ progress?: number; status?: string }</code></td><td>Same reason as <code>messaging-history.set</code></td></tr>
-<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>Partially emitted: the emitter exists — a decrypted secret-encrypted edit add-on is surfaced as an update — but the proto parser records no field for that add-on, so no stanza the current parser accepts can carry one; the wire half is outstanding. Inbound status changes map to <code>message-receipt.update</code></td></tr>
-<tr><td><code>labels.edit</code></td><td><code>{ label: unknown }</code></td><td>No label method or shape is recorded</td></tr>
-<tr><td><code>labels.association</code></td><td><code>{ association: unknown; type?: string }</code></td><td>No label method or shape is recorded</td></tr>
-<tr><td><code>chats.lock</code></td><td><code>{ id: string; locked?: boolean }</code></td><td>No recorded field or shape</td></tr>
+<tr><th>Event</th><th>Payload (principal fields)</th><th>Why it is not emitted yet</th></tr>
+<tr><td><code>labels.edit</code></td><td><code>{ label: unknown }</code></td><td>The payload facts are recorded (app-state sync action values and emit shapes), but this tree has no app-state receive pipeline — no SyncdPatch/SyncdSnapshot decoder, no processSyncAction equivalent, and the credentials carry no app-state sync keys — so nothing can produce it from received data yet</td></tr>
+<tr><td><code>labels.association</code></td><td><code>{ association: unknown; type?: string }</code></td><td>Same reason as <code>labels.edit</code>: recorded payload facts, no app-state receive pipeline to produce it</td></tr>
+<tr><td><code>chats.lock</code></td><td><code>{ id: string; locked?: boolean }</code></td><td>Same reason as <code>labels.edit</code>: recorded payload facts, no app-state receive pipeline to produce it</td></tr>
 </table>
 <h2>Client events (8)</h2>
 <p>On <code>client.events</code> — see <a href="/client">The Client Facade</a> for the full table: <code>connection</code>, <code>pairingState</code>, <code>qr</code>, <code>pairingCode</code>, <code>creds</code>, <code>close</code>, <code>prekeys.upload</code>, <code>prewarm</code>. The <code>ClientEventBridge</code> forwards the two lifecycle facts that have service-map names (<code>connection.update</code>, <code>creds.update</code>) onto the service bus.</p>
@@ -175,7 +175,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.12</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.13</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

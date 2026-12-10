@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Service Host &amp; Composition — @aunucore/baileys Docs</title>
-<meta name="description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers, the ClientEventBridge, the CommunitiesService and the SessionWatchdogService." />
+<meta name="description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers, the ClientEventBridge, the CommunitiesService, the SessionWatchdogService, the ChannelStatusService and the HistorySyncService." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/services" />
 <meta property="og:title" content="@aunucore/baileys Docs — Service Host &amp; Composition" />
-<meta property="og:description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers, the ClientEventBridge, the CommunitiesService and the SessionWatchdogService." />
+<meta property="og:description" content="How v3 services are composed: the DomainService contract, ServiceHost lifecycle with fault collection, IqClient, the Mex transport service, interop helpers, the ClientEventBridge, the CommunitiesService, the SessionWatchdogService, the ChannelStatusService and the HistorySyncService." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/services" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/services" aria-current="true">EN</a><a href="/id/services" hreflang="id">ID</a></span>
@@ -188,6 +188,30 @@
 <tr><td><code>checkNow</code></td><td><code>checkNow(): boolean</code></td><td>Run one check immediately; true when this check fired the deaf report</td></tr>
 <tr><td><code>getState</code></td><td><code>getState(): SessionWatchdogState</code></td><td>Current state: <code>{ lastInboundAt, quietForMs, running, firedForEpisode }</code></td></tr>
 </table>
+<h2>ChannelStatusService (new in 3.0.13)</h2>
+<p>Posting a status to a WhatsApp channel (newsletter) as a first-class, validated operation, instead of a raw stanza the host assembles itself. <code>ChannelStatusService</code> is a <code>DomainService</code> (name: <code>channel-status</code>), constructed with the session port, a metadata fetch (typically the newsletter service's metadata call) and an optional service bus: <code>new ChannelStatusService(port, fetchMetadata, bus?)</code>. It resolves the caller's role on the channel from the metadata's <code>viewerRole</code> (surfaced on <code>NewsletterMetadata</code> since 3.0.13) and refuses anyone who is not the channel <code>OWNER</code> or an <code>ADMIN</code> — fail-closed: a missing role is a refusal (<code>newsletter-status/not-admin</code>), never a pass. The message id is generated internally; text content carries the one recorded type mapping (<code>'text'</code>), and any other content kind must state its type explicitly (<code>newsletter-status/type-required</code>) — no per-kind type mapping is invented. Results are normalized to <code>{ id, jid, type }</code>.</p>
+<table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>postStatus</code></td><td><code>postStatus(input: ChannelStatusPostInput): Promise&lt;ChannelStatusPostResult&gt;</code></td><td>Post one status to a channel the caller owns or administers. Input: <code>{ jid, content, type? }</code> — any content value the message encoder supports; <code>type</code> is required for non-text content</td></tr>
+<tr><td><code>postTextStatus</code></td><td><code>postTextStatus(jid: string, text: string): Promise&lt;ChannelStatusPostResult&gt;</code></td><td>The ergonomic helper: post a plain-text status (non-empty text, type derived as <code>'text'</code>)</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>No-op — a send-only surface owns no subscription</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>No-op — nothing to release</td></tr>
+</table>
+<h2>HistorySyncService (new in 3.0.13)</h2>
+<p>The receive pipeline behind <code>messaging-history.set</code> and <code>messaging-history.status</code>. A history-sync notification (protocol message type 5) either carries its first chunk inline or names a media blob; the service downloads the blob through the injected downloader (the media service, media type <code>md-msg-hist</code>), inflates and decodes the HistorySync document, and surfaces chats (each holding its last message only), contacts, a flat message list and LID↔PN mappings on the service bus, with per-sync-type completion tracking. The host wires it into the messages service as the <code>historySyncProcessor</code> option (<code>MessagesServiceOptions</code>); without that injection, history-sync notifications commit like ordinary content, exactly as before. Gates, in order: only the account's own (fromMe) notifications are processed; only the processable sync types (<code>PROCESSABLE_HISTORY_TYPES</code>); then the host predicate. Options (<code>HistorySyncServiceOptions</code>):</p>
+<table>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>bus</code></td><td>— (required)</td><td>The service bus the history events are emitted on</td></tr>
+<tr><td><code>downloader</code></td><td>—</td><td>Media downloader for the blob path (<code>HistorySyncDownloader</code>); required unless every notification arrives inline</td></tr>
+<tr><td><code>shouldSyncHistoryMessage</code></td><td>every type except FULL</td><td>Host predicate deciding whether a notification is processed, on top of the built-in gates</td></tr>
+<tr><td><code>pausedTimeoutMs</code></td><td>2 minutes (<code>HISTORY_SYNC_PAUSED_TIMEOUT_MS</code>)</td><td>Pause horizon for a RECENT sync: a chunk arriving later than this after the previous one reports the sync as <code>paused</code></td></tr>
+</table><table>
+<tr><th>Method</th><th>Signature</th><th>Description</th></tr>
+<tr><td><code>handleNotification</code></td><td><code>handleNotification(input: HistorySyncRouteInput): Promise&lt;boolean&gt;</code></td><td>Route one parsed history-sync notification (<code>{ notification, fromMe }</code>). True when it was processed and emitted, false when a gate refused it; download/decode failures propagate as structured errors</td></tr>
+<tr><td><code>start</code></td><td><code>start(): void</code></td><td>No-op — the service is driven by routed notifications</td></tr>
+<tr><td><code>dispose</code></td><td><code>dispose(): void</code></td><td>Clear the owned pause timer and latch shut: a disposed service processes and emits nothing</td></tr>
+</table>
+<p>One recorded limit: the credentials carry no processed-history record, so <code>isLatest</code> is defined per service instance — the first chunk an instance processes is its latest. A host that restarts the service mid-sync sees <code>isLatest</code> true again for the new first chunk.</p>
 <h2>The services namespace</h2>
 <p>All services are exported from the package root under the <code>services</code> namespace and from the <code>@aunucore/baileys/services</code> module path used in these docs' examples. Nothing is a module-level singleton: two clients in one process each own their services, stores and buses.</p>
 
@@ -198,7 +222,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.12</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.13</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

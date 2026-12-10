@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -100,6 +100,23 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3013">
+<h2><span class="ver-chip">3.0.13</span> 3.0.13 — Rilis Perbaikan, Dukungan &amp; Helper</h2>
+<p>Rilis penutup antrean: seluruh antrean pemeliharaan terverifikasi diperbaiki, permukaan tersisa yang dapat didukung diimplementasikan, setiap fitur mendapatkan helper ergonomisnya, dan memposting status ke channel WhatsApp menjadi operasi kelas-satu.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Seluruh antrean tertutup — semua 55 temuan antrean ditambah item held yang terkonfirmasi bersamanya, melintasi pipa terima (cermin validasi pra-dekripsi, pemulihan redelivery, batas byte antrean terima), pipa kirim (penanganan retry, duplikat, dan receipt; batas anggota grup), Signal/store/migrasi (guard sesi dan identitas, translasi signing key 32-byte), client/pairing (serialisasi tulis, penghitungan upaya reconnect, panggilan host berbatas), validasi layanan, komunitas, dan media (parse numerik ketat, penolakan media keyless termasuk slot bersarang, inspeksi stiker suara). Setiap perbaikan membawa tes regresi yang gagal tanpanya.</li>
+</ul>
+<h3>Permukaan yang diimplementasikan</h3>
+<ul>
+<li>Sinkronisasi riwayat: <code>messaging-history.set</code> dan <code>messaging-history.status</code> diemit oleh <code>HistorySyncService</code> baru — chunk inline dan blob <code>md-msg-hist</code> yang diunduh, payload bertipe, pelacakan penyelesaian per tipe sinkronisasi. Host menghubungkannya ke service pesan sebagai <code>historySyncProcessor</code>; lihat <a href="/id/services">Host &amp; Komposisi Layanan</a>.</li>
+<li><code>messages.update</code> tidak lagi sebagian: parser proto mencatat add-on edit terenkripsi-secret (field 82) dan hook edit-terdekripsi memunculkannya sebagai pembaruan atas pesan targetnya.</li>
+<li>Status channel (SW CH): <code>ChannelStatusService</code> baru memposting status ke channel yang dimiliki atau diadmini pemanggil — gerbang OWNER/ADMIN fail-closed pada <code>viewerRole</code> metadata, id pesan yang dibangkitkan internal, hasil ternormalisasi <code>{ id, jid, type }</code> — dengan helper <code>postTextStatus(jid, text)</code> untuk kasus umum.</li>
+<li>Helper pada setiap fitur yang masih mengekspos permukaan mentah: <code>ChatsService.muteChatFor</code> (durasi mute relatif yang tersanitasi), <code>BusinessService.getAllCatalogProducts</code> (paginasi cursor berbatas dengan laporan pemotongan), <code>ContactsService.deleteSidelistEntry</code>, <code>buildEqualSplitPayment</code> (bagi rata persis dalam ribuan, peserta berbatas), <code>PollManager.ingestVoteByOptions</code> / <code>encryptVoteForPoll</code> (nama opsi masuk, hash tercatat terselesaikan), <code>ScheduledMessageRegistry.dueEntries</code> (entri jatuh tempo lintas chat, read-only), dan <code>resendTargetForDeleted</code> (target kirim-ulang anti-delete tervalidasi).</li>
+<li>Yang tersisa belum didukung tidak berubah jumlahnya dan dinyatakan jujur: permukaan yang belum didukung tetap 80 entri (87 metode keluarga Mex bersama keluarga privasi). Diseksi penuh donor bersih mengonfirmasi operasi-operasi itu tidak ada di donor bersih mana pun — hanya dalam paket yang terekam malware, yang tidak diporting dan tidak difabrikasi sekelilingnya. Tiga event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) tetap tanpa emitter: fakta payload mereka tercatat, tetapi pipeline terima app-state yang akan menghasilkannya belum ada. Lihat <a href="/id/limitations">Keterbatasan</a>.</li>
+</ul>
+<p>Terbukti offline ujung-ke-ujung (2.678 tes terhadap rig dan fixture golden milik library sendiri, 2.675 lulus pada run salinan publish terverifikasi; tiga kegagalannya adalah flake timing wall-clock — HB-542, HB-767, dan kontrol origin HB-962 — yang mengukur timer nyata dan terpicu di bawah beban mesin berat, dan lulus secara standalone). <code>test:types</code> lulus terpisah.</p>
+</div>
 <div class="ver-block" id="v3012">
 <h2><span class="ver-chip">3.0.12</span> 3.0.12 — Rilis Dukungan</h2>
 <p>Rilis dukungan: permukaan yang pada versi sebelumnya didokumentasikan sebagai belum didukung kini diimplementasikan, menutup celah antara permukaan yang terdokumentasi dan yang dikirim.</p>
@@ -336,7 +353,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.12</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.13</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

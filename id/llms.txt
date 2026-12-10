@@ -1,6 +1,6 @@
 # @aunucore/baileys
 
-> Pustaka protokol WhatsApp Web generasi ketiga dari AunuCore (v3.0.12): implementasi independen hasil perancangan bersih (clean-room) dengan kernel berlapis — transport, codec stanza, sesi/pairing, protokol Signal di balik antarmuka provider, identitas yang mengutamakan LID, dan layanan domain bertipe di atas bus event bertipe. ESM + CommonJS ganda, tipe TypeScript untuk keduanya, Node.js >= 20, AGPL-3.0.
+> Pustaka protokol WhatsApp Web generasi ketiga dari AunuCore (v3.0.13): implementasi independen hasil perancangan bersih (clean-room) dengan kernel berlapis — transport, codec stanza, sesi/pairing, protokol Signal di balik antarmuka provider, identitas yang mengutamakan LID, dan layanan domain bertipe di atas bus event bertipe. ESM + CommonJS ganda, tipe TypeScript untuk keduanya, Node.js >= 20, AGPL-3.0.
 
 ## Docs
 
@@ -11,7 +11,7 @@
 - [Opsi Client](https://docsjs.aunucore.eu.cc/id/configuration): Setiap field ClientOptions yang diterima oleh createClient, ditambah ClientReconnectOptions dan ClientPayloadOptions yang membentuk payload login — dengan default dan aturan sanitasinya.
 - [Konfigurasi Layanan](https://docsjs.aunucore.eu.cc/id/service-config): Permukaan ClientConfigOptions 45 opsi dari lapisan service v3 dengan setiap default, ditambah dua opsi yang sengaja dikecualikan dari v3 dan alasannya.
 - [Mengirim & Menerima Pesan](https://docsjs.aunucore.eu.cc/id/messages): MessagesService secara lengkap: pipeline pengiriman, kunci per chat, urutan penerimaan, tanda terima retry untuk chat 1:1 dan grup, penyimpanan pesan, dead letter, dan setiap opsi pengiriman.
-- [Referensi Event](https://docsjs.aunucore.eu.cc/id/events): Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk enam event yang dideklarasikan yang tetap menjadi utang terdokumentasi (lima tanpa emitter, satu diemit sebagian).
+- [Referensi Event](https://docsjs.aunucore.eu.cc/id/events): Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk tiga event yang dideklarasikan yang tetap menjadi utang terdokumentasi (belum ada emitter: pipeline terima app-state belum ada).
 - [Ringkasan & Aturan Tipe Konten](https://docsjs.aunucore.eu.cc/id/content-types): Union ContentInput (34 bentuk), builder generate/relay bersama, aturan pengalamatan, persyaratan node biz dan messageSecret, batas penyarangan, dan bagaimana konten yang cacat bentuk gagal.
 - [Konten: Bentuk Media](https://docsjs.aunucore.eu.cc/id/content-media): Bentuk konten media di @aunucore/baileys v3: gambar, video (termasuk catatan video), audio/catatan suara, stiker, dokumen, album, stiker suara, dan paket stiker — field proto dan aturan generate.
 - [Konten: Bentuk Terstruktur](https://docsjs.aunucore.eu.cc/id/content-structured): Bentuk konten terstruktur di @aunucore/baileys v3: teks polos dan diperluas, event, pembuatan/vote/hasil polling, kartu kontak, dan lokasi — field proto dan aturan generate.
@@ -28,7 +28,7 @@
 - [Sinkronisasi App-State](https://docsjs.aunucore.eu.cc/id/app-state): AppStatePatcher: patch app-state terenkripsi dengan status LT-hash per koleksi, penerapan terurut, resync snapshot, dan kontrak material kunci (termasuk aturan kunci cipher 32-byte).
 - [Polling](https://docsjs.aunucore.eu.cc/id/polls): PollManager: membuat polling, mendaftarkan polling yang diterima, menelan dan mendekripsi suara, mengenkripsi suara Anda, dan membaca hasil.
 - [Notifikasi](https://docsjs.aunucore.eu.cc/id/notifications): NotificationsService: penanganan stanza notifikasi inbound — notifikasi grup, notifikasi sinkronisasi akun, dan tanda kotor app-state — serta pengakuan yang dikirimnya.
-- [Host & Komposisi Layanan](https://docsjs.aunucore.eu.cc/id/services): Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, dan SessionWatchdogService.
+- [Host & Komposisi Layanan](https://docsjs.aunucore.eu.cc/id/services): Bagaimana layanan v3 dikomposisi: kontrak DomainService, siklus hidup ServiceHost dengan pengumpulan fault, IqClient, layanan transport Mex, helper interop, ClientEventBridge, CommunitiesService, SessionWatchdogService, ChannelStatusService, dan HistorySyncService.
 - [Permukaan yang Belum Diimplementasikan](https://docsjs.aunucore.eu.cc/id/unsupported): Semua 80 method service/unsupported di @aunucore/baileys v3, dikelompokkan berdasarkan keluarga (GraphQL, interop, akun terkelola, registrasi) dengan alasan yang tercatat untuk setiap keluarga.
 - [Diagnostik BlackBox](https://docsjs.aunucore.eu.cc/id/blackbox): BlackBoxRecorder: perekam penerbangan (flight recorder) terbatas dan teredaksi mutlak untuk event client dan service serta shape stanza — ring 2.000 entri / 32 MiB, nol nilai payload.
 - [Prewarm](https://docsjs.aunucore.eu.cc/id/prewarm): Client.prewarm(): jadwalkan satu job pemanasan agar koneksi atau pengiriman nyata pertama menggunakan kembali sesi yang sudah dipanaskan — semantik lifecycle, penggantian, dan pembatalan, serta event prewarm.
@@ -44,7 +44,7 @@
 - [Keterbatasan & Utang Teknis](https://docsjs.aunucore.eu.cc/id/limitations): Apa yang belum dilakukan @aunucore/baileys v3: shape yang terbukti offline vs belum terverifikasi di wire, utang yang terdokumentasi, dan satu verifikasi yang hanya dapat diselesaikan oleh pairing live.
 - [Pemecahan Masalah](https://docsjs.aunucore.eu.cc/id/troubleshooting): Peta gejala-ke-penyebab untuk @aunucore/baileys v3: kode error yang harus diperiksa pertama kali, arti setiap pola, dan alur kerja BlackBox untuk insiden produksi.
 - [Uji Lapangan Live](https://docsjs.aunucore.eu.cc/id/field-test): Percobaan koneksi nyata pertama @aunucore/baileys v3 (9 Desember 2026): apa yang diuji, apa yang terjadi live, akar masalahnya (HB-962), perbaikannya, dan apa yang masih harus dibuktikan terhadap layanan produksi.
-- [Catatan Perubahan](https://docsjs.aunucore.eu.cc/id/changelog): Catatan rilis untuk @aunucore/baileys: 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah.
+- [Catatan Perubahan](https://docsjs.aunucore.eu.cc/id/changelog): Catatan rilis untuk @aunucore/baileys: 3.0.13 — rilis perbaikan, dukungan & helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah.
 
 ## Full text
 

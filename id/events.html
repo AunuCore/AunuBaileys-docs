@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Referensi Event — @aunucore/baileys Docs</title>
-<meta name="description" content="Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk enam event yang dideklarasikan yang tetap menjadi utang terdokumentasi (lima tanpa emitter, satu diemit sebagian)." />
+<meta name="description" content="Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk tiga event yang dideklarasikan yang tetap menjadi utang terdokumentasi (belum ada emitter: pipeline terima app-state belum ada)." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/events" />
 <meta property="og:title" content="@aunucore/baileys Docs — Referensi Event" />
-<meta property="og:description" content="Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk enam event yang dideklarasikan yang tetap menjadi utang terdokumentasi (lima tanpa emitter, satu diemit sebagian)." />
+<meta property="og:description" content="Semua 39 event service dengan payload dan status emisinya, ditambah peta event client, event service pesan, dan event panggilan — termasuk tiga event yang dideklarasikan yang tetap menjadi utang terdokumentasi (belum ada emitter: pipeline terima app-state belum ada)." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/events" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.12</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/events" hreflang="en">EN</a><a class="active" href="/id/events" aria-current="true">ID</a></span>
@@ -101,7 +101,7 @@
 <h1 class="page">Referensi Event</h1>
 <p class="muted">Setiap nama event dalam pustaka, payload-nya, dan apakah ia benar-benar diemit.</p>
 <p>Event berjalan pada instance <code>TypedBus</code>. Ada empat peta event: <b>peta event service</b> bersama (39 nama, diekspor sebagai <code>SERVICE_EVENT_NAMES</code>), <b>peta event client</b> (8 nama, pada <code>client.events</code>), <b>peta service pesan</b> (7 nama, pada bus MessagesService sendiri), dan <b>peta panggilan</b> (1 nama). Payload event service terstruktur secara longgar: field utamanya didokumentasikan per event.</p>
-<h2>Event service — diemit (33)</h2>
+<h2>Event service — diemit (36)</h2>
 <table>
 <tr><th>Event</th><th>Payload (field utama)</th><th>Kapan diemit</th></tr>
 <tr><td><code>connection.update</code></td><td><code>{ connection?: string; isOnline?: boolean; reason?: string }</code></td><td>Diteruskan oleh ClientEventBridge dari siklus hidup client</td></tr>
@@ -137,17 +137,17 @@
 <tr><td><code>settings.update</code></td><td><code>{ category?: string; value?: string; coverPhoto?: string }</code></td><td>Pengaturan akun berubah (kategori privasi, foto sampul, …)</td></tr>
 <tr><td><code>interop</code></td><td><code>{ type: string; payload?: unknown }</code></td><td>Pesan masuk yang sudah ter-commit dari JID interop diemit ulang agar host dapat mengarahkan lalu lintas itu tanpa mengintip JID (<code>type: 'message'</code>; payload adalah pesan tersimpan, atau batch-nya ketika beberapa ter-commit bersama)</td></tr>
 <tr><td><code>session.watchdog</code></td><td><code>{ state: string; detail?: string }</code></td><td>SessionWatchdogService melaporkan sesi terhubung dan sehat yang diam melampaui batas diamnya (<code>state: 'deaf'</code>), atau pemulihan episode semacam itu (<code>state: 'recovered'</code>). Hanya melaporkan: layanan ini tidak pernah menyambung ulang, mengirim, atau mengakhiri apa pun sendiri</td></tr>
+<tr><td><code>messaging-history.set</code></td><td><code>{ chats: MessagingHistoryChat[]; contacts: MessagingHistoryContact[]; messages: MessagingHistoryMessage[]; lidPnMappings?: MessagingHistoryLidPnMapping[]; isLatest?: boolean; progress?: number; syncType?: number }</code></td><td>HistorySyncService memproses notifikasi history-sync (chunk inline atau blob <code>md-msg-hist</code> yang diunduh) dan memunculkan chat, kontak, pesan, serta pemetaan LID↔PN-nya. Host menghubungkan layanan ini sebagai <code>historySyncProcessor</code> pada service pesan — lihat <a href="/id/services">Host &amp; Komposisi Layanan</a> (baru di 3.0.13)</td></tr>
+<tr><td><code>messaging-history.status</code></td><td><code>{ syncType: number; status: 'complete' | 'paused'; explicit: boolean }</code></td><td>Satu tipe sinkronisasi riwayat selesai (eksplisit) atau diam melampaui horizon jeda (<code>paused</code>, non-eksplisit); dilacak per tipe sinkronisasi oleh HistorySyncService (baru di 3.0.13)</td></tr>
+<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>Add-on edit terenkripsi-secret yang terdekripsi dimunculkan sebagai pembaruan atas pesan targetnya — diemit penuh sejak 3.0.13, ketika parser proto belajar mencatat field add-on itu. Perubahan status masuk dipetakan ke <code>message-receipt.update</code></td></tr>
 </table>
-<h2>Event service — dideklarasikan, belum (sepenuhnya) diemit (6)</h2>
-<p>Nama-nama ini adalah bagian dari peta 39 nama agar host dapat berlangganan lebih awal. Lima di antaranya belum memiliki emitter; yang keenam, <code>messages.update</code>, diemit sebagian — emitter-nya ada, tetapi parser proto tidak mencatat field untuk add-on yang diumumkannya, sehingga separuh wire-nya belum dapat terpicu. Masing-masing adalah utang terdokumentasi dengan alasan yang tercatat — mereka dicantumkan di sini agar tidak ada yang membangun di atas event yang tidak dapat terpicu, atau di atas separuhnya yang tidak dapat.</p>
+<h2>Event service — dideklarasikan, belum diemit (3)</h2>
+<p>Nama-nama ini adalah bagian dari peta 39 nama agar host dapat berlangganan lebih awal, tetapi belum satu pun memiliki emitter. Fakta payload mereka tercatat; yang hilang adalah seluruh pipeline terima app-state yang akan menghasilkannya dari data yang diterima. Masing-masing adalah utang terdokumentasi dengan alasan yang tercatat — mereka dicantumkan di sini agar tidak ada yang membangun di atas event yang tidak dapat terpicu.</p>
 <table>
-<tr><th>Event</th><th>Payload (field utama)</th><th>Mengapa belum (sepenuhnya) diemit</th></tr>
-<tr><td><code>messaging-history.set</code></td><td><code>{ chats?: unknown[]; messages?: unknown[]; isLatest?: boolean }</code></td><td>Belum ada jalur history-sync nyata; opsi konfigurasi riwayat tidak terhubung ke pipeline apa pun</td></tr>
-<tr><td><code>messaging-history.status</code></td><td><code>{ progress?: number; status?: string }</code></td><td>Alasan yang sama seperti <code>messaging-history.set</code></td></tr>
-<tr><td><code>messages.update</code></td><td><code>{ updates: unknown[] }</code></td><td>Diemit sebagian: emitter-nya ada — add-on edit terenkripsi-secret yang terdekripsi dimunculkan sebagai pembaruan — tetapi parser proto tidak mencatat field untuk add-on itu, sehingga tidak ada stanza yang diterima parser saat ini yang dapat membawanya; separuh wire-nya masih tertunda. Perubahan status masuk dipetakan ke <code>message-receipt.update</code></td></tr>
-<tr><td><code>labels.edit</code></td><td><code>{ label: unknown }</code></td><td>Tidak ada metode atau bentuk label yang tercatat</td></tr>
-<tr><td><code>labels.association</code></td><td><code>{ association: unknown; type?: string }</code></td><td>Tidak ada metode atau bentuk label yang tercatat</td></tr>
-<tr><td><code>chats.lock</code></td><td><code>{ id: string; locked?: boolean }</code></td><td>Tidak ada field atau bentuk yang tercatat</td></tr>
+<tr><th>Event</th><th>Payload (field utama)</th><th>Mengapa belum diemit</th></tr>
+<tr><td><code>labels.edit</code></td><td><code>{ label: unknown }</code></td><td>Fakta payload-nya tercatat (nilai aksi sinkronisasi app-state dan bentuk emit-nya), tetapi pohon ini tidak memiliki pipeline terima app-state — tidak ada dekoder SyncdPatch/SyncdSnapshot, tidak ada padanan processSyncAction, dan kredensial tidak membawa kunci sinkronisasi app-state — sehingga belum ada yang dapat menghasilkannya dari data yang diterima</td></tr>
+<tr><td><code>labels.association</code></td><td><code>{ association: unknown; type?: string }</code></td><td>Alasan yang sama seperti <code>labels.edit</code>: fakta payload tercatat, tidak ada pipeline terima app-state untuk menghasilkannya</td></tr>
+<tr><td><code>chats.lock</code></td><td><code>{ id: string; locked?: boolean }</code></td><td>Alasan yang sama seperti <code>labels.edit</code>: fakta payload tercatat, tidak ada pipeline terima app-state untuk menghasilkannya</td></tr>
 </table>
 <h2>Event client (8)</h2>
 <p>Pada <code>client.events</code> — lihat <a href="/id/client">Fasad Client</a> untuk tabel lengkapnya: <code>connection</code>, <code>pairingState</code>, <code>qr</code>, <code>pairingCode</code>, <code>creds</code>, <code>close</code>, <code>prekeys.upload</code>, <code>prewarm</code>. <code>ClientEventBridge</code> meneruskan dua fakta siklus hidup yang memiliki nama peta service (<code>connection.update</code>, <code>creds.update</code>) ke bus service.</p>
@@ -175,7 +175,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.12</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.13</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.12)
+# @aunucore/baileys — complete documentation (v3.0.13)
 
 
 ---
@@ -675,7 +675,7 @@ URL: https://docsjs.aunucore.eu.cc/events
  Every event name in the library, its payload, and whether it is actually emitted. 
  Events travel on TypedBus instances. There are four event maps: the shared service event map (39 names, exported as SERVICE_EVENT_NAMES ), the client event map (8 names, on client.events ), the messages service map (7 names, on the MessagesService's own bus) and the call map (1 name). Service-event payloads are loosely structured: the principal fields are documented per event. 
 
-## Service events — emitted (33)
+## Service events — emitted (36)
 
  Event Payload (principal fields) When it is emitted 
 
@@ -745,23 +745,23 @@ URL: https://docsjs.aunucore.eu.cc/events
 
  session.watchdog { state: string; detail?: string } The SessionWatchdogService reported a connected, healthy session silent past its quiet bound ( state: 'deaf' ), or the recovery of such an episode ( state: 'recovered' ). Report-only: the service never reconnects, sends or ends anything itself 
 
-## Service events — declared, not yet (fully) emitted (6)
+ messaging-history.set { chats: MessagingHistoryChat[]; contacts: MessagingHistoryContact[]; messages: MessagingHistoryMessage[]; lidPnMappings?: MessagingHistoryLidPnMapping[]; isLatest?: boolean; progress?: number; syncType?: number } The HistorySyncService processed a history-sync notification (inline chunk or downloaded md-msg-hist blob) and surfaced its chats, contacts, messages and LID↔PN mappings. The host wires the service as the messages service's historySyncProcessor — see Service Host & Composition (new in 3.0.13) 
 
- These names are part of the 39-name map so hosts can subscribe ahead of time. Five have no emitter yet; the sixth, messages.update , is partially emitted — its emitter exists, but the proto parser records no field for the add-on it announces, so the wire half cannot fire yet. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire, or on the half of one that cannot. 
+ messaging-history.status { syncType: number; status: 'complete' | 'paused'; explicit: boolean } A history sync type completed (explicit) or went quiet past the pause horizon ( paused , non-explicit); tracked per sync type by the HistorySyncService (new in 3.0.13) 
 
- Event Payload (principal fields) Why it is not (fully) emitted yet 
+ messages.update { updates: unknown[] } A decrypted secret-encrypted edit add-on was surfaced as an update to its target message — fully emitted since 3.0.13, when the proto parser learned to record the add-on field. Inbound status changes map to message-receipt.update 
 
- messaging-history.set { chats?: unknown[]; messages?: unknown[]; isLatest?: boolean } No real history-sync path exists yet; the history config options are not wired to any pipeline 
+## Service events — declared, not yet emitted (3)
 
- messaging-history.status { progress?: number; status?: string } Same reason as messaging-history.set 
+ These names are part of the 39-name map so hosts can subscribe ahead of time, but none of them has an emitter yet. Their payload facts are recorded; what is missing is the whole app-state receive pipeline that would produce them from received data. Each is a documented debt with a recorded reason — they are listed here so nobody builds on an event that cannot fire. 
 
- messages.update { updates: unknown[] } Partially emitted: the emitter exists — a decrypted secret-encrypted edit add-on is surfaced as an update — but the proto parser records no field for that add-on, so no stanza the current parser accepts can carry one; the wire half is outstanding. Inbound status changes map to message-receipt.update 
+ Event Payload (principal fields) Why it is not emitted yet 
 
- labels.edit { label: unknown } No label method or shape is recorded 
+ labels.edit { label: unknown } The payload facts are recorded (app-state sync action values and emit shapes), but this tree has no app-state receive pipeline — no SyncdPatch/SyncdSnapshot decoder, no processSyncAction equivalent, and the credentials carry no app-state sync keys — so nothing can produce it from received data yet 
 
- labels.association { association: unknown; type?: string } No label method or shape is recorded 
+ labels.association { association: unknown; type?: string } Same reason as labels.edit : recorded payload facts, no app-state receive pipeline to produce it 
 
- chats.lock { id: string; locked?: boolean } No recorded field or shape 
+ chats.lock { id: string; locked?: boolean } Same reason as labels.edit : recorded payload facts, no app-state receive pipeline to produce it 
 
 ## Client events (8)
 
@@ -1648,6 +1648,44 @@ interface DomainService {
 
  getState getState(): SessionWatchdogState Current state: { lastInboundAt, quietForMs, running, firedForEpisode } 
 
+## ChannelStatusService (new in 3.0.13)
+
+ Posting a status to a WhatsApp channel (newsletter) as a first-class, validated operation, instead of a raw stanza the host assembles itself. ChannelStatusService is a DomainService (name: channel-status ), constructed with the session port, a metadata fetch (typically the newsletter service's metadata call) and an optional service bus: new ChannelStatusService(port, fetchMetadata, bus?) . It resolves the caller's role on the channel from the metadata's viewerRole (surfaced on NewsletterMetadata since 3.0.13) and refuses anyone who is not the channel OWNER or an ADMIN — fail-closed: a missing role is a refusal ( newsletter-status/not-admin ), never a pass. The message id is generated internally; text content carries the one recorded type mapping ( 'text' ), and any other content kind must state its type explicitly ( newsletter-status/type-required ) — no per-kind type mapping is invented. Results are normalized to { id, jid, type } . 
+
+ Method Signature Description 
+
+ postStatus postStatus(input: ChannelStatusPostInput): Promise<ChannelStatusPostResult> Post one status to a channel the caller owns or administers. Input: { jid, content, type? } — any content value the message encoder supports; type is required for non-text content 
+
+ postTextStatus postTextStatus(jid: string, text: string): Promise<ChannelStatusPostResult> The ergonomic helper: post a plain-text status (non-empty text, type derived as 'text' ) 
+
+ start start(): void No-op — a send-only surface owns no subscription 
+
+ dispose dispose(): void No-op — nothing to release 
+
+## HistorySyncService (new in 3.0.13)
+
+ The receive pipeline behind messaging-history.set and messaging-history.status . A history-sync notification (protocol message type 5) either carries its first chunk inline or names a media blob; the service downloads the blob through the injected downloader (the media service, media type md-msg-hist ), inflates and decodes the HistorySync document, and surfaces chats (each holding its last message only), contacts, a flat message list and LID↔PN mappings on the service bus, with per-sync-type completion tracking. The host wires it into the messages service as the historySyncProcessor option ( MessagesServiceOptions ); without that injection, history-sync notifications commit like ordinary content, exactly as before. Gates, in order: only the account's own (fromMe) notifications are processed; only the processable sync types ( PROCESSABLE_HISTORY_TYPES ); then the host predicate. Options ( HistorySyncServiceOptions ): 
+
+ Option Default Meaning 
+
+ bus — (required) The service bus the history events are emitted on 
+
+ downloader — Media downloader for the blob path ( HistorySyncDownloader ); required unless every notification arrives inline 
+
+ shouldSyncHistoryMessage every type except FULL Host predicate deciding whether a notification is processed, on top of the built-in gates 
+
+ pausedTimeoutMs 2 minutes ( HISTORY_SYNC_PAUSED_TIMEOUT_MS ) Pause horizon for a RECENT sync: a chunk arriving later than this after the previous one reports the sync as paused 
+
+ Method Signature Description 
+
+ handleNotification handleNotification(input: HistorySyncRouteInput): Promise<boolean> Route one parsed history-sync notification ( { notification, fromMe } ). True when it was processed and emitted, false when a gate refused it; download/decode failures propagate as structured errors 
+
+ start start(): void No-op — the service is driven by routed notifications 
+
+ dispose dispose(): void Clear the owned pause timer and latch shut: a disposed service processes and emits nothing 
+
+ One recorded limit: the credentials carry no processed-history record, so isLatest is defined per service instance — the first chunk an instance processes is its latest. A host that restarts the service mid-sync sees isLatest true again for the new first chunk. 
+
 ## The services namespace
 
  All services are exported from the package root under the services namespace and from the @aunucore/baileys/services module path used in these docs' examples. Nothing is a module-level singleton: two clients in one process each own their services, stores and buses.
@@ -1662,17 +1700,17 @@ URL: https://docsjs.aunucore.eu.cc/unsupported
 # Not-Yet-Implemented Surfaces
 
  80 declared methods that throw <code>service/unsupported</code> — explicitly, with reasons, never as silent stubs. 
- These surfaces are part of the recorded API inventory, but the protocol facts needed to implement them (a stanza shape, a Mex query id, a payload layout) are not recorded . Rather than fabricate wire behaviour, v3 ships them as explicit errors: every method below throws a KernelError with code service/unsupported and a per-family reason (with per-method overrides where the family reason is not specific enough) the moment it is called. Nothing pretends to work. 
+ These surfaces are part of the recorded API inventory, but the protocol facts needed to implement them (a stanza shape, a Mex query id, a payload layout) exist in no clean donor : a full dissection of the clean donors (10 December 2026) confirmed these operations are carried only by malware-recorded packages, which are forbidden as a source of wire facts. Rather than port malware shapes or fabricate wire behaviour, v3 ships them as explicit errors: every method below throws a KernelError with code service/unsupported and a per-family reason (with per-method overrides where the family reason is not specific enough) the moment it is called. Nothing pretends to work. 
  Build all four families at once with createUnsupportedServices() , or one at a time with the per-family factories. The re-audit behind this list checked every originally-listed method one by one against the recorded facts; three methods graduated to real implementations (the interop JID helpers and the generic Mex query) and are documented on Service Host & Composition . A fifth family — Communities, 23 methods — graduated in 3.0.12: the CommunitiesService documented there implements all of them, so they no longer appear here. 
 
 ## GraphQL / AI / payments queries (17)
- Factory: createGraphQlUnsupported() Reason: No GraphQL/Mex query id, variables shape or data path for any of these operations is recorded in the available protocol facts. genAiImagineGenerate · imagineEdit · imagineEditVideo · aiHomeFetchUserCreatedPersonas · aiStudioMemoryQuery · aiStudioMemoryDeleteAll · metaAiMemoryQuery · metaAiUnifiedMemoryQuery · metaAiMemoryDeleteAll · metaAiMemoryOptOutStatus · listEvents · updateEvent · updateEventRsvp · getPaymentKey · getPixBankList · paymentHealthChecks · getEligibility 
+ Factory: createGraphQlUnsupported() Reason: No GraphQL/Mex query id, variables shape or data path for any of these operations exists in any clean donor (dissected 10 December 2026); the only carriers are malware-recorded packages, forbidden as a source — so nothing is ported and nothing is fabricated. genAiImagineGenerate · imagineEdit · imagineEditVideo · aiHomeFetchUserCreatedPersonas · aiStudioMemoryQuery · aiStudioMemoryDeleteAll · metaAiMemoryQuery · metaAiUnifiedMemoryQuery · metaAiMemoryDeleteAll · metaAiMemoryOptOutStatus · listEvents · updateEvent · updateEventRsvp · getPaymentKey · getPixBankList · paymentHealthChecks · getEligibility 
 ## Interop (server-side operations) (23)
- Factory: createInteropUnsupported() Reason: No Mex query id or payload shape is recorded for these operations (the inventory names an interop query-id constant and two integrator constants, but records no values). The two pure parsing helpers of this family ARE implemented — see Interop helpers . Per-method reasons: initInterop and resetInteropSession additionally lack any interop session surface in this layer; sendInteropMessage additionally requires an established interop session and a recorded message stanza shape. fetchIntegrators · acceptInteropTOS · optInIntegrators · optOutIntegrators · resolveInteropUser · resolveInteropUsers · getReachabilitySettings · setReachabilitySettings · blockInteropUser · unblockInteropUser · reportInteropSpam · trustInteropContact · initInterop · resetInteropSession · createInteropGroup · leaveInteropGroup · addParticipantsToInteropGroup · queryInteropGroupInfo · queryInteropPrivacySettings · updateInteropPrivacySetting · updateInteropPrivacySettingWithContactList · getInteropGroupAddPrivacy · sendInteropMessage 
+ Factory: createInteropUnsupported() Reason: No Mex query id or payload shape for these operations exists in any clean donor (the inventory names an interop query-id constant and two integrator constants, but records no values; the clean-donor dissection of 10 December 2026 found no values either — the only carriers are malware-recorded packages, forbidden as a source). The two pure parsing helpers of this family ARE implemented — see Interop helpers . Per-method reasons: initInterop and resetInteropSession additionally lack any interop session surface in this layer; sendInteropMessage additionally requires an established interop session and a recorded message stanza shape. fetchIntegrators · acceptInteropTOS · optInIntegrators · optOutIntegrators · resolveInteropUser · resolveInteropUsers · getReachabilitySettings · setReachabilitySettings · blockInteropUser · unblockInteropUser · reportInteropSpam · trustInteropContact · initInterop · resetInteropSession · createInteropGroup · leaveInteropGroup · addParticipantsToInteropGroup · queryInteropGroupInfo · queryInteropPrivacySettings · updateInteropPrivacySetting · updateInteropPrivacySettingWithContactList · getInteropGroupAddPrivacy · sendInteropMessage 
 ## Managed accounts & payment passkeys (20)
- Factory: createManagedAccountUnsupported() Reason: No Mex query id or payload shape is recorded for these operations. The payment passkey methods additionally require a platform credential ceremony this layer does not have. managedAccountQuery · managedAccountInitiateLinking · managedAccountValidateLinking · managedAccountAcceptLinking · managedAccountCompleteLinking · managedAccountRevokeLinking · managedAccountSyncActivities · managedAccountUpdatePin · managedAccountGetSponsorAgeVerification · paymentsPasskeyHasCredential · paymentsPasskeyEnrollChallenge · paymentsPasskeyEnrollVerify · paymentsPasskeyRegisterFinish · paymentsPasskeyAuthChallenge · paymentsPasskeyToggleOn · paymentsPasskeyToggleOff · paymentsPasskeyToggleChallenge · paymentsPasskeyToggleCleanup · paymentsPasskeyCleanup · paymentsIsAccountRecoverable 
+ Factory: createManagedAccountUnsupported() Reason: No Mex query id or payload shape for these operations exists in any clean donor (dissected 10 December 2026; the only carriers are malware-recorded packages, forbidden as a source). The payment passkey methods additionally require a platform credential ceremony this layer does not have. managedAccountQuery · managedAccountInitiateLinking · managedAccountValidateLinking · managedAccountAcceptLinking · managedAccountCompleteLinking · managedAccountRevokeLinking · managedAccountSyncActivities · managedAccountUpdatePin · managedAccountGetSponsorAgeVerification · paymentsPasskeyHasCredential · paymentsPasskeyEnrollChallenge · paymentsPasskeyEnrollVerify · paymentsPasskeyRegisterFinish · paymentsPasskeyAuthChallenge · paymentsPasskeyToggleOn · paymentsPasskeyToggleOff · paymentsPasskeyToggleChallenge · paymentsPasskeyToggleCleanup · paymentsPasskeyCleanup · paymentsIsAccountRecoverable 
 ## Registration, passwords & passkeys (20)
- Factory: createRegistrationUnsupported() Reason: No Mex query id or payload shape is recorded; password/passkey flows belong to the pairing layer, and the www nonce/token exchange is a web HTTP surface outside this layer. Per-method reasons: the account passkey methods require a platform credential ceremony handled by the pairing layer; the www methods are a web HTTP surface with unrecorded shapes; getWaMeLink has no recorded link URL form; userCountryCodeGet has no recorded calling-code table. hasPassword · setPassword · checkPassword · deletePassword · passkeyExists · passkeyListExists · passkeyRequestChallenge · passkeyVerifyChallenge · passkeyDelete · regPasskeyStart · regPasskeyFinish · regPasskeyEnable · regPasskeyDisable · regPasskeyClear · regPasskeyUpdateEncryptionStatus · wwwGetNonce · wwwExchangeNonce · wwwCreateAccessToken · getWaMeLink · userCountryCodeGet 
+ Factory: createRegistrationUnsupported() Reason: No Mex query id or payload shape for these operations exists in any clean donor (dissected 10 December 2026; the only carriers are malware-recorded packages, forbidden as a source); password/passkey flows belong to the pairing layer, and the www nonce/token exchange is a web HTTP surface outside this layer. Per-method reasons: the account passkey methods require a platform credential ceremony handled by the pairing layer; the www methods are a web HTTP surface with unrecorded shapes; getWaMeLink has no recorded link URL form; userCountryCodeGet has no recorded calling-code table. hasPassword · setPassword · checkPassword · deletePassword · passkeyExists · passkeyListExists · passkeyRequestChallenge · passkeyVerifyChallenge · passkeyDelete · regPasskeyStart · regPasskeyFinish · regPasskeyEnable · regPasskeyDisable · regPasskeyClear · regPasskeyUpdateEncryptionStatus · wwwGetNonce · wwwExchangeNonce · wwwCreateAccessToken · getWaMeLink · userCountryCodeGet 
 
 ## Also in this category
 
@@ -2289,7 +2327,7 @@ URL: https://docsjs.aunucore.eu.cc/api-reference
 ### @aunucore/baileys/migration (13)
  MigrationApplySummary , MigrationComponentReport , MigrationComponentStatus , MigrationResult , MigrationTargets , MigratedAppStateSyncKey , MigratedAppStateSyncVersion , MigratedLidMapping , MigratedPeerIdentity , MigratedSenderKey , MigratedSession , applyMigration , convertLegacyAuthState 
 ## The services namespace
- The root also exposes a services namespace carrying the whole service layer (classes, helpers and types): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , CommunitiesService , parseCommunityNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , SessionWatchdogService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , CommunityMetadata , CommunityLinkedGroup , CommunityLinkedGroupsResult , CommunityMemberAddMode , CommunityJoinApprovalState , CommunityRequestAction , CommunitySetting , CommunityInviteKeyInput , CommunityInviteMessageInput , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , SessionWatchdogOptions , SessionWatchdogState , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll
+ The root also exposes a services namespace carrying the whole service layer (classes, helpers and types): ServiceHost , DomainService , ServiceFault , ClientEventBridge , SERVER_JID , GROUP_SERVER_JID , IqClient , assertIqOk , requireIqResult , stanzaErrorOf , attrOf , childOf , childrenOf , childrenNamed , childText , textOf , sanitizeInt , sanitizeLimit , unsupportedError , GroupsService , parseGroupNode , CommunitiesService , parseCommunityNode , ChatsService , ContactsService , PresenceService , PrivacyService , NewsletterService , parseNewsletterMetadata , MediaService , AppStatePatcher , SYNC_ACTION_FIELD , boolAction , NotificationsService , SessionWatchdogService , BusinessService , CallsService , AntiTeleGuard , MessagesService , MemoryMessageStore , PollManager , generateMessageId , peerIdFromJid , sha256HexOf , MexTransportService , executeMexQuery , createInteropHelpers , isInteropJid , parseInteropJid , INTEROP_DEFAULT_SERVER , createUnsupportedServices , createGraphQlUnsupported , createInteropUnsupported , createManagedAccountUnsupported , createRegistrationUnsupported , UnsupportedServices , buildMessageProto , buildSenderKeyDistributionProto , contentKindOf , parseMessageProto , buildOutgoing , relayOutgoing , assertAddressable , BIZ_REQUIRED_KINDS , ClientConfigOptions , ServiceEventMap , ServiceEventName , SERVICE_EVENT_NAMES , EXCLUDED_CONFIG_OPTIONS , SendOptions , MessagesServiceOptions , MessagesEventMap , MessageStore , StoredMessage , DeadLetterEntry , GroupMetadata , GroupParticipant , ParticipantAction , ParticipantOutcome , CommunityMetadata , CommunityLinkedGroup , CommunityLinkedGroupsResult , CommunityMemberAddMode , CommunityJoinApprovalState , CommunityRequestAction , CommunitySetting , CommunityInviteKeyInput , CommunityInviteMessageInput , ChatModification , ContactStatus , OnWhatsAppResult , PresenceType , PrivacyCategory , NewsletterMetadata , NewsletterMessageRef , MediaType , MediaServiceOptions , MediaFetch , MediaFetchResponse , DownloadRequest , UploadResult , MediaConnInfo , AppStateKeysProvider , AppStatePatchSpec , AppStateCollectionState , AppStateKeyMaterial , PatchOperation , NotificationsOptions , SessionWatchdogOptions , SessionWatchdogState , CatalogProduct , CatalogCollection , OrderDetails , ProductInput , AntiTeleGuardOptions , CallEventMap , CallRejectedEvent , IqRequest , StanzaErrorInfo , InteropHelpers , ParsedInteropJid , ContentInput , MessageBuildOptions , ParsedMessage , MessageKeyInput , QuotedRef , PollResults , StoredPoll , ChannelStatusService , ChannelStatusPostInput , ChannelStatusPostResult , HistorySyncService , HistorySyncServiceOptions , HistorySyncDownloader , HistorySyncRouteInput , ProcessedHistory , PROCESSABLE_HISTORY_TYPES , HISTORY_SYNC_PAUSED_TIMEOUT_MS , processHistoryDocument , decodeHistorySync , HISTORY_SYNC_TYPES , HistorySyncDocument , MessagingHistorySetPayload , MessagingHistoryStatusPayload , MessagingHistoryChat , MessagingHistoryContact , MessagingHistoryMessage , MessagingHistoryLidPnMapping , buildEqualSplitPayment , MAX_EQUAL_SPLIT_PARTICIPANTS , EqualSplitPaymentInput , resendTargetForDeleted , DeletedMessageResendTarget , SecretEncryptedMessageInput , HistorySyncNotificationInput
 
 
 ---
@@ -2756,9 +2794,9 @@ URL: https://docsjs.aunucore.eu.cc/limitations
 
 ## Not yet emitted / not yet implemented
 
-- 5 service events are declared but have no emitter yet ( messaging-history.set , messaging-history.status , labels.edit , labels.association , chats.lock — listed on the Events page). One more, messages.update , is partially emitted: the emitter exists, but the proto parser records no field for the secret-encrypted edit add-on it announces, so no stanza the current parser accepts can carry one.
+- 3 service events are declared but have no emitter yet ( labels.edit , labels.association , chats.lock — listed on the Events page). Their payload facts are recorded (the app-state sync action values and emit shapes), but this tree has no app-state receive pipeline — no SyncdPatch/SyncdSnapshot decoder, no processSyncAction equivalent, and the credentials carry no app-state sync keys — so nothing can produce them from received data yet. ( messaging-history.set / messaging-history.status gained their pipeline in 3.0.13, and messages.update is no longer partial: the parser records the secret-encrypted edit add-on field and the emitter fires.)
 
-- 87 Mex-family service methods throw service/unsupported (the 80 listed on the Unsupported Surfaces page, plus 7 privacy methods). Their Mex query ids, variable shapes and data paths are recorded nowhere except in malware-recorded packages, and those shapes are not ported.
+- 87 Mex-family service methods throw service/unsupported (the 80 listed on the Unsupported Surfaces page, plus 7 privacy methods). A full dissection of the clean donors (10 December 2026) confirmed these operations do not exist in any clean donor; their Mex query ids, variable shapes and data paths exist only in malware-recorded packages. Those shapes are not ported, and no wire behaviour is fabricated in their place.
 
 ## Documented design debts
 
@@ -2928,6 +2966,28 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.13 3.0.13 — Fix, Support & Helper Release
+
+ The queue-closing release: the full verified maintenance queue is fixed, the remaining supportable surfaces are implemented, every feature gains its ergonomic helper, and posting a status to a WhatsApp channel becomes a first-class operation. 
+
+### Fixes
+
+- The entire queue is closed — all 55 queued findings plus the held items confirmed alongside them, across the receive pipeline (pre-decrypt validation mirror, redelivery recovery, receive-queue byte bound), the send pipeline (retry, duplicate and receipt handling, group member bound), Signal/store/migration (session and identity guards, 32-byte signing-key translation), client/pairing (write serialization, reconnect attempt accounting, bounded host calls), service validation, communities and media (strict numeric parsing, keyless-media refusal including nested slots, sound-sticker inspection). Every fix carries a regression test that fails without it.
+
+### Implemented surfaces
+
+- History sync: messaging-history.set and messaging-history.status are emitted by the new HistorySyncService — inline chunks and downloaded md-msg-hist blobs, typed payloads, per-sync-type completion tracking. The host wires it into the messages service as historySyncProcessor ; see Service Host & Composition .
+
+- messages.update is no longer partial: the proto parser records the secret-encrypted edit add-on (field 82) and the decrypted-edit hook surfaces it as an update to its target message.
+
+- Channel status (SW CH): the new ChannelStatusService posts a status to a channel the caller owns or administers — fail-closed OWNER/ADMIN gate on the metadata's viewerRole , internally generated message id, normalized { id, jid, type } result — with the postTextStatus(jid, text) helper for the common case.
+
+- Helpers on every feature that still exposed a raw surface: ChatsService.muteChatFor (relative, sanitized mute duration), BusinessService.getAllCatalogProducts (bounded cursor pagination with a truncation report), ContactsService.deleteSidelistEntry , buildEqualSplitPayment (exact equal split in thousandths, participant-capped), PollManager.ingestVoteByOptions / encryptVoteForPoll (option names in, recorded hashes resolved), ScheduledMessageRegistry.dueEntries (due entries across chats, read-only), and resendTargetForDeleted (validated anti-delete re-send target).
+
+- What remains unsupported is unchanged in count and stated honestly: the unsupported surface stays at 80 entries (87 Mex-family methods with the privacy family). A full dissection of the clean donors confirmed those operations exist in no clean donor — only in malware-recorded packages, which are not ported and not fabricated around. Three events ( labels.edit , labels.association , chats.lock ) still have no emitter: their payload facts are recorded, but the app-state receive pipeline that would produce them does not exist yet. See Limitations .
+
+ Proven offline end-to-end (2,678 tests against the library's own rigs and golden fixtures, 2,675 passing in the verified publish-copy run; the three failures are wall-clock timing flakes — HB-542, HB-767 and the HB-962 origin control — which measure real timers and trip under heavy machine load, and pass standalone). test:types passes separately. 
 
 ## 3.0.12 3.0.12 — Support Release
 
