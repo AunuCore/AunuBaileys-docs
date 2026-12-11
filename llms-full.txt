@@ -2973,7 +2973,7 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
 ## 3.0.14 3.0.14 — Hardening & Anti-Ban Waiting Release
 
- The full verified queue is closed again: all 183 queued findings are fixed, each with a regression test that fails without its fix. Two behaviors are new — reconnect anti-ban waiting and stanza username fields — and the rest is boundary hardening across every layer. 
+ The full verified queue is closed again: all 197 queued findings are fixed, each with a regression test that fails without its fix. Two behaviors are new — reconnect anti-ban waiting and stanza username fields — and the rest is boundary hardening across every layer. 
 
 ### New behavior
 
@@ -2997,7 +2997,7 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
 - What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
 
- Proven offline end-to-end (3,040 tests against the library's own rigs and golden fixtures, 3,037 passing in the verified publish-copy run, including 362 new regression tests for this queue; the three failures are wall-clock timing flakes that trip under heavy machine load and pass standalone, and one community fixture was adjusted to the stricter participant-outcome filtering above). test:types passes separately. 
+ Proven offline end-to-end (3,083 tests against the library's own rigs and golden fixtures, 3,082 passing in the verified publish-copy run, including 405 new regression tests for this queue; the one failure is a wall-clock timing flake that trips under heavy machine load and passes standalone). test:types passes separately. 
 
 ## 3.0.13 3.0.13 — Fix, Support & Helper Release
 
