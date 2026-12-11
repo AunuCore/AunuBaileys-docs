@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.14</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/connection" hreflang="en">EN</a><a class="active" href="/id/connection" aria-current="true">ID</a></span>
@@ -137,6 +137,8 @@
 <p>Upaya pairing dianggarkan. Ketika anggaran habis, mesin memasuki <code>failed</code> dan tetap di sana — ia tidak berputar selamanya. <code>client.resetPairing()</code> adalah jalan keluar yang eksplisit: hanya valid dalam <code>failed</code>, ia membersihkan anggaran upaya dan timer reconnect sehingga <code>connect()</code> baru memulai jendela baru.</p>
 <h2>Reconnect</h2>
 <p>Dengan <code>reconnect.enabled</code> diatur, kehilangan transport memindahkan mesin melalui <code>recovering</code> dan menjalankan ulang alur connect dengan backoff eksponensial (<code>ClientReconnectOptions.backoff</code>, lihat <a href="/id/transport">Transport</a> untuk semantik <code>ReconnectTimer</code>). Kehilangan yang tiba ketika mesin berada dalam state di mana reconnect tidak masuk akal dilaporkan pada event <code>close</code> dengan <code>unexpected</code> diatur.</p>
+<h2>Anti-ban waiting (ReconnectManager, baru di 3.0.14)</h2>
+<p>Host yang menggerakkan reconnect lewat <code>createReconnectManager</code> mendapatkan anti-ban waiting secara default. Close berbahaya — default kode 503, threshold 3 dalam jendela 10 menit — menghentikan loop menghantam gateway yang sudah menolaknya: alih-alih melempar error atau mencoba lagi secepat backoff, loop menunggu cooldown (default 15 menit) <i>di dalam</i> dirinya, lalu melanjutkan otomatis. Menunggu tidak memakan anggaran upaya, <code>dispose()</code> memutusnya, dan close logged-out tetap menyerah seketika. Host mengamati tunggu itu lewat callback <code>onWaiting</code> dan getter <code>waiting</code> milik manager, keduanya membawa <code>ReconnectWaitingInfo { code, cooldownMs, resumesAt, dangerousCloses }</code> — <code>resumesAt</code> adalah momen epoch-ms ketika reconnect dilanjutkan, sehingga UI bisa menampilkan hitung mundur alih-alih bot yang mati. Atur kebijakannya dengan <code>antiBan: { codes, threshold, windowMs, cooldownMs }</code>, atau matikan sepenuhnya dengan <code>antiBan: false</code>. Default yang diekspor adalah <code>RECONNECT_ANTI_BAN_THRESHOLD</code>, <code>RECONNECT_ANTI_BAN_WINDOW_MS</code>, dan <code>RECONNECT_ANTI_BAN_COOLDOWN_MS</code>. Catat cakupannya dengan jujur: guard ini hidup di <code>ReconnectManager</code>; reconnect internal fasad client (di atas) tidak menjalankannya.</p>
 <h2>Rotasi signed pre-key</h2>
 <p>Signed pre-key berotasi pada periode yang diatur oleh <code>signedPreKeyRotationMs</code> (default 24 jam; <code>0</code> menonaktifkannya). <code>client.rotateSignedPreKey()</code> berotasi segera dan, ketika sesi terbuka, mengunggah bundle penggantinya. Kegagalan rotasi dilaporkan pada <code>prekeys.upload</code>; metode ini tidak pernah melempar error.</p>
 <h2>Shutdown</h2>
@@ -152,7 +154,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.13</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.14</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

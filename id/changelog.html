@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.14</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -100,6 +100,26 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3014">
+<h2><span class="ver-chip">3.0.14</span> 3.0.14 — Rilis Pengerasan &amp; Anti-Ban Waiting</h2>
+<p>Seluruh antrean terverifikasi tertutup lagi: semua 182 temuan antrean diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya. Dua perilaku baru — anti-ban waiting pada reconnect dan field username stanza — sisanya adalah pengerasan batas di semua lapisan.</p>
+<h3>Perilaku baru</h3>
+<ul>
+<li>Anti-ban waiting di <code>ReconnectManager</code> (lihat <a href="/id/connection">Koneksi &amp; Pairing</a>): close diklasifikasikan, dan close berbahaya yang berulang (default kode 503, threshold 3 dalam 10 menit) menempatkan loop reconnect ke tunggu cooldown (default 15 menit) alih-alih menghantam gateway atau mati. Loop menunggu <i>di dalam</i> dirinya — tanpa throw, tanpa crash — memunculkan tunggu itu lewat callback <code>onWaiting</code> dan getter <code>waiting</code> (<code>ReconnectWaitingInfo { code, cooldownMs, resumesAt, dangerousCloses }</code>), melanjutkan otomatis ketika cooldown berakhir, dan tidak memakan anggaran upaya selama menunggu. <code>dispose()</code> memutus tunggu; close logged-out tetap menyerah seketika. Atur lewat opsi <code>antiBan</code> (<code>codes</code>, <code>threshold</code>, <code>windowMs</code>, <code>cooldownMs</code>) atau matikan dengan <code>antiBan: false</code>. Guard ini hidup di <code>ReconnectManager</code>; reconnect internal fasad client tidak berubah.</li>
+<li>Username stanza: message key dan <code>StoredMessage</code> kini membawa <code>remoteJidUsername</code> dan <code>participantUsername</code> ketika stanza menyediakannya, tersanitasi di batas seperti field stanza lainnya.</li>
+</ul>
+<h3>Perbaikan</h3>
+<ul>
+<li>Snapshot objek pemanggil di mana-mana: opsi, konten, record store, dan hasil provider dibaca sekali ke variabel lokal di batas, sehingga getter yang mengubah jawabannya antara validasi dan pemakaian — atau pemanggil yang memutasi objek sesudah panggilan — tidak lagi bisa menyelundupkan nilai tak tervalidasi melewati pemeriksaan, mengubah target kirim, atau merusak state tersimpan. Ini menutup seluruh keluarga getter/alias melintasi socket dan pairing, Signal, kirim dan terima, grup dan komunitas, media, auth-state, dan layanan kernel.</li>
+<li>Konstanta yang diekspor dibekukan, dan hook async host diisolasi: hook yang melempar, menolak, atau bertipe salah tidak lagi bisa lolos sebagai unhandled rejection, menelan handler tetangganya, atau merusak teardown.</li>
+<li>Hasil yang kembali dari provider dan store divalidasi sebelum dipakai — output encrypt, record pre-key dan signed pre-key hasil load (termasuk bahwa key id record cocok dengan id yang diminta), material identitas pada seed dan reseed, serta nilai balik backend — sehingga store yang malformed memunculkan error terstruktur alih-alih menerbitkan id kunci yang tidak tersimpan atau melayani identitas yang divergen.</li>
+<li>Identitas respons diverifikasi: metadata komunitas dan newsletter harus menjawab untuk id yang diminta, pencarian linked-group tidak lagi mengikuti parent komunitas lain, dan outcome peserta disaring ke peserta yang diminta sebelum apa pun diemit.</li>
+<li>Serialisasi dan siklus hidup: <code>clearAll</code> bergabung ke rantai serialisasi yang sama dengan tulisan yang dibersihkannya, jalur dispose menyelesaikan setiap promise yang tertunda (termasuk antrean kirim yang terparkir dalam tidur pacing-nya), dan validasi konstruktor mencakup seluruh permukaan opsi di muka alih-alih gagal di tengah operasi.</li>
+<li>Batas media dan riwayat: inflasi sinkronisasi riwayat dibatasi (<code>MAX_HISTORY_SYNC_INFLATED_BYTES</code>), validator host media/direct-path/URL unduhan diekspor dari barrel services, dan pemeriksaan redirect, allowlist, serta ukuran mengikuti host yang benar-benar melayani byte-nya.</li>
+<li>Yang tersisa belum didukung tidak berubah dan dinyatakan jujur: 80 entri belum didukung (87 metode keluarga Mex bersama keluarga privasi) dan 3 event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) masih tanpa emitter. Lihat <a href="/id/limitations">Keterbatasan</a>.</li>
+</ul>
+<p>Terbukti offline ujung-ke-ujung (3.036 tes terhadap rig dan fixture golden milik library sendiri, 3.034 lulus pada run terverifikasi, termasuk 358 tes regresi baru untuk antrean ini; kontrol origin HB-962 adalah flake timing wall-clock yang terpicu di bawah beban mesin berat dan lulus berdiri sendiri, dan satu fixture komunitas disesuaikan ke penyaringan outcome peserta yang lebih ketat di atas). <code>test:types</code> lulus terpisah.</p>
+</div>
 <div class="ver-block" id="v3013">
 <h2><span class="ver-chip">3.0.13</span> 3.0.13 — Rilis Perbaikan, Dukungan &amp; Helper</h2>
 <p>Rilis penutup antrean: seluruh antrean pemeliharaan terverifikasi diperbaiki, permukaan tersisa yang dapat didukung diimplementasikan, setiap fitur mendapatkan helper ergonomisnya, dan memposting status ke channel WhatsApp menjadi operasi kelas-satu.</p>
@@ -353,7 +373,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.13</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v3.0.14</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

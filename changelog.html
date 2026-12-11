@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.14</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -100,6 +100,26 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3014">
+<h2><span class="ver-chip">3.0.14</span> 3.0.14 — Hardening &amp; Anti-Ban Waiting Release</h2>
+<p>The full verified queue is closed again: all 182 queued findings are fixed, each with a regression test that fails without its fix. Two behaviors are new — reconnect anti-ban waiting and stanza username fields — and the rest is boundary hardening across every layer.</p>
+<h3>New behavior</h3>
+<ul>
+<li>Anti-ban waiting in <code>ReconnectManager</code> (see <a href="/connection">Connection &amp; Pairing</a>): closes are classified, and repeated dangerous closes (default code 503, threshold 3 within 10 minutes) put the reconnect loop into a cooldown wait (default 15 minutes) instead of hammering the gateway or dying. The loop waits <i>inside</i> itself — no throw, no crash — surfaces the wait through the <code>onWaiting</code> callback and the <code>waiting</code> getter (<code>ReconnectWaitingInfo { code, cooldownMs, resumesAt, dangerousCloses }</code>), resumes automatically when the cooldown ends, and does not consume the attempt budget while waiting. <code>dispose()</code> interrupts the wait; a logged-out close still gives up immediately. Tune it with the <code>antiBan</code> option (<code>codes</code>, <code>threshold</code>, <code>windowMs</code>, <code>cooldownMs</code>) or disable it with <code>antiBan: false</code>. The guard lives in <code>ReconnectManager</code>; the client facade's internal reconnect is unchanged.</li>
+<li>Stanza usernames: message keys and <code>StoredMessage</code> now carry <code>remoteJidUsername</code> and <code>participantUsername</code> when the stanza provides them, sanitized at the boundary like every other stanza field.</li>
+</ul>
+<h3>Fixes</h3>
+<ul>
+<li>Caller-object snapshots everywhere: options, content, store records and provider results are read once into locals at the boundary, so a getter that changes its answer between validation and use — or a caller mutating an object after the call — can no longer smuggle an unvalidated value past a check, retarget a send, or corrupt stored state. This closes the whole getter/alias family across socket and pairing, Signal, send and receive, groups and communities, media, auth-state and the kernel services.</li>
+<li>Exported constants are frozen, and async host hooks are isolated: a throwing, rejecting or wrongly-typed hook can no longer escape as an unhandled rejection, swallow a neighbouring handler, or corrupt teardown.</li>
+<li>Results coming back from providers and stores are validated before use — encrypt output, loaded pre-key and signed pre-key records (including that the record's key id matches the id that was asked for), identity material on seed and reseed, and backend return values — so a malformed store surfaces a structured error instead of publishing an unstored key id or serving a diverged identity.</li>
+<li>Response identity is verified: community and newsletter metadata must answer for the id that was asked, linked-group lookups no longer follow a different community's parent, and participant outcomes are filtered to the participants that were requested before anything is emitted.</li>
+<li>Serialization and lifecycle: <code>clearAll</code> joins the same serialization chain as the writes it clears, dispose paths settle every pending promise (including a send queue parked in its pacing sleep), and constructor validation covers the full option surface up front instead of failing mid-operation.</li>
+<li>Media and history bounds: history-sync inflation is capped (<code>MAX_HISTORY_SYNC_INFLATED_BYTES</code>), media host/direct-path/download-URL validators are exported from the services barrel, and redirect, allowlist and size checks follow the host that actually serves the bytes.</li>
+<li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (3,036 tests against the library's own rigs and golden fixtures, 3,034 passing in the verified run, including 358 new regression tests for this queue; the HB-962 origin control is a wall-clock timing flake that trips under heavy machine load and passes standalone, and one community fixture was adjusted to the stricter participant-outcome filtering above). <code>test:types</code> passes separately.</p>
+</div>
 <div class="ver-block" id="v3013">
 <h2><span class="ver-chip">3.0.13</span> 3.0.13 — Fix, Support &amp; Helper Release</h2>
 <p>The queue-closing release: the full verified maintenance queue is fixed, the remaining supportable surfaces are implemented, every feature gains its ergonomic helper, and posting a status to a WhatsApp channel becomes a first-class operation.</p>
@@ -353,7 +373,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.13</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.14</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.13</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.14</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/connection" aria-current="true">EN</a><a href="/id/connection" hreflang="id">ID</a></span>
@@ -137,6 +137,8 @@
 <p>Pairing attempts are budgeted. When the budget is exhausted the machine enters <code>failed</code> and stays there — it does not loop forever. <code>client.resetPairing()</code> is the explicit way out: valid only in <code>failed</code>, it clears the attempt budget and the reconnect timer so a fresh <code>connect()</code> starts a new window.</p>
 <h2>Reconnects</h2>
 <p>With <code>reconnect.enabled</code> set, a transport loss moves the machine through <code>recovering</code> and re-runs the connect flow with exponential backoff (<code>ClientReconnectOptions.backoff</code>, see <a href="/transport">Transport</a> for <code>ReconnectTimer</code> semantics). A loss that arrives while the machine is in a state where reconnect makes no sense is reported on the <code>close</code> event with <code>unexpected</code> set.</p>
+<h2>Anti-ban waiting (ReconnectManager, new in 3.0.14)</h2>
+<p>Hosts that drive reconnection through <code>createReconnectManager</code> get anti-ban waiting by default. Dangerous closes — default code 503, threshold 3 within a 10-minute window — stop the loop from hammering a gateway that is already refusing it: instead of throwing or retrying at backoff pace, the loop waits out a cooldown (default 15 minutes) <i>inside</i> itself, then resumes automatically. Waiting does not consume the attempt budget, <code>dispose()</code> interrupts it, and a logged-out close still gives up immediately. The host observes the wait through the <code>onWaiting</code> callback and the manager's <code>waiting</code> getter, both carrying <code>ReconnectWaitingInfo { code, cooldownMs, resumesAt, dangerousCloses }</code> — <code>resumesAt</code> is the epoch-ms moment reconnecting resumes, so a UI can show a countdown instead of a dead bot. Tune the policy with <code>antiBan: { codes, threshold, windowMs, cooldownMs }</code>, or disable it entirely with <code>antiBan: false</code>. The exported defaults are <code>RECONNECT_ANTI_BAN_THRESHOLD</code>, <code>RECONNECT_ANTI_BAN_WINDOW_MS</code> and <code>RECONNECT_ANTI_BAN_COOLDOWN_MS</code>. Note the scope honestly: this guard lives in <code>ReconnectManager</code>; the client facade's internal reconnect (above) does not run it.</p>
 <h2>Signed pre-key rotation</h2>
 <p>The signed pre-key rotates on the period set by <code>signedPreKeyRotationMs</code> (default 24 hours; <code>0</code> disables). <code>client.rotateSignedPreKey()</code> rotates immediately and, when the session is open, uploads the replacement bundle. Rotation failures are reported on <code>prekeys.upload</code>; the method never throws.</p>
 <h2>Shutdown</h2>
@@ -152,7 +154,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.13</div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v3.0.14</div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
