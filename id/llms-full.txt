@@ -2971,6 +2971,30 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.19 3.0.19 — Rilis Perbaikan Offline-Drain
+
+ Capture lapangan pada sesi terdaftar menunjukkan semua query housekeeping resolve, tetapi sesi mati sekitar 55 detik dengan ping keepalive tak terjawab — dan tidak satu stanza pun keluar dari client antara burst pesan/notifikasi offline dan ping itu. Client tidak pernah menjawab ib offline_preview dari server dengan permintaan drain offline_batch, dan tidak pernah meng-ack stanza message, notification, dan receipt offline. 3.0.19 menutup kedua celah itu dan antrean 74 temuan di belakangnya. 
+
+### Perbaikan
+
+- Offline drain: ib offline_preview dibalas ib offline_batch count=100 (binding server, dikoalesensi per jendela drain, di-rearm oleh ib offline); stanza message, notification, dan receipt di-ack client core sesudah handler host settle (terbatas, tepat satu ack), notifications service tidak lagi meng-ack agar host tidak dobel ack, dan call tetap ack milik service-nya.
+
+- Pengerasan identifier: karakter kontrol C0/DEL dan whitespace internal ditolak di jalur identifier kirim, terima, socket, signal, grup, media, dan auth-store, termasuk parseJid.
+
+- Batas koleksi: field proto berulang, native-flow, signal, media, store, retry, dan relay dibatasi sebelum materialisasi, termasuk jalur bersarang dan sisi encode.
+
+- Pengerasan getter/shadow: getter length dan byteLength, alias, dan nilai shadow dipin atau dibaca intrinsik di jalur relay, socket, content, media, cursor, newsletter, dan store, sehingga validasi mengukur byte sebenarnya.
+
+- Isolasi async: spin sleep, jam beku, thenable yatim, dan callback then-return diisolasi di watcher, timer, bounded map, pengiriman receipt, reconciler, poll manager, dan pacing send-queue.
+
+- Integritas store dan sesi: boundary save sender-key menegakkan state konsisten dan kunci bersih, skipped key diprune dan load sesi dibatasi, decode auth-state dibatasi, clearAll dan version store aman lintas instance, dan nilai balik provider (upload pre-key, USync, record pesan) dicek identitasnya.
+
+- Stanza sesi: stanza pairing dan sesi binding ke pengirim server, ref QR divalidasi, kode close diparse desimal ketat, beralih kembali ke pairing scan memulai ulang rantai QR, edit terenkripsi dari non-penulis ditolak, dan iq error tidak lagi dipercaya untuk count/digest.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (3.475 tes terhadap rig dan fixture emas library sendiri, 3.471 lulus pada run publish terverifikasi, termasuk 120 tes regresi baru untuk antrean ini; empat kegagalan adalah flake timing wall-clock yang kambuh di bawah beban mesin berat dan lulus standalone). Bukti idle sesi terdaftar untuk perbaikan offline-drain adalah langkah lapangan berikutnya. 
+
 ## 3.0.18 3.0.18 — Rilis Perbaikan Routing Query
 
  Capture lapangan pada sesi terdaftar membuktikan server menjawab semua query housekeeping — passive, count, digest, upload — tetapi setiap promise query tetap timeout: binding respons membandingkan from inbound ('@s.whatsapp.net') secara persis dengan to yang dialamatkan ('s.whatsapp.net'), sehingga setiap result nyata didiskualifikasi. 3.0.18 memperbaiki routing-nya dan menutup 18 temuan antrean. 

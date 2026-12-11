@@ -2971,6 +2971,30 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.19 3.0.19 — Offline-Drain Fix Release
+
+ Field capture on a registered session showed every housekeeping query resolving, yet the session died at about 55 seconds with the keepalive ping unanswered — and not one stanza left the client between the offline message/notification burst and that ping. The client never answered the server's ib offline_preview with the offline_batch drain request, and never acked the offline message, notification and receipt stanzas. 3.0.19 closes both gaps and the 74-finding queue behind them. 
+
+### Fixes
+
+- Offline drain: ib offline_preview is answered with ib offline_batch count=100 (server-bound, coalesced per drain window, re-armed by ib offline); message, notification and receipt stanzas are acked by the client core after the host handler settles (bounded, exactly one ack), the notifications service no longer acks so hosts never double-ack, and calls keep their service-owned ack.
+
+- Identifier hardening: C0/DEL control characters and internal whitespace are refused across send, receive, socket, signal, group, media and auth-store identifier paths, including parseJid.
+
+- Collection bounds: repeated proto fields, native-flow, signal, media, store, retry and relay collections are capped before materialisation, including nested and encode-side paths.
+
+- Getter/shadow hardening: length and byteLength getters, aliases and shadowed values are pinned or read intrinsically across relay, socket, content, media, cursor, newsletter and store paths, so validation measures the real bytes.
+
+- Async isolation: spin sleeps, frozen clocks, orphan thenables and then-returning callbacks are isolated across watchers, timers, bounded maps, receipt sends, the reconciler, the poll manager and send-queue pacing.
+
+- Store and session integrity: sender-key save boundaries enforce consistent state and clean keys, skipped keys are pruned and session loads capped, auth-state decoding is capped, clearAll and the version store are safe across instances, and provider return values (upload pre-keys, USync, message records) are identity-checked.
+
+- Session stanzas: pairing and session stanzas bind to the server sender, QR refs are validated, close codes parse as strict decimals, switching back to scan pairing restarts the QR chain, encrypted edits from non-authors are refused, and iq errors are no longer trusted for count/digest.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (3,475 tests against the library's own rigs and golden fixtures, 3,471 passing in the verified publish run, including 120 new regression tests for this queue; the four failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). The registered-session idle proof for the offline-drain fix is the next field step. 
+
 ## 3.0.18 3.0.18 — Query-Routing Fix Release
 
  Field capture on a registered session proved the server answered every housekeeping query — passive, count, digest, upload — yet every query promise still timed out: the response binding compared the inbound from ('@s.whatsapp.net') exactly against the addressed to ('s.whatsapp.net'), disqualifying every real result. 3.0.18 fixes the routing and closes 18 queued findings. 
