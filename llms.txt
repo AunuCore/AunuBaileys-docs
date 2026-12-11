@@ -44,7 +44,7 @@
 - [Limitations & Honest Debts](https://docsjs.aunucore.eu.cc/limitations): What @aunucore/baileys v3 does not do yet: offline-proven vs wire-unverified shapes, the documented debts, and the one verification only a live pairing can settle.
 - [Troubleshooting](https://docsjs.aunucore.eu.cc/troubleshooting): Symptom-to-cause map for @aunucore/baileys v3: error codes to check first, what each pattern means, and the BlackBox workflow for production incidents.
 - [Live Field Test](https://docsjs.aunucore.eu.cc/field-test): The first real-connection attempt of @aunucore/baileys v3 (9 December 2026): what was tested, what happened live, the root cause (HB-962), the fix, and what still has to be proven against the production service.
-- [Changelog](https://docsjs.aunucore.eu.cc/changelog): Release notes for @aunucore/baileys: 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening & anti-ban waiting release; 3.0.13 — fix, support & helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below.
+- [Changelog](https://docsjs.aunucore.eu.cc/changelog): Release notes for @aunucore/baileys: 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening & anti-ban waiting release; 3.0.13 — fix, support & helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below.
 
 ## Full text
 

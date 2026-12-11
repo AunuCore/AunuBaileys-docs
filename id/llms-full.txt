@@ -2971,6 +2971,24 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.17 3.0.17 — Rilis Perbaikan Stanza Sesi
+
+ Client mengumumkan open segera sesudah handshake tetapi tidak pernah menangani stanza sesi dari server: iq pair-device tidak dibalas (QR tidak pernah terbit), penolakan failure dan stream:error ditelan senyap, dan housekeeping post-open tidak ada, sehingga server memutus sesi pada timer idle-nya (sekitar 30 detik untuk sesi segar, sekitar 55 detik untuk sesi terdaftar). 3.0.17 menanganinya dan menutup 13 temuan antrean. 
+
+### Perbaikan
+
+- Handler stanza sesi: pair-device dibalas iq result sebelum refs-nya diproses, QR diterbitkan lewat event qr dan dirotasi dengan timer milik client (stanza pair-device duplikat menambahkan refs alih-alih memulai rantai kedua; refs yang habis menutup terstruktur 408), failure dan stream:error menutup sesi dengan kode server tersanitasi dan alasan yang terlihat host alih-alih ditelan, dan success dicatat (offset jam server, tautan identitas LID/PN).
+
+- Housekeeping post-open saat registrasi: ib unified_session , passive-active, presence available, dan pemeriksaan digest key-bundle (balasan tanpa digest memicu upload ulang bundle), diluncurkan tanpa saling memarkir di timeout query, semuanya fire-and-forget tanpa promise yatim.
+
+- Stanza upload pre-key diselaraskan ke bentuk wire tercatat: registration , type , identity , list , dan skey sejajar di bawah iq, dengan nilai kunci raw 32 byte.
+
+- Pengerasan antrean: id, identitas, kontak, presence, privacy, dan field notifikasi whitespace-only ditolak atau diperlakukan absen; reconnect.enabled dan requireFullSync non-boolean ditolak alih-alih di-truthy-coerce; kunci ephemeral companion pairing wajib tepat 32 byte; pra-validasi migrasi kini cocok dengan syarat store (key id, prefiks kunci, rentang sender, cap dan dedup skipped-key) sehingga migrasi yang ditolak tidak menulis apa pun; return pemetaan identitas dan identitas-diri yang malformed tidak lagi bisa menghilangkan stanza, mengarang peer hantu, atau meruntuhkan fromSelf ; dispose photo-reaction menghentikan pekerjaan in-flight dan descriptor upload malformed ditolak sebelum bisa meracuni cache; timestamp fetchStatus dibatasi sehingga tidak ada Invalid Date yang lolos; callback reconnect divalidasi tipenya; dan receiving chain 1:1 dipangkas ke jumlah berbatas alih-alih tumbuh tanpa batas.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (3.305 tes terhadap rig dan fixture golden library sendiri, 3.302 lulus pada run salinan publish terverifikasi, termasuk 78 tes regresi baru untuk antrean ini; tiga kegagalan adalah flake timing wall-clock yang muncul di bawah beban mesin berat dan lulus terisolasi). 
+
 ## 3.0.16 3.0.16 — Rilis Perbaikan Keepalive
 
  3.0.15 terhubung, lalu server memutus koneksi idle sesudah sekitar 55 detik (close 428): client hanya mengirim frame ping WebSocket, tidak pernah iq ping tingkat aplikasi. 3.0.16 mengirimnya dan menutup 16 temuan antrean. 

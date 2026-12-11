@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,19 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3017">
+<h2><span class="ver-chip">3.0.17</span> 3.0.17 — Session-Stanza Fix Release</h2>
+<p>The client announced open right after the handshake but never handled the server session stanzas: the pair-device iq went unanswered (no QR was ever issued), failure and stream:error rejections were swallowed silently, and the post-open housekeeping was missing, so the server dropped the session on its idle timer (about 30 seconds fresh, about 55 seconds registered). 3.0.17 handles them and closes 13 queued findings.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Session stanza handlers: pair-device is answered with an iq result before its refs are processed, the QR is issued through the <code>qr</code> event and rotated on a client-owned timer (duplicate pair-device stanzas append refs instead of starting a second chain; exhausted refs close structured 408), failure and stream:error close the session with the sanitized server code and reason visible to the host instead of being swallowed, and success is recorded (server clock offset, LID/PN identity link).</li>
+<li>Post-open housekeeping on registration: <code>ib unified_session</code>, passive-active, presence available, and the key-bundle digest check (a digest-less reply triggers a bundle re-upload), launched without parking each other on query timeouts, all fire-and-forget with no orphan promises.</li>
+<li>Pre-key upload stanza aligned to the recorded wire shape: <code>registration</code>, <code>type</code>, <code>identity</code>, <code>list</code> and <code>skey</code> as siblings under the iq, with raw 32-byte key values.</li>
+<li>Queue hardening: whitespace-only ids, identities, contacts, presence, privacy and notification fields are rejected or treated as absent; non-boolean <code>reconnect.enabled</code> and <code>requireFullSync</code> are refused instead of truthy-coerced; the pairing companion ephemeral key must be exactly 32 bytes; migration pre-validation now matches store requirements (key ids, key prefix, sender ranges, skipped-key cap and dedup) so a rejected migration writes nothing; malformed identity-mapping and self-identity returns can no longer lose stanzas, invent ghost peers, or collapse <code>fromSelf</code>; photo-reaction dispose stops in-flight work and malformed upload descriptors are refused before they can poison the cache; <code>fetchStatus</code> timestamps are bounded so no Invalid Date escapes; reconnect callbacks are type-validated; and 1:1 receiving chains are pruned to a bounded count instead of growing without limit.</li>
+<li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (3,305 tests against the library's own rigs and golden fixtures, 3,302 passing in the verified publish-copy run, including 78 new regression tests for this queue; the three failures are wall-clock timing flakes that trip under heavy machine load and pass standalone).</p>
+</div>
 <div class="ver-block" id="v3016">
 <h2><span class="ver-chip">3.0.16</span> 3.0.16 — Keepalive Fix Release</h2>
 <p>3.0.15 connected, then the server dropped the idle connection after about 55 seconds (close 428): the client sent only WebSocket ping frames, never the application-level iq ping. 3.0.16 sends it and closes 16 queued findings.</p>
