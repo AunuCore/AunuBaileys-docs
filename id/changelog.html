@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,18 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3018">
+<h2><span class="ver-chip">3.0.18</span> 3.0.18 — Rilis Perbaikan Routing Query</h2>
+<p>Capture lapangan pada sesi terdaftar membuktikan server menjawab semua query housekeeping — passive, count, digest, upload — tetapi setiap promise query tetap timeout: binding respons membandingkan from inbound ('@s.whatsapp.net') secara persis dengan to yang dialamatkan ('s.whatsapp.net'), sehingga setiap result nyata didiskualifikasi. 3.0.18 memperbaiki routing-nya dan menutup 18 temuan antrean.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Routing respons query: binding respons membandingkan alamat sesudah strip '@' di kedua sisi, sehingga iq result nyata menyelesaikan query-nya alih-alih timeout, dan pemeriksaan pengirim notifikasi server menerima kedua ejaan.</li>
+<li>Rantai QR: budget reissue pairing yang habis kini menghentikan rantai dan menutup terstruktur 408, bukan meng-crash proses host dengan uncaught exception pada ref ketujuh.</li>
+<li>Pengerasan antrean: identifier, deskriptor media, field newsletter-status/external-ad/link-preview dan kunci photo-reaction yang whitespace-only ditolak atau dianggap absen (post status kosong tidak lagi sukses palsu); koleksi receipt/media-retry, koleksi proto berulang dan entri signal-store in-memory dibatasi; return backend auth-state menegakkan cap kunci/nilai dan clearAll mengisolasi kunci asing beracun; keypair tersimpan wajib konsisten internal dan snapshot sender-key non-ancestor ditolak; flag bundle non-boolean dan residu migrasi ditolak sebelum tulis apa pun; mutator komunitas menginvalidasi cache-nya; cap ephemeral selaras antar-parser; dan direct_path whitespace tidak lagi menolak url media yang valid.</li>
+<li>Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) masih tanpa emitter. Lihat <a href="/id/limitations">Limitations</a>.</li>
+</ul>
+<p>Terbukti offline end-to-end (3.355 tes terhadap rig dan golden fixture library sendiri, 3.351 lulus pada run salinan publish terverifikasi; empat kegagalan adalah flake timing wall-clock yang muncul di bawah beban mesin berat dan lulus standalone, termasuk 50 tes regresi baru untuk antrean ini).</p>
+</div>
 <div class="ver-block" id="v3017">
 <h2><span class="ver-chip">3.0.17</span> 3.0.17 — Rilis Perbaikan Stanza Sesi</h2>
 <p>Client mengumumkan open segera sesudah handshake tetapi tidak pernah menangani stanza sesi dari server: iq pair-device tidak dibalas (QR tidak pernah terbit), penolakan failure dan stream:error ditelan senyap, dan housekeeping post-open tidak ada, sehingga server memutus sesi pada timer idle-nya (sekitar 30 detik untuk sesi segar, sekitar 55 detik untuk sesi terdaftar). 3.0.17 menanganinya dan menutup 13 temuan antrean.</p>

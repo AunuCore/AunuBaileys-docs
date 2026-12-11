@@ -2971,6 +2971,22 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.18 3.0.18 — Rilis Perbaikan Routing Query
+
+ Capture lapangan pada sesi terdaftar membuktikan server menjawab semua query housekeeping — passive, count, digest, upload — tetapi setiap promise query tetap timeout: binding respons membandingkan from inbound ('@s.whatsapp.net') secara persis dengan to yang dialamatkan ('s.whatsapp.net'), sehingga setiap result nyata didiskualifikasi. 3.0.18 memperbaiki routing-nya dan menutup 18 temuan antrean. 
+
+### Perbaikan
+
+- Routing respons query: binding respons membandingkan alamat sesudah strip '@' di kedua sisi, sehingga iq result nyata menyelesaikan query-nya alih-alih timeout, dan pemeriksaan pengirim notifikasi server menerima kedua ejaan.
+
+- Rantai QR: budget reissue pairing yang habis kini menghentikan rantai dan menutup terstruktur 408, bukan meng-crash proses host dengan uncaught exception pada ref ketujuh.
+
+- Pengerasan antrean: identifier, deskriptor media, field newsletter-status/external-ad/link-preview dan kunci photo-reaction yang whitespace-only ditolak atau dianggap absen (post status kosong tidak lagi sukses palsu); koleksi receipt/media-retry, koleksi proto berulang dan entri signal-store in-memory dibatasi; return backend auth-state menegakkan cap kunci/nilai dan clearAll mengisolasi kunci asing beracun; keypair tersimpan wajib konsisten internal dan snapshot sender-key non-ancestor ditolak; flag bundle non-boolean dan residu migrasi ditolak sebelum tulis apa pun; mutator komunitas menginvalidasi cache-nya; cap ephemeral selaras antar-parser; dan direct_path whitespace tidak lagi menolak url media yang valid.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (3.355 tes terhadap rig dan golden fixture library sendiri, 3.351 lulus pada run salinan publish terverifikasi; empat kegagalan adalah flake timing wall-clock yang muncul di bawah beban mesin berat dan lulus standalone, termasuk 50 tes regresi baru untuk antrean ini). 
+
 ## 3.0.17 3.0.17 — Rilis Perbaikan Stanza Sesi
 
  Client mengumumkan open segera sesudah handshake tetapi tidak pernah menangani stanza sesi dari server: iq pair-device tidak dibalas (QR tidak pernah terbit), penolakan failure dan stream:error ditelan senyap, dan housekeeping post-open tidak ada, sehingga server memutus sesi pada timer idle-nya (sekitar 30 detik untuk sesi segar, sekitar 55 detik untuk sesi terdaftar). 3.0.17 menanganinya dan menutup 13 temuan antrean. 

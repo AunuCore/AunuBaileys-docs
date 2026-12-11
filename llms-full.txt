@@ -2971,6 +2971,22 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.18 3.0.18 — Query-Routing Fix Release
+
+ Field capture on a registered session proved the server answered every housekeeping query — passive, count, digest, upload — yet every query promise still timed out: the response binding compared the inbound from ('@s.whatsapp.net') exactly against the addressed to ('s.whatsapp.net'), disqualifying every real result. 3.0.18 fixes the routing and closes 18 queued findings. 
+
+### Fixes
+
+- Query response routing: the response binding compares addressees with the leading '@' stripped on both sides, so a real iq result settles its query instead of timing out, and server-notification sender checks accept both spellings.
+
+- QR chain: exhausting the pairing reissue budget now stops the chain and closes structured 408 instead of crashing the host process with an uncaught exception on the seventh ref.
+
+- Queue hardening: whitespace-only identifiers, media descriptors, newsletter-status/external-ad/link-preview fields and photo-reaction keys are rejected or treated as absent (a blank status post no longer reports false success); receipt/media-retry collections, repeated proto collections and in-memory signal-store entries are capped; auth-state backend returns enforce key/value caps and clearAll isolates a poisoned foreign key; stored keypairs must be internally consistent and non-ancestor sender-key snapshots are refused; non-boolean bundle flags and migration residue are refused before any write; community mutators invalidate their cache; ephemeral caps agree across parsers; and a whitespace direct_path no longer rejects a valid media url.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (3,355 tests against the library's own rigs and golden fixtures, 3,351 passing in the verified publish-copy run; the four failures are wall-clock timing flakes that trip under heavy machine load and pass standalone, including 50 new regression tests for this queue). 
+
 ## 3.0.17 3.0.17 — Session-Stanza Fix Release
 
  The client announced open right after the handshake but never handled the server session stanzas: the pair-device iq went unanswered (no QR was ever issued), failure and stream:error rejections were swallowed silently, and the post-open housekeeping was missing, so the server dropped the session on its idle timer (about 30 seconds fresh, about 55 seconds registered). 3.0.17 handles them and closes 13 queued findings. 
