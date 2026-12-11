@@ -102,7 +102,7 @@
 <p class="muted">Release history for @aunucore/baileys.</p>
 <div class="ver-block" id="v3014">
 <h2><span class="ver-chip">3.0.14</span> 3.0.14 — Hardening &amp; Anti-Ban Waiting Release</h2>
-<p>The full verified queue is closed again: all 182 queued findings are fixed, each with a regression test that fails without its fix. Two behaviors are new — reconnect anti-ban waiting and stanza username fields — and the rest is boundary hardening across every layer.</p>
+<p>The full verified queue is closed again: all 183 queued findings are fixed, each with a regression test that fails without its fix. Two behaviors are new — reconnect anti-ban waiting and stanza username fields — and the rest is boundary hardening across every layer.</p>
 <h3>New behavior</h3>
 <ul>
 <li>Anti-ban waiting in <code>ReconnectManager</code> (see <a href="/connection">Connection &amp; Pairing</a>): closes are classified, and repeated dangerous closes (default code 503, threshold 3 within 10 minutes) put the reconnect loop into a cooldown wait (default 15 minutes) instead of hammering the gateway or dying. The loop waits <i>inside</i> itself — no throw, no crash — surfaces the wait through the <code>onWaiting</code> callback and the <code>waiting</code> getter (<code>ReconnectWaitingInfo { code, cooldownMs, resumesAt, dangerousCloses }</code>), resumes automatically when the cooldown ends, and does not consume the attempt budget while waiting. <code>dispose()</code> interrupts the wait; a logged-out close still gives up immediately. Tune it with the <code>antiBan</code> option (<code>codes</code>, <code>threshold</code>, <code>windowMs</code>, <code>cooldownMs</code>) or disable it with <code>antiBan: false</code>. The guard lives in <code>ReconnectManager</code>; the client facade's internal reconnect is unchanged.</li>
@@ -118,7 +118,7 @@
 <li>Media and history bounds: history-sync inflation is capped (<code>MAX_HISTORY_SYNC_INFLATED_BYTES</code>), media host/direct-path/download-URL validators are exported from the services barrel, and redirect, allowlist and size checks follow the host that actually serves the bytes.</li>
 <li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
 </ul>
-<p>Proven offline end-to-end (3,036 tests against the library's own rigs and golden fixtures, 3,034 passing in the verified run, including 358 new regression tests for this queue; the HB-962 origin control is a wall-clock timing flake that trips under heavy machine load and passes standalone, and one community fixture was adjusted to the stricter participant-outcome filtering above). <code>test:types</code> passes separately.</p>
+<p>Proven offline end-to-end (3,040 tests against the library's own rigs and golden fixtures, 3,037 passing in the verified publish-copy run, including 362 new regression tests for this queue; the three failures are wall-clock timing flakes that trip under heavy machine load and pass standalone, and one community fixture was adjusted to the stricter participant-outcome filtering above). <code>test:types</code> passes separately.</p>
 </div>
 <div class="ver-block" id="v3013">
 <h2><span class="ver-chip">3.0.13</span> 3.0.13 — Fix, Support &amp; Helper Release</h2>

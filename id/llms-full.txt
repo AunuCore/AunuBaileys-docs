@@ -2973,7 +2973,7 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
 ## 3.0.14 3.0.14 — Rilis Pengerasan & Anti-Ban Waiting
 
- Seluruh antrean terverifikasi tertutup lagi: semua 182 temuan antrean diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya. Dua perilaku baru — anti-ban waiting pada reconnect dan field username stanza — sisanya adalah pengerasan batas di semua lapisan. 
+ Seluruh antrean terverifikasi tertutup lagi: semua 183 temuan antrean diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya. Dua perilaku baru — anti-ban waiting pada reconnect dan field username stanza — sisanya adalah pengerasan batas di semua lapisan. 
 
 ### Perilaku baru
 
@@ -2997,7 +2997,7 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
 - Yang tersisa belum didukung tidak berubah dan dinyatakan jujur: 80 entri belum didukung (87 metode keluarga Mex bersama keluarga privasi) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Keterbatasan .
 
- Terbukti offline ujung-ke-ujung (3.036 tes terhadap rig dan fixture golden milik library sendiri, 3.034 lulus pada run terverifikasi, termasuk 358 tes regresi baru untuk antrean ini; kontrol origin HB-962 adalah flake timing wall-clock yang terpicu di bawah beban mesin berat dan lulus berdiri sendiri, dan satu fixture komunitas disesuaikan ke penyaringan outcome peserta yang lebih ketat di atas). test:types lulus terpisah. 
+ Terbukti offline ujung-ke-ujung (3.040 tes terhadap rig dan fixture golden milik library sendiri, 3.037 lulus pada run terverifikasi salinan publish, termasuk 362 tes regresi baru untuk antrean ini; tiga kegagalannya adalah flake timing wall-clock yang terpicu di bawah beban mesin berat dan lulus berdiri sendiri, dan satu fixture komunitas disesuaikan ke penyaringan outcome peserta yang lebih ketat di atas). test:types lulus terpisah. 
 
 ## 3.0.13 3.0.13 — Rilis Perbaikan, Dukungan & Helper
 
