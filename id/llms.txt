@@ -44,7 +44,7 @@
 - [Keterbatasan & Utang Teknis](https://docsjs.aunucore.eu.cc/id/limitations): Apa yang belum dilakukan @aunucore/baileys v3: shape yang terbukti offline vs belum terverifikasi di wire, utang yang terdokumentasi, dan satu verifikasi yang hanya dapat diselesaikan oleh pairing live.
 - [Pemecahan Masalah](https://docsjs.aunucore.eu.cc/id/troubleshooting): Peta gejala-ke-penyebab untuk @aunucore/baileys v3: kode error yang harus diperiksa pertama kali, arti setiap pola, dan alur kerja BlackBox untuk insiden produksi.
 - [Uji Lapangan Live](https://docsjs.aunucore.eu.cc/id/field-test): Percobaan koneksi nyata pertama @aunucore/baileys v3 (9 Desember 2026): apa yang diuji, apa yang terjadi live, akar masalahnya (HB-962), perbaikannya, dan apa yang masih harus dibuktikan terhadap layanan produksi.
-- [Catatan Perubahan](https://docsjs.aunucore.eu.cc/id/changelog): Catatan rilis untuk @aunucore/baileys: 3.0.14 — rilis pengerasan & anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan & helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah.
+- [Catatan Perubahan](https://docsjs.aunucore.eu.cc/id/changelog): Catatan rilis untuk @aunucore/baileys: 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan & anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan & helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah.
 
 ## Full text
 

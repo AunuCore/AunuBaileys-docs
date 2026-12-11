@@ -2971,6 +2971,22 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.15 3.0.15 — Handshake Fix Release
+
+ 3.0.14 could not complete the live handshake — the server closed the socket (code 1006) during the handshake. Three wire transcription errors, all in the handshake path, were invisible to the offline rig because both sides shared the same wrong transcription. 3.0.15 fixes the handshake and closes 36 queued findings. 
+
+### Fixes
+
+- Handshake wire format corrected: HandshakeMessage outer fields now use the wire numbering ( clientHello / serverHello / clientFinish ), CertificateDetails is decoded with the real wire layout ( serial , issuerSerial , key , notBefore , notAfter ), and certificate chain signatures are verified as XEdDSA (Curve25519 keys), not plain Ed25519. Verified live: a fresh client now passes the handshake and reaches the pairing (awaiting-scan) state.
+
+- Anti-ban waiting now respects the reconnect attempt budget — give-up fires instead of cooldown-retrying forever. Pre-key count parsing is strict decimal, and the frame reassembler releases its buffer on dispose.
+
+- Boundary hardening across the queue: whitespace-only identities, ids, participants, subjects, invite codes, media locators/auth and credentials are rejected at every boundary (send, receive, receipts, groups, communities, stickers, media, migration, creds, status store); group ids must carry exactly one @ with the g.us domain; backend store returns are identity-checked and deduplicated; migration pre-validation matches store requirements, so a rejected migration writes nothing; signal store save boundaries enforce id ranges and the public-key prefix; empty session records are corrupt-session ; peer session info validates the registration id and base key; media clock non-finite readings fall back to the wall clock; wire timestamps are range-bounded; and dispose/generation residue is closed across the send, receive and store paths.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (3,122 tests against the library's own rigs and golden fixtures, 3,120 passing in the verified publish-copy run, including 73 new regression tests for this queue; the two failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). test:types passes separately. 
+
 ## 3.0.14 3.0.14 — Hardening & Anti-Ban Waiting Release
 
  The full verified queue is closed again: all 197 queued findings are fixed, each with a regression test that fails without its fix. Two behaviors are new — reconnect anti-ban waiting and stanza username fields — and the rest is boundary hardening across every layer. 

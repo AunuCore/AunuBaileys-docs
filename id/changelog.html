@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,18 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3015">
+<h2><span class="ver-chip">3.0.15</span> 3.0.15 — Rilis Perbaikan Handshake</h2>
+<p>3.0.14 tidak bisa menyelesaikan handshake live — server menutup socket (kode 1006) di tengah handshake. Tiga kesalahan transkripsi wire, semuanya di jalur handshake, tidak terlihat oleh rig offline karena kedua sisi berbagi transkripsi salah yang sama. 3.0.15 memperbaiki handshake dan menutup 36 temuan antrean.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Format wire handshake dikoreksi: field luar <code>HandshakeMessage</code> kini memakai penomoran wire (<code>clientHello</code> / <code>serverHello</code> / <code>clientFinish</code>), <code>CertificateDetails</code> didekode dengan layout wire sebenarnya (<code>serial</code>, <code>issuerSerial</code>, <code>key</code>, <code>notBefore</code>, <code>notAfter</code>), dan tanda tangan rantai sertifikat diverifikasi sebagai XEdDSA (kunci Curve25519), bukan Ed25519 polos. Terverifikasi live: client segar kini lolos handshake dan mencapai status pairing (menunggu scan).</li>
+<li>Anti-ban waiting kini menghormati anggaran upaya reconnect — give-up terpicu alih-alih retry cooldown selamanya. Parsing jumlah pre-key ketat desimal, dan frame reassembler melepas buffer-nya saat dispose.</li>
+<li>Pengerasan batas di seluruh antrean: identitas, id, participant, subject, kode undangan, locator/auth media dan kredensial whitespace-only ditolak di setiap batas (kirim, terima, receipt, grup, komunitas, stiker, media, migrasi, creds, status store); id grup wajib membawa tepat satu <code>@</code> dengan domain <code>g.us</code>; return backend store dicek identitasnya dan dideduplikasi; pra-validasi migrasi cocok dengan syarat store, sehingga migrasi yang ditolak tidak menulis apa pun; batas save signal store menegakkan rentang id dan prefiks public key; record sesi kosong adalah <code>corrupt-session</code>; info sesi peer memvalidasi registration id dan base key; bacaan jam media tak-hingga fallback ke wall clock; timestamp wire dibatasi rentang; dan residu dispose/generasi ditutup di jalur kirim, terima, dan store.</li>
+<li>Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) masih tanpa emitter. Lihat <a href="/id/limitations">Limitations</a>.</li>
+</ul>
+<p>Terbukti offline end-to-end (3.122 tes terhadap rig dan fixture golden library sendiri, 3.120 lulus pada run salinan publish terverifikasi, termasuk 73 tes regresi baru untuk antrean ini; dua kegagalan adalah flake timing wall-clock yang muncul di bawah beban mesin berat dan lulus terisolasi). <code>test:types</code> lulus terpisah.</p>
+</div>
 <div class="ver-block" id="v3014">
 <h2><span class="ver-chip">3.0.14</span> 3.0.14 — Rilis Pengerasan &amp; Anti-Ban Waiting</h2>
 <p>Seluruh antrean terverifikasi tertutup lagi: semua 197 temuan antrean diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya. Dua perilaku baru — anti-ban waiting pada reconnect dan field username stanza — sisanya adalah pengerasan batas di semua lapisan.</p>

@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,18 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3015">
+<h2><span class="ver-chip">3.0.15</span> 3.0.15 — Handshake Fix Release</h2>
+<p>3.0.14 could not complete the live handshake — the server closed the socket (code 1006) during the handshake. Three wire transcription errors, all in the handshake path, were invisible to the offline rig because both sides shared the same wrong transcription. 3.0.15 fixes the handshake and closes 36 queued findings.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Handshake wire format corrected: <code>HandshakeMessage</code> outer fields now use the wire numbering (<code>clientHello</code> / <code>serverHello</code> / <code>clientFinish</code>), <code>CertificateDetails</code> is decoded with the real wire layout (<code>serial</code>, <code>issuerSerial</code>, <code>key</code>, <code>notBefore</code>, <code>notAfter</code>), and certificate chain signatures are verified as XEdDSA (Curve25519 keys), not plain Ed25519. Verified live: a fresh client now passes the handshake and reaches the pairing (awaiting-scan) state.</li>
+<li>Anti-ban waiting now respects the reconnect attempt budget — give-up fires instead of cooldown-retrying forever. Pre-key count parsing is strict decimal, and the frame reassembler releases its buffer on dispose.</li>
+<li>Boundary hardening across the queue: whitespace-only identities, ids, participants, subjects, invite codes, media locators/auth and credentials are rejected at every boundary (send, receive, receipts, groups, communities, stickers, media, migration, creds, status store); group ids must carry exactly one <code>@</code> with the <code>g.us</code> domain; backend store returns are identity-checked and deduplicated; migration pre-validation matches store requirements, so a rejected migration writes nothing; signal store save boundaries enforce id ranges and the public-key prefix; empty session records are <code>corrupt-session</code>; peer session info validates the registration id and base key; media clock non-finite readings fall back to the wall clock; wire timestamps are range-bounded; and dispose/generation residue is closed across the send, receive and store paths.</li>
+<li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (3,122 tests against the library's own rigs and golden fixtures, 3,120 passing in the verified publish-copy run, including 73 new regression tests for this queue; the two failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). <code>test:types</code> passes separately.</p>
+</div>
 <div class="ver-block" id="v3014">
 <h2><span class="ver-chip">3.0.14</span> 3.0.14 — Hardening &amp; Anti-Ban Waiting Release</h2>
 <p>The full verified queue is closed again: all 197 queued findings are fixed, each with a regression test that fails without its fix. Two behaviors are new — reconnect anti-ban waiting and stanza username fields — and the rest is boundary hardening across every layer.</p>
