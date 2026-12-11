@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,18 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3016">
+<h2><span class="ver-chip">3.0.16</span> 3.0.16 — Keepalive Fix Release</h2>
+<p>3.0.15 connected, then the server dropped the idle connection after about 55 seconds (close 428): the client sent only WebSocket ping frames, never the application-level iq ping. 3.0.16 sends it and closes 16 queued findings.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Keepalive iq ping (<code>xmlns="w:p"</code>) every <code>keepAliveIntervalMs</code> (default 25 s) on every transport path — built-in or host-supplied factory — from session open until close/dispose, never doubled across reconnects. A peer silent beyond the interval plus 5 s closes as connection-lost through the normal recovery path, and the passive-active iq is sent after registration.</li>
+<li>Whitespace-only identities, ids, labels, codes, urls, tags, challenges, newsletter/star/vote targets, native-flow and rich-message fields, scheduled ids and retry/ack fields are rejected or treated as absent at every boundary; <code>optCount</code>/<code>reqCount</code> enforce the safe-integer bound; <code>classifyNodeError</code> trims before comparing 429.</li>
+<li>Snapshot discipline across the queue: mentions, <code>messageSecret</code>, location/card/carousel content, transport and reconnect options, and legacy context objects are snapshotted at validation, so a getter or later mutation cannot smuggle an unvalidated value through. Dispose residue is closed across receive, edit, retry and reset paths; <code>messageParamsJson</code> accepts the Record shape its type promises, stringified through the same gate as relay with the 64 KB cap kept; and far-future pairing windows are rejected by both stores instead of poisoning the monotonic guard.</li>
+<li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (3,227 tests against the library's own rigs and golden fixtures, 3,225 passing in the verified publish-copy run, including 54 new regression tests for this queue; the two failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). <code>test:types</code> passes separately.</p>
+</div>
 <div class="ver-block" id="v3015">
 <h2><span class="ver-chip">3.0.15</span> 3.0.15 — Handshake Fix Release</h2>
 <p>3.0.14 could not complete the live handshake — the server closed the socket (code 1006) during the handshake. Three wire transcription errors, all in the handshake path, were invisible to the offline rig because both sides shared the same wrong transcription. 3.0.15 fixes the handshake and closes 36 queued findings.</p>

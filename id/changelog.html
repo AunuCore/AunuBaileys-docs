@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,18 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3016">
+<h2><span class="ver-chip">3.0.16</span> 3.0.16 — Rilis Perbaikan Keepalive</h2>
+<p>3.0.15 terhubung, lalu server memutus koneksi idle sesudah sekitar 55 detik (close 428): client hanya mengirim frame ping WebSocket, tidak pernah iq ping tingkat aplikasi. 3.0.16 mengirimnya dan menutup 16 temuan antrean.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Iq ping keepalive (<code>xmlns="w:p"</code>) tiap <code>keepAliveIntervalMs</code> (default 25 dtk) di semua jalur transport — factory bawaan maupun buatan host — sejak sesi terbuka sampai close/dispose, tidak pernah dobel melintasi reconnect. Peer yang senyap melewati interval + 5 dtk ditutup sebagai connection-lost lewat jalur pemulihan normal, dan iq passive-active dikirim sesudah registrasi.</li>
+<li>Identitas, id, label, kode, url, tag, challenge, target newsletter/star/vote, field native-flow dan rich-message, id terjadwal serta field retry/ack yang whitespace-only ditolak atau diperlakukan absen di setiap batas; <code>optCount</code>/<code>reqCount</code> menegakkan batas safe-integer; <code>classifyNodeError</code> men-trim sebelum membandingkan 429.</li>
+<li>Disiplin snapshot di seluruh antrean: mentions, <code>messageSecret</code>, konten location/card/carousel, opsi transport dan reconnect, serta objek konteks legacy di-snapshot saat validasi, sehingga getter atau mutasi belakangan tidak bisa menyelundupkan nilai tak tervalidasi. Residu dispose ditutup di jalur terima, edit, retry, dan reset; <code>messageParamsJson</code> menerima bentuk Record yang dijanjikan tipenya, di-stringify lewat gate yang sama dengan relay dengan cap 64 KB tetap; dan pairing window masa depan jauh ditolak kedua store alih-alih meracuni guard monotonik.</li>
+<li>Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) masih tanpa emitter. Lihat <a href="/id/limitations">Limitations</a>.</li>
+</ul>
+<p>Terbukti offline end-to-end (3.227 tes terhadap rig dan fixture golden library sendiri, 3.225 lulus pada run salinan publish terverifikasi, termasuk 54 tes regresi baru untuk antrean ini; dua kegagalan adalah flake timing wall-clock yang muncul di bawah beban mesin berat dan lulus terisolasi). <code>test:types</code> lulus terpisah.</p>
+</div>
 <div class="ver-block" id="v3015">
 <h2><span class="ver-chip">3.0.15</span> 3.0.15 — Rilis Perbaikan Handshake</h2>
 <p>3.0.14 tidak bisa menyelesaikan handshake live — server menutup socket (kode 1006) di tengah handshake. Tiga kesalahan transkripsi wire, semuanya di jalur handshake, tidak terlihat oleh rig offline karena kedua sisi berbagi transkripsi salah yang sama. 3.0.15 memperbaiki handshake dan menutup 36 temuan antrean.</p>

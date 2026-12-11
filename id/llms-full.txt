@@ -2971,6 +2971,22 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.16 3.0.16 — Rilis Perbaikan Keepalive
+
+ 3.0.15 terhubung, lalu server memutus koneksi idle sesudah sekitar 55 detik (close 428): client hanya mengirim frame ping WebSocket, tidak pernah iq ping tingkat aplikasi. 3.0.16 mengirimnya dan menutup 16 temuan antrean. 
+
+### Perbaikan
+
+- Iq ping keepalive ( xmlns="w:p" ) tiap keepAliveIntervalMs (default 25 dtk) di semua jalur transport — factory bawaan maupun buatan host — sejak sesi terbuka sampai close/dispose, tidak pernah dobel melintasi reconnect. Peer yang senyap melewati interval + 5 dtk ditutup sebagai connection-lost lewat jalur pemulihan normal, dan iq passive-active dikirim sesudah registrasi.
+
+- Identitas, id, label, kode, url, tag, challenge, target newsletter/star/vote, field native-flow dan rich-message, id terjadwal serta field retry/ack yang whitespace-only ditolak atau diperlakukan absen di setiap batas; optCount / reqCount menegakkan batas safe-integer; classifyNodeError men-trim sebelum membandingkan 429.
+
+- Disiplin snapshot di seluruh antrean: mentions, messageSecret , konten location/card/carousel, opsi transport dan reconnect, serta objek konteks legacy di-snapshot saat validasi, sehingga getter atau mutasi belakangan tidak bisa menyelundupkan nilai tak tervalidasi. Residu dispose ditutup di jalur terima, edit, retry, dan reset; messageParamsJson menerima bentuk Record yang dijanjikan tipenya, di-stringify lewat gate yang sama dengan relay dengan cap 64 KB tetap; dan pairing window masa depan jauh ditolak kedua store alih-alih meracuni guard monotonik.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (3.227 tes terhadap rig dan fixture golden library sendiri, 3.225 lulus pada run salinan publish terverifikasi, termasuk 54 tes regresi baru untuk antrean ini; dua kegagalan adalah flake timing wall-clock yang muncul di bawah beban mesin berat dan lulus terisolasi). test:types lulus terpisah. 
+
 ## 3.0.15 3.0.15 — Rilis Perbaikan Handshake
 
  3.0.14 tidak bisa menyelesaikan handshake live — server menutup socket (kode 1006) di tengah handshake. Tiga kesalahan transkripsi wire, semuanya di jalur handshake, tidak terlihat oleh rig offline karena kedua sisi berbagi transkripsi salah yang sama. 3.0.15 memperbaiki handshake dan menutup 36 temuan antrean. 

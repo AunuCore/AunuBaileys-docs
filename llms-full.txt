@@ -2971,6 +2971,22 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.16 3.0.16 — Keepalive Fix Release
+
+ 3.0.15 connected, then the server dropped the idle connection after about 55 seconds (close 428): the client sent only WebSocket ping frames, never the application-level iq ping. 3.0.16 sends it and closes 16 queued findings. 
+
+### Fixes
+
+- Keepalive iq ping ( xmlns="w:p" ) every keepAliveIntervalMs (default 25 s) on every transport path — built-in or host-supplied factory — from session open until close/dispose, never doubled across reconnects. A peer silent beyond the interval plus 5 s closes as connection-lost through the normal recovery path, and the passive-active iq is sent after registration.
+
+- Whitespace-only identities, ids, labels, codes, urls, tags, challenges, newsletter/star/vote targets, native-flow and rich-message fields, scheduled ids and retry/ack fields are rejected or treated as absent at every boundary; optCount / reqCount enforce the safe-integer bound; classifyNodeError trims before comparing 429.
+
+- Snapshot discipline across the queue: mentions, messageSecret , location/card/carousel content, transport and reconnect options, and legacy context objects are snapshotted at validation, so a getter or later mutation cannot smuggle an unvalidated value through. Dispose residue is closed across receive, edit, retry and reset paths; messageParamsJson accepts the Record shape its type promises, stringified through the same gate as relay with the 64 KB cap kept; and far-future pairing windows are rejected by both stores instead of poisoning the monotonic guard.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (3,227 tests against the library's own rigs and golden fixtures, 3,225 passing in the verified publish-copy run, including 54 new regression tests for this queue; the two failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). test:types passes separately. 
+
 ## 3.0.15 3.0.15 — Handshake Fix Release
 
  3.0.14 could not complete the live handshake — the server closed the socket (code 1006) during the handshake. Three wire transcription errors, all in the handshake path, were invisible to the offline rig because both sides shared the same wrong transcription. 3.0.15 fixes the handshake and closes 36 queued findings. 
