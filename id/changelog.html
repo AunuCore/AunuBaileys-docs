@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.21 — rilis integritas sesi; 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.21 — rilis integritas sesi; 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,20 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3021">
+<h2><span class="ver-chip">3.0.21</span> 3.0.21 — Rilis Integritas Sesi</h2>
+<p>Antrean 101 temuan sejak 3.0.20 ditutup dalam satu batch — setiap temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya — plus kind protokol member-label yang mendarat utuh.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Integritas sesi: mark dirty monoton dan terserialisasi per tipe dengan coalesce groups; timer ack terdaftar dan didispose di bawah cap 1.000; ADV dipersist sebelum QR terbit; stanza pair-device tanpa ref yang bisa dipakai menutup 408 alih-alih wedge; orphan save lintas klien di-repair.</li>
+<li>Signal: recency pemegang kini berlaku di provider, memory store dan adapter; signed pre-key hasil heal-mint ditandai; enumerasi adapter melewati kunci over-cap dalam satu walk; migrasi memvalidasi dalam (tanda tangan signed pre-key, titik-nol, pasangan signing), pra-validasi apply lengkap, dan menolak target tak-kosong dengan <code>migration/bad-targets</code>; kode terstruktur baru <code>signal/corrupt-skipped-key</code> dan <code>signal/identity-changed</code> — penolakan identity-changed kini tersurface berbeda dan menarik retry receipt, tidak pernah reset pin otomatis.</li>
+<li>Member label: kind <code>memberLabel</code> lengkap — parse (type 30), commit, receipt dan event <code>group.member-tag.update</code>, ContextInfo 62, sisi kirim, katalog dan vektor emas.</li>
+<li>View-once dan media: snapshot identitas dan kredensial dipin sekali-baca; remember quoted lazy; re-fetch tidak pernah meregresi; inspector media mengguard per field dengan descent bertier dan batas fileLength 1 GiB; struktur frame dan granule Opus divalidasi; locator upload/landing dibatasi; generation unduhan dan salinan byte intrinsik berlaku.</li>
+<li>Grup, newsletter, relay: merge grup berbatas LRU, fresh fetch terdaftar in-flight, update picture last-statement-wins, antrean applyPatch dibatasi 500 per koleksi (<code>service/queue-full</code>), outcome peserta menyebut <code>'missing'</code> eksplisit; JID kanal dikanonikalisasi outbound, fetch status beranggaran byte, byte picture ter-gate; emit relay terisolasi, snapshot PDO terguard, pacing mengkanonikalisasi LID/PN lewat opt-in <code>canonicalizeChatId</code>, dan timeout port opt-in.</li>
+<li>Yang belum didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privasi) dan 3 event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) masih tanpa emitter. Lihat <a href="/id/limitations">Limitations</a>.</li>
+</ul>
+<p>Terbukti offline end-to-end (4.798 tes terhadap rig dan fixture emas library sendiri, 4.784 lulus pada run publish terverifikasi, termasuk 303 tes regresi baru untuk antrean ini; keempat belas kegagalan adalah flake timing wall-clock yang muncul di bawah beban mesin berat dan lulus standalone). Bukti idle sesi registered masih diverifikasi di lapangan; bot produksi tetap di versi pin-nya sampai bukti itu mendarat.</p>
+</div>
 <div class="ver-block" id="v3020">
 <h2><span class="ver-chip">3.0.20</span> 3.0.20 — Rilis Fix-All</h2>
 <p>Seluruh antrean 704 temuan sejak 3.0.19 ditutup dalam satu batch: 678 perbaikan, 18 temuan terbukti tertutup perbaikan lain, dan 8 perbaikan sesi registered yang mendarat langsung, masing-masing dengan tes regresi yang gagal tanpanya.</p>

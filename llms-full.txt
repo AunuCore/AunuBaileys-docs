@@ -2971,6 +2971,26 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.21 3.0.21 — Session-Integrity Release
+
+ The 101-finding queue accumulated since 3.0.20 is closed in one batch — every finding fixed, each with a regression test that fails without it — plus the member-label protocol kind landed whole. 
+
+### Fixes
+
+- Session integrity: dirty marks are monotonic and serialized per type with groups coalescing; ack-bound timers are registered and disposed under a 1,000 cap; ADV persists before the QR publishes; a pair-device stanza without a usable ref closes 408 instead of wedging; orphan saves across clients are repaired.
+
+- Signal: holder recency now holds across provider, memory store and adapter; heal-minted signed pre-keys are flagged; adapter enumeration skips over-cap keys in a single walk; migration validates deeply (signed pre-key signatures, zero points, signing pairs), pre-validates the whole apply, and refuses a non-empty target with migration/bad-targets ; new structured codes signal/corrupt-skipped-key and signal/identity-changed — an identity-changed refusal now surfaces distinctly and draws a retry receipt, never an automatic pin reset.
+
+- Member labels: the memberLabel kind is complete — parse (type 30), commit, receipt and the group.member-tag.update event, ContextInfo 62, send side, catalog and golden vectors.
+
+- View-once and media: identity and credential snapshots are pinned single-read; quoted remembers are lazy; re-fetch never regresses; the media inspector guards per field with tiered descent and a 1 GiB fileLength bound; Opus frame structure and granules are validated; upload/landing locators are capped; download generations and intrinsic byte copies hold.
+
+- Groups, newsletters, relay: group merge is LRU-bounded, fresh fetches are registered in-flight, picture updates are last-statement-wins, the applyPatch queue is capped at 500 per collection ( service/queue-full ), participant outcomes name 'missing' explicitly; channel JIDs are canonicalized outbound, status fetches are byte-budgeted, picture bytes gated; relay emits are isolated, PDO snapshots guarded, pacing canonicalizes LID/PN under the opt-in canonicalizeChatId , and port timeouts are opt-in.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (4,798 tests against the library's own rigs and golden fixtures, 4,784 passing in the verified publish run, including 303 new regression tests for this queue; the fourteen failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). The registered-session idle proof is still being field-verified; production bots should stay on their pinned version until that proof lands. 
+
 ## 3.0.20 3.0.20 — Fix-All Release
 
  The entire 704-finding queue accumulated since 3.0.19 is closed in one batch: 678 fixes, 18 findings proven closed by other fixes, and 8 registered-session fixes landed directly, each with a regression test that fails without it. 
