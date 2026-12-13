@@ -2971,6 +2971,24 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.22 3.0.22 — Registered-Session Release
+
+ The 105-finding queue accumulated since 3.0.21 is closed in one batch — every finding fixed, each with a regression test that fails without it — and the registered-session initial-sync chain is completed: the login payload is aligned field-by-field with the recorded healthy flow, and the client now performs the post-login duties the server expects from a full-history companion. 
+
+### Fixes
+
+- Login payload alignment: webSubPlatform announces WIN_HYBRID (3) under the new syncFullHistory option (default true), deviceProps.requireFullSync follows it, the country code is omitted unless configured, pushName comes only from the explicit option, and identity/signed-pre-key fields are normalized to raw 32 bytes (a 33-byte 0x05-prefixed provider key was previously copied verbatim). Housekeeping launches in the recorded order (props, blocklist, privacy, count, passive, presence, digest), and server-bound iq addresses the server with the dictionary token form, byte-identical to the recorded healthy ping frame.
+
+- Initial-sync chain: history-sync chunks draw a hist_sync receipt once committed; appStateSyncKeyShare messages are parsed and their keys persisted (bounded, validated); app-state collections are resynced over w:sync:app:state — snapshot and patch MACs verified, mutations folded, state adopted atomically per entry — triggered on registration, after the offline drain, on key share and on history commit; the account_sync dirty-clean is sent only after a successful resync when keys are available. Success attributes are recorded ( abprops seeds the prop hash, companion_enc_static is persisted opaquely), presence is announced unconditionally and re-sent when the name arrives, and ib stanzas arriving before open are queued and replayed instead of dropped.
+
+- Session resilience: terminal server verdicts (401/403/411/440) drive the session to failed at once instead of burning five futile reconnect cycles; dirty account_sync marks coalesce (at most one queued clean per type, same-mark window); ack settle deadlines survive past the 1,000-timer cap through one shared overflow timer (1,001 acks verified exactly).
+
+- Signal, store, media, groups: sender-key and session integrity hardened across provider, memory store and adapter (holder recency, consistent keypairs, migration pre-validation); media inspection, upload bounds ( maxUploadBytes option) and container validation tightened; group/community participant outcomes, picture updates and cache invalidation corrected; identifier, getter/shadow and collection-bound hardening extended across send, receive, socket and store paths.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (5,021 tests against the library's own rigs and golden fixtures, all passing in the verified publish run, including 225 new regression tests for this queue; seven wall-clock timing flakes under heavy machine load pass standalone). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands. 
+
 ## 3.0.21 3.0.21 — Session-Integrity Release
 
  The 101-finding queue accumulated since 3.0.20 is closed in one batch — every finding fixed, each with a regression test that fails without it — plus the member-label protocol kind landed whole. 

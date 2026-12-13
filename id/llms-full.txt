@@ -2971,6 +2971,24 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.22 3.0.22 — Rilis Sesi Registered
+
+ Antrean 105 temuan yang terakumulasi sejak 3.0.21 ditutup dalam satu batch — setiap temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya — dan rantai initial-sync sesi registered dilengkapi: payload login diselaraskan field demi field dengan alur sehat yang tercatat, dan klien kini menjalankan kewajiban pasca-login yang diharapkan server dari companion full-history. 
+
+### Perbaikan
+
+- Penyelarasan payload login: webSubPlatform mengumumkan WIN_HYBRID (3) di bawah opsi baru syncFullHistory (default true), deviceProps.requireFullSync mengikutinya, kode negara dihilangkan kecuali dikonfigurasi, pushName hanya dari opsi eksplisit, dan field identity/signed-pre-key dinormalisasi ke 32 byte raw (kunci provider 33 byte berprefix 0x05 sebelumnya disalin verbatim). Housekeeping diluncurkan dalam urutan tercatat (props, blocklist, privacy, count, passive, presence, digest), dan iq ke server mengalamatkan server dengan bentuk token kamus, byte-identik dengan frame ping sehat yang tercatat.
+
+- Rantai initial-sync: chunk history-sync menarik receipt hist_sync sesudah tercommit; pesan appStateSyncKeyShare di-parse dan kuncinya terpersist (berbatas, tervalidasi); koleksi app-state di-resync lewat w:sync:app:state — MAC snapshot dan patch diverifikasi, mutasi dilipat, state diadopsi atomik per entry — terpicu saat registrasi, sesudah drain offline, saat key share, dan saat history commit; clean dirty account_sync dikirim hanya sesudah resync sukses bila kunci tersedia. Attrs success dicatat ( abprops mengisi hash prop, companion_enc_static terpersist opak), presence diumumkan tanpa syarat dan dikirim ulang saat nama tiba, dan stanza ib yang tiba sebelum open diantrekan dan diputar ulang alih-alih dibuang.
+
+- Ketahanan sesi: vonis server terminal (401/403/411/440) mendorong sesi ke failed seketika alih-alih membakar lima siklus reconnect sia-sia; mark dirty account_sync ber-coalesce (maksimal satu clean antre per tipe, jendela mark-sama); deadline settle ack bertahan melewati cap 1.000 timer lewat satu timer overflow bersama (1.001 ack terverifikasi persis).
+
+- Signal, store, media, grup: integritas sender-key dan sesi diperkeras di provider, memory store, dan adapter (recency holder, keypair konsisten, pra-validasi migrasi); inspeksi media, batas upload (opsi maxUploadBytes ), dan validasi kontainer diperketat; outcome peserta grup/komunitas, update gambar, dan invalidasi cache diperbaiki; pengerasan identifier, getter/shadow, dan batas koleksi diperluas ke jalur kirim, terima, socket, dan store.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex beserta keluarga privacy) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (5.021 tes terhadap rig dan fixture emas library sendiri, semuanya lulus pada run publish terverifikasi, termasuk 225 tes regresi baru untuk antrean ini; tujuh flake timing wall-clock di bawah beban mesin berat lulus standalone). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap pada versi pin mereka sampai bukti itu mendarat. 
+
 ## 3.0.21 3.0.21 — Rilis Integritas Sesi
 
  Antrean 101 temuan sejak 3.0.20 ditutup dalam satu batch — setiap temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya — plus kind protokol member-label yang mendarat utuh. 
