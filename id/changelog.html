@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,20 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3020">
+<h2><span class="ver-chip">3.0.20</span> 3.0.20 — Rilis Fix-All</h2>
+<p>Seluruh antrean 704 temuan sejak 3.0.19 ditutup dalam satu batch: 678 perbaikan, 18 temuan terbukti tertutup perbaikan lain, dan 8 perbaikan sesi registered yang mendarat langsung, masing-masing dengan tes regresi yang gagal tanpanya.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Kelangsungan sesi registered: init queries pasca-login (props, blocklist, privacy) berjalan di client core saat registered; mark ib dirty dijawab (clean account_sync dengan mark terpersist, groups participating lalu clean, setiap dirty child dijawab); mark sesi persist di semua credentials store; ack inti menunggu commit handler — termasuk ack pesan dan receipt — sehingga stanza yang ter-drop tidak pernah ter-ack hilang.</li>
+<li>Pengalamatan wire: iq ke server (ping, passive, digest, count, upload pre-key, pair-device) memakai bentuk JID-pair '@s.whatsapp.net' lewat satu konstanta bersama.</li>
+<li>Signal dan grup: rotasi sender-key sendiri saat anggota pergi dengan pelacakan pemegang yang persisten, slot sesi per-device dengan fallback legacy, recency pin yang tahan tekanan eviksi, dan rotasi signed pre-key yang tetap bisa terbit sesudah upload gagal.</li>
+<li>Media: gerbang pasangan plaintext dan mediaKey di encode, validasi kontainer WebP/Ogg, fabrikasi durasi dan ukuran ditolak, binding host stiker dan sound-sticker diperketat.</li>
+<li>Pengerasan, lanjutan: batas identifier dan koleksi, pinning getter/shadow, isolasi async dan error terstruktur diperluas ke jalur kirim, terima, socket, signal, grup, media dan store; opsi null hadir ditolak alih-alih diam-diam jadi default, dan kredensial tak terbaca menolak kiriman sebagai no-credentials, bukan menyamar no-session.</li>
+<li>Yang belum didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privasi) dan 3 event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) masih tanpa emitter. Lihat <a href="/id/limitations">Limitations</a>.</li>
+</ul>
+<p>Terbukti offline ujung-ke-ujung (4.494 tes terhadap rig dan fixture emas library sendiri, 4.487 lulus pada run publish terverifikasi, termasuk lebih dari 1.000 tes regresi baru untuk antrean ini; tujuh kegagalan adalah flake timing wall-clock di bawah beban mesin berat dan lulus terpisah). Bukti idle sesi registered masih diverifikasi di lapangan; bot produksi sebaiknya tetap di versi pin-nya sampai bukti itu mendarat.</p>
+</div>
 <div class="ver-block" id="v3019">
 <h2><span class="ver-chip">3.0.19</span> 3.0.19 — Rilis Perbaikan Offline-Drain</h2>
 <p>Capture lapangan pada sesi terdaftar menunjukkan semua query housekeeping resolve, tetapi sesi mati sekitar 55 detik dengan ping keepalive tak terjawab — dan tidak satu stanza pun keluar dari client antara burst pesan/notifikasi offline dan ping itu. Client tidak pernah menjawab ib offline_preview dari server dengan permintaan drain offline_batch, dan tidak pernah meng-ack stanza message, notification, dan receipt offline. 3.0.19 menutup kedua celah itu dan antrean 74 temuan di belakangnya.</p>

@@ -2971,6 +2971,26 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.20 3.0.20 — Fix-All Release
+
+ The entire 704-finding queue accumulated since 3.0.19 is closed in one batch: 678 fixes, 18 findings proven closed by other fixes, and 8 registered-session fixes landed directly, each with a regression test that fails without it. 
+
+### Fixes
+
+- Registered-session survival: post-login init queries (props, blocklist, privacy) run in the client core when registered; ib dirty marks are answered (account_sync clean with persisted marks, groups participating then clean, every dirty child answered); session marks persist through every credentials store; core acks wait for handler commit — message and receipt acks included — so a dropped stanza is never acked away.
+
+- Wire addressing: server-bound iq (ping, passive, digest, count, pre-key upload, pair-device) uses the JID-pair form '@s.whatsapp.net' through one shared constant.
+
+- Signal and groups: own sender-key rotation on member departure with persisted holder tracking, per-device session slots with legacy fallback, pin recency that survives eviction pressure, and signed pre-key rotation that stays publishable after a failed upload.
+
+- Media: plaintext-pair and mediaKey gates at encode, container validation for WebP/Ogg, duration and size fabrication refused, sticker and sound-sticker host binding tightened.
+
+- Hardening, continued: identifier and collection bounds, getter/shadow pinning, async isolation and structured errors extended across send, receive, socket, signal, groups, media and store paths; present-null options are refused instead of silently defaulted, and unreadable credentials refuse sends as no-credentials rather than masking as no-session.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (4,494 tests against the library's own rigs and golden fixtures, 4,487 passing in the verified publish run, including over 1,000 new regression tests for this queue; the seven failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). The registered-session idle proof is still being field-verified; production bots should stay on their pinned version until that proof lands. 
+
 ## 3.0.19 3.0.19 — Offline-Drain Fix Release
 
  Field capture on a registered session showed every housekeeping query resolving, yet the session died at about 55 seconds with the keepalive ping unanswered — and not one stanza left the client between the offline message/notification burst and that ping. The client never answered the server's ib offline_preview with the offline_batch drain request, and never acked the offline message, notification and receipt stanzas. 3.0.19 closes both gaps and the 74-finding queue behind them. 

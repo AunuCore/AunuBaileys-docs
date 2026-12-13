@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,20 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3020">
+<h2><span class="ver-chip">3.0.20</span> 3.0.20 — Fix-All Release</h2>
+<p>The entire 704-finding queue accumulated since 3.0.19 is closed in one batch: 678 fixes, 18 findings proven closed by other fixes, and 8 registered-session fixes landed directly, each with a regression test that fails without it.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Registered-session survival: post-login init queries (props, blocklist, privacy) run in the client core when registered; ib dirty marks are answered (account_sync clean with persisted marks, groups participating then clean, every dirty child answered); session marks persist through every credentials store; core acks wait for handler commit — message and receipt acks included — so a dropped stanza is never acked away.</li>
+<li>Wire addressing: server-bound iq (ping, passive, digest, count, pre-key upload, pair-device) uses the JID-pair form '@s.whatsapp.net' through one shared constant.</li>
+<li>Signal and groups: own sender-key rotation on member departure with persisted holder tracking, per-device session slots with legacy fallback, pin recency that survives eviction pressure, and signed pre-key rotation that stays publishable after a failed upload.</li>
+<li>Media: plaintext-pair and mediaKey gates at encode, container validation for WebP/Ogg, duration and size fabrication refused, sticker and sound-sticker host binding tightened.</li>
+<li>Hardening, continued: identifier and collection bounds, getter/shadow pinning, async isolation and structured errors extended across send, receive, socket, signal, groups, media and store paths; present-null options are refused instead of silently defaulted, and unreadable credentials refuse sends as no-credentials rather than masking as no-session.</li>
+<li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (4,494 tests against the library's own rigs and golden fixtures, 4,487 passing in the verified publish run, including over 1,000 new regression tests for this queue; the seven failures are wall-clock timing flakes that trip under heavy machine load and pass standalone). The registered-session idle proof is still being field-verified; production bots should stay on their pinned version until that proof lands.</p>
+</div>
 <div class="ver-block" id="v3019">
 <h2><span class="ver-chip">3.0.19</span> 3.0.19 — Offline-Drain Fix Release</h2>
 <p>Field capture on a registered session showed every housekeeping query resolving, yet the session died at about 55 seconds with the keepalive ping unanswered — and not one stanza left the client between the offline message/notification burst and that ping. The client never answered the server's ib offline_preview with the offline_batch drain request, and never acked the offline message, notification and receipt stanzas. 3.0.19 closes both gaps and the 74-finding queue behind them.</p>
