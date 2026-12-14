@@ -101,6 +101,8 @@
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
 <div class="ver-block" id="v3022">
+<h2><span class="ver-chip">3.0.23</span> 3.0.23 — Rilis Jalur Kirim &amp; Gerbang Sesi</h2>
+<p>Antrean 104 temuan sejak 3.0.22 ditutup dalam satu batch, tiap fix dengan tes regresi. Jalur kirim tuntas: bundle peer yang hilang diambil lewat wire dan kirim diulang; fan-out multi-device mengirim ciphertext per-device plus salinan own-device, dengan fan-out status dan isolasi kegagalan per-device. Housekeeping pasca-login kini diluncurkan dari stanza success (nol stanza aplikasi sebelum success), dan payload login menyajikan WEB_BROWSER secara default. Juga: decline ack handler-throw dengan event stanza-handler-error, cap ack overflow, sanitasi stub media, eskalasi persistensi MAC dengan pemulihan sesi peer, slot fallback sender-key, kunci JSON duplikat ditolak, collation biner MySQL, cap anggota grup 256. Suite: 365 tes baru; total 5.392.</p>
 <h2><span class="ver-chip">3.0.22</span> 3.0.22 — Rilis Sesi Registered</h2>
 <p>Antrean 105 temuan yang terakumulasi sejak 3.0.21 ditutup dalam satu batch — setiap temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya — dan rantai initial-sync sesi registered dilengkapi: payload login diselaraskan field demi field dengan alur sehat yang tercatat, dan klien kini menjalankan kewajiban pasca-login yang diharapkan server dari companion full-history.</p>
 <h3>Perbaikan</h3>

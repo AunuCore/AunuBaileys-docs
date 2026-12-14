@@ -2971,6 +2971,10 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.23 3.0.23 — Send-Path & Session-Gate Release
+
+ The 104-finding queue accumulated since 3.0.22 is closed in one batch, each fix with a regression test. Send path completed: missing peer bundles are fetched over the wire and the send retried; multi-device fan-out sends per-device ciphertexts plus an own-device copy, with status fan-out and per-device failure isolation. Post-login housekeeping now launches from the success stanza (no application stanza before success), and the login payload presents WEB_BROWSER by default. Also: handler-throw ack decline with a stanza-handler-error event, ack overflow cap, media-stub sanitisation, MAC persistence escalation with peer-session recovery, sender-key fallback slot, duplicate JSON keys refused, MySQL binary collation, group-member cap 256. Suite: 365 new tests; 5,392 total. 
+
 ## 3.0.22 3.0.22 — Registered-Session Release
 
  The 105-finding queue accumulated since 3.0.21 is closed in one batch — every finding fixed, each with a regression test that fails without it — and the registered-session initial-sync chain is completed: the login payload is aligned field-by-field with the recorded healthy flow, and the client now performs the post-login duties the server expects from a full-history companion. 
