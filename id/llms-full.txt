@@ -2971,6 +2971,30 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.24 3.0.24 — Rilis Key-Request App-State & Integritas
+
+ Antrean 151 temuan sejak 3.0.23 ditutup dalam satu batch, tiap fix dengan tes regresi — dan celah key-request app-state yang membunuh sesi registered segar ditutup: companion tanpa kunci app-state kini tetap mengirim iq syncd, membaca key id yang hilang dari snapshot, dan meminta kuncinya ke perangkat utama dengan appStateSyncKeyRequest (didedupe per sesi, dipersenjatai ulang saat key share), sehingga kewajiban sync pasca-login tuntas alih-alih sesi mati tanpa jawaban. 
+
+### Perbaikan
+
+- Sesi & pairing: gerbang zombie-open; timer settle ack terikat generasi sesi (timer sesi mati tak lagi bisa men-settle sesi hidup); reseed pairing dapat pulih sesudah kegagalan; iq pair-device diantrekan dan di-flush berurutan; close 515 tak lagi menagih budget reconnect; jendela resume QR 20 detik dan kehabisan switch-back menutup 408; resolver versi menjaga lantai berdiri.
+
+- Jalur kirim: fan-out men-snapshot roster peer, own-device, dan status sebelum enkripsi; cek disposed di dalam encrypt; target bundle terikat vonis service; bundle korup yang disuplai pulih alih-alih macet; pacing memvalidasi ulang sebelum tiap kirim; timestamp payment dibatasi plafon domain epoch.
+
+- Jalur terima: hasil transien tak-tercommit menolak ack (stanza dikirim ulang alih-alih hilang) di jalur retry bot-msmsg, history, dan privacy; material identitas peer korup diklasifikasikan berbeda; rantai retry-receipt berbatas per hop; thenable ter-pin dibaca tepat sekali.
+
+- Signal: distribusi sender-key sembuh di atas slot CURRENT korup alih-alih menggagalkan tiap kirim grup; urutan eviksi slot previous dan watermark fresh-install diperbaiki; kedalaman op-chain dibatasi 64 dengan deadline mulai; sweep signed pre-key melewati entri asing; heal registrationId di-clamp ke [1, 16383]; plafon counter uint32.
+
+- Store & auth: guard nilai revoked di convert dan auth-state; error backend SingleFile dibungkus terstruktur dengan cap byte; version-store dibuka non-blocking (path FIFO tak lagi menggantung klien); listing Mongo melewati baris asing; serialisasi koleksi dibatasi 500 entri.
+
+- Media: koherensi alpha/payload WebP diverifikasi di analisis EXIF; overshoot/undershoot granule Ogg menandai stream tak lengkap; remember view-once non-fatal dengan prune satu bacaan; cap converter dan descriptor; host upload placeholder failover.
+
+- Grup & presence: latch disposed di service groups, communities, dan chats; cache metadata ber-guard epoch sehingga fetch pra-dispose tak bisa menulis entri basi sesudah restart; generasi subscription diperbaiki sehingga handler tetap hidup melewati dispose→start; kegagalan release presence dipertahankan dengan cek generasi; metadata newsletter dibatasi 4096.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (5.800 tes terhadap rig dan fixture emas library sendiri, termasuk 414 tes regresi baru untuk antrean ini). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap di versi ter-pin sampai bukti itu mendarat. 
+
 ## 3.0.23 3.0.23 — Rilis Jalur Kirim & Gerbang Sesi
 
  Antrean 104 temuan sejak 3.0.22 ditutup dalam satu batch, tiap fix dengan tes regresi. Jalur kirim tuntas: bundle peer yang hilang diambil lewat wire dan kirim diulang; fan-out multi-device mengirim ciphertext per-device plus salinan own-device, dengan fan-out status dan isolasi kegagalan per-device. Housekeeping pasca-login kini diluncurkan dari stanza success (nol stanza aplikasi sebelum success), dan payload login menyajikan WEB_BROWSER secara default. Juga: decline ack handler-throw dengan event stanza-handler-error, cap ack overflow, sanitasi stub media, eskalasi persistensi MAC dengan pemulihan sesi peer, slot fallback sender-key, kunci JSON duplikat ditolak, collation biner MySQL, cap anggota grup 256. Suite: 365 tes baru; total 5.392. 

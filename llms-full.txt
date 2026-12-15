@@ -2971,6 +2971,30 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.24 3.0.24 — App-State Key-Request & Integrity Release
+
+ The 151-finding queue accumulated since 3.0.23 is closed in one batch, each fix with a regression test — and the app-state key-request gap that killed fresh registered sessions is closed: a companion without app-state keys now sends the syncd iq anyway, reads the missing key ids out of the snapshot, and requests the keys from the primary device with an appStateSyncKeyRequest (deduplicated per session, re-armed on key share), so the post-login sync duty completes instead of the session dying unanswered. 
+
+### Fixes
+
+- Session & pairing: zombie-open gate; ack settle timers bound to the session generation (a timer from a dead session can no longer settle a live one); pairing reseed recoverable after failure; pair-device iq queued and flushed in order; 515 closes no longer charge the reconnect budget; QR resume window 20s and switch-back exhaustion closes 408; version resolver keeps a standing floor.
+
+- Send path: fan-out snapshots peer, own-device and status rosters before encrypting; disposed checks inside encrypt; bundle targets bound to the service verdict; corrupt supplied bundles recover instead of wedging; pacing revalidates before each send; payment timestamps capped at the epoch domain ceiling.
+
+- Receive path: transient uncommitted outcomes decline the ack (the stanza is redelivered instead of lost) across bot-msmsg retry, history and privacy paths; corrupt peer identity material is classified distinctly; retry-receipt chains are bounded per hop; pinned thenables are read exactly once.
+
+- Signal: sender-key distribution heals over a corrupt CURRENT slot instead of failing every group send; previous-slot eviction order and fresh-install watermark corrected; op-chain depth capped at 64 with a start deadline; signed pre-key sweep skips foreign entries; registrationId heal clamps to [1, 16383]; counter ceilings at uint32.
+
+- Store & auth: revoked-value guards across convert and auth-state; SingleFile backend errors wrapped structurally with byte caps; version-store opens non-blocking (a FIFO path no longer hangs the client); Mongo listing skips foreign rows; collection serialization capped at 500 entries.
+
+- Media: WebP alpha/payload coherence verified in EXIF analysis; Ogg granule overshoot/undershoot marks the stream incomplete; view-once remembers are non-fatal with single-read pruning; converter and descriptor caps; placeholder upload hosts fail over.
+
+- Groups & presence: disposed latches on the groups, communities and chats services; metadata cache epoch-guarded so a pre-dispose fetch cannot write stale entries after restart; subscription generation fixed so handlers stay live across dispose→start; presence release failures retained with generation checks; newsletter metadata capped at 4096.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (5,800 tests against the library's own rigs and golden fixtures, including 414 new regression tests for this queue). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands. 
+
 ## 3.0.23 3.0.23 — Send-Path & Session-Gate Release
 
  The 104-finding queue accumulated since 3.0.22 is closed in one batch, each fix with a regression test. Send path completed: missing peer bundles are fetched over the wire and the send retried; multi-device fan-out sends per-device ciphertexts plus an own-device copy, with status fan-out and per-device failure isolation. Post-login housekeeping now launches from the success stanza (no application stanza before success), and the login payload presents WEB_BROWSER by default. Also: handler-throw ack decline with a stanza-handler-error event, ack overflow cap, media-stub sanitisation, MAC persistence escalation with peer-session recovery, sender-key fallback slot, duplicate JSON keys refused, MySQL binary collation, group-member cap 256. Suite: 365 new tests; 5,392 total. 
