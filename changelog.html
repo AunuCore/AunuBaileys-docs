@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,21 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3024">
+<h2><span class="ver-chip">3.0.25</span> 3.0.25 — Hardening &amp; Integrity Release</h2>
+<p>The full queue accumulated since 3.0.24 is closed in one batch, each fix with a regression test that fails without it — spanning credential boundaries, app-state sync, send/receive, Signal, media, groups, and store layers.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Credentials: an <code>advSecretKey</code> byte-equal to any private key is rejected at both credential boundaries, so pairing material can never publish a private key in the QR payload; all-zero key material (app-state keyData, adv secret, X25519 pairs) is rejected instead of persisting publicly derivable keys.</li>
+<li>App-state sync: key requests follow the own-device roster; key-share intake is per-key instead of all-or-nothing; future-dated app-state timestamps are bounded; dirty groups and communities are answered with real fetches before any clean is sent; the ack bound no longer overrides the pipeline decline that keeps messages recoverable.</li>
+<li>Send &amp; receive: primary-send failures surface through fan-out instead of vanishing; retry-receipt caps hold on the 1:1 path; group locks recover after holder death; receipted marks gate the early dedup branches; escalation events fire on threshold multiples.</li>
+<li>Signal: all-zero chain keys are rejected; the pkmsg mirror enforces the engine varint/tag domain; archive-session classification mirrors the open-session arms; engine archive eviction is reflected in provider tombstones.</li>
+<li>Media: MP4 tkhd dimensions parse at the standard offset; resume assemblies fail over on cross-blob segments; upload bodies are copied per attempt; dispose aborts in-flight transfers; sticker builds are reusable across retries.</li>
+<li>Groups, chats &amp; store: epoch pins keep pre-dispose work from crossing a restart; join-request surface allocated; store list materialization and write queues are bounded; status eviction follows entry timestamps.</li>
+<li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (6,925 tests against the library's own rigs and golden fixtures, including the new regression tests for this queue). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands.</p>
+</div>
 <div class="ver-block" id="v3024">
 <h2><span class="ver-chip">3.0.24</span> 3.0.24 — App-State Key-Request &amp; Integrity Release</h2>
 <p>The 151-finding queue accumulated since 3.0.23 is closed in one batch, each fix with a regression test — and the app-state key-request gap that killed fresh registered sessions is closed: a companion without app-state keys now sends the syncd iq anyway, reads the missing key ids out of the snapshot, and requests the keys from the primary device with an <code>appStateSyncKeyRequest</code> (deduplicated per session, re-armed on key share), so the post-login sync duty completes instead of the session dying unanswered.</p>

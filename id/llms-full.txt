@@ -2971,6 +2971,28 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.25 3.0.25 — Rilis Pengerasan & Integritas
+
+ Seluruh antrean yang terakumulasi sejak 3.0.24 ditutup dalam satu batch, tiap fix dengan tes regresi yang gagal tanpanya — melintasi batas kredensial, sinkronisasi app-state, jalur kirim/terima, Signal, media, grup, dan store. 
+
+### Perbaikan
+
+- Kredensial: advSecretKey yang byte-sama private key mana pun ditolak di kedua batas kredensial, sehingga material pairing tak pernah menerbitkan private key di payload QR; material kunci all-zero (keyData app-state, adv secret, pasangan X25519) ditolak alih-alih terpersist sebagai kunci terderivasi publik.
+
+- Sinkronisasi app-state: permintaan kunci mengikuti roster perangkat sendiri; intake key-share per-kunci, bukan all-or-nothing; timestamp app-state masa depan dibatasi; dirty groups dan communities dijawab fetch nyata sebelum clean dikirim; batas ack tak lagi menimpa decline pipa yang menjaga pesan dapat dipulihkan.
+
+- Kirim & terima: kegagalan kirim primer ter-surface lewat fan-out; cap retry-receipt berlaku di jalur 1:1; lock grup pulih sesudah holder mati; tanda receipted menggerbang cabang dedup awal; event eskalasi menyala pada kelipatan ambang.
+
+- Signal: chain key all-zero ditolak; cermin pkmsg menegakkan domain varint/tag engine; klasifikasi sesi arsip mencerminkan lengan sesi terbuka; eviksi arsip engine tercermin ke tombstone provider.
+
+- Media: dimensi tkhd MP4 terbaca pada offset standar; rakitan resume failover atas segmen lintas-blob; body unggahan disalin per percobaan; dispose mengabort transfer berjalan; hasil build sticker dapat dipakai ulang lintas retry.
+
+- Grup, chat & store: pin epoch menjaga kerja pra-dispose tak menyeberangi restart; permukaan join-request dialokasikan; materialisasi list store dan antrean tulis dibatasi; eviksi status mengikuti timestamp entri.
+
+- Yang tetap tidak didukung tak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privacy) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Keterbatasan .
+
+ Terbukti offline end-to-end (6.925 tes terhadap rig dan fixture emas library sendiri, termasuk tes regresi baru untuk antrean ini). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi tetap pada versi pin-nya sampai bukti itu mendarat. 
+
 ## 3.0.24 3.0.24 — Rilis Key-Request App-State & Integritas
 
  Antrean 151 temuan sejak 3.0.23 ditutup dalam satu batch, tiap fix dengan tes regresi — dan celah key-request app-state yang membunuh sesi registered segar ditutup: companion tanpa kunci app-state kini tetap mengirim iq syncd, membaca key id yang hilang dari snapshot, dan meminta kuncinya ke perangkat utama dengan appStateSyncKeyRequest (didedupe per sesi, dipersenjatai ulang saat key share), sehingga kewajiban sync pasca-login tuntas alih-alih sesi mati tanpa jawaban. 
