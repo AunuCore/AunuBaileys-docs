@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -100,6 +100,19 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3027">
+<h2><span class="ver-chip">3.0.27</span> 3.0.27 — Hardening &amp; Correctness Release</h2>
+<p>The 100-item queue accumulated since 3.0.26 is closed in one batch — 99 findings fixed, each with a regression test that fails without it, and 1 closed as already covered by the 3.0.26 silence-domain expansion. The batch spans Signal, credentials and auth-store, groups, media, send/receive, and socket layers.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Security: zero and clamp-twin private keys and uniform-fill symmetric material are rejected at the credential and Signal boundaries; duplicate group syncs can no longer resurrect evicted sender-key slots.</li>
+<li>Socket &amp; pairing: close handling no longer re-arms per garbage chunk; a pairing failure no longer locks the state machine; the reconnect manager now budgets attempts per cycle instead of looping forever on instant connect-drop.</li>
+<li>Identity &amp; groups: canonical holder identity holds across LID/PN twins; group mutators re-pin their epoch across dispose/start so pre-dispose work cannot write into a restarted session.</li>
+<li>Send, receive &amp; media: a media locator drop keeps its valid companion; bot-only announce-pending state clears on the right signal; media inspection, proto builders, and sticker options reject hostile shapes at the boundary.</li>
+<li>What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) still without an emitter. See <a href="/limitations">Limitations</a>.</li>
+</ul>
+<p>Proven offline end-to-end (7,644 tests across 1,073 files against the library's own rigs and golden fixtures, including the new regression tests for this queue; 0 failures, 0 cancelled). The registered-session idle proof is being field-verified against this build line; production bots should stay on their pinned version until that proof lands.</p>
+</div>
 <div class="ver-block" id="v3024">
 <div class="ver-block" id="v3026">
 <h2><span class="ver-chip">3.0.26</span> 3.0.26 — Anti-Ban &amp; Integrity Release</h2>

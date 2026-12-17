@@ -2971,6 +2971,24 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.27 3.0.27 — Hardening & Correctness Release
+
+ The 100-item queue accumulated since 3.0.26 is closed in one batch — 99 findings fixed, each with a regression test that fails without it, and 1 closed as already covered by the 3.0.26 silence-domain expansion. The batch spans Signal, credentials and auth-store, groups, media, send/receive, and socket layers. 
+
+### Fixes
+
+- Security: zero and clamp-twin private keys and uniform-fill symmetric material are rejected at the credential and Signal boundaries; duplicate group syncs can no longer resurrect evicted sender-key slots.
+
+- Socket & pairing: close handling no longer re-arms per garbage chunk; a pairing failure no longer locks the state machine; the reconnect manager now budgets attempts per cycle instead of looping forever on instant connect-drop.
+
+- Identity & groups: canonical holder identity holds across LID/PN twins; group mutators re-pin their epoch across dispose/start so pre-dispose work cannot write into a restarted session.
+
+- Send, receive & media: a media locator drop keeps its valid companion; bot-only announce-pending state clears on the right signal; media inspection, proto builders, and sticker options reject hostile shapes at the boundary.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (7,644 tests across 1,073 files against the library's own rigs and golden fixtures, including the new regression tests for this queue; 0 failures, 0 cancelled). The registered-session idle proof is being field-verified against this build line; production bots should stay on their pinned version until that proof lands. 
+
 ## 3.0.26 3.0.26 — Anti-Ban & Integrity Release
 
  The full queue accumulated since 3.0.25 is closed in one batch — 173 findings fixed, each with a regression test that fails without it, spanning credentials, app-state sync, send/receive, Signal, media, groups, socket, and store layers. 

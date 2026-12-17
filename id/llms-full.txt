@@ -2971,6 +2971,24 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.27 3.0.27 — Rilis Pengerasan & Korektnes
+
+ Antrean 100 item yang terkumpul sejak 3.0.26 ditutup dalam satu batch — 99 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, dan 1 ditutup sebagai sudah tercakup ekspansi domain silence 3.0.26. Batch ini mencakup Signal, kredensial dan auth-store, grup, media, kirim/terima, dan soket. 
+
+### Perbaikan
+
+- Keamanan: private key nol dan clamp-twin serta material simetris uniform-fill ditolak di batas kredensial dan Signal; sinkronisasi grup duplikat tidak lagi bisa membangkitkan slot sender-key yang terevaksi.
+
+- Soket & pairing: penanganan close tidak lagi ter-arm ulang per chunk sampah; kegagalan pairing tidak lagi mengunci state machine; reconnect manager kini menganggarkan attempt per siklus alih-alih berputar selamanya pada connect-drop instan.
+
+- Identitas & grup: identitas holder kanonik bertahan menyeberangi kembaran LID/PN; mutator grup mem-pin ulang epoch-nya menyeberangi dispose/start agar kerja pra-dispose tidak menulis ke sesi yang ter-restart.
+
+- Kirim, terima & media: drop locator media mempertahankan companion validnya; state announce-pending khusus bot bersih pada sinyal yang tepat; inspeksi media, builder proto, dan opsi stiker menolak bentuk hostile di batas.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privasi) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (7.644 tes di 1.073 file terhadap rig dan golden fixture library sendiri, termasuk tes regresi baru untuk antrean ini; 0 gagal, 0 cancelled). Bukti idle sesi registered sedang diverifikasi lapangan terhadap lini build ini; bot produksi sebaiknya tetap pada versi pin mereka sampai bukti itu mendarat. 
+
 ## 3.0.26 3.0.26 — Rilis Anti-Ban & Integritas
 
  Seluruh antrean yang terkumpul sejak 3.0.25 ditutup dalam satu batch — 173 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, mencakup kredensial, sinkronisasi app-state, kirim/terima, Signal, media, grup, soket, dan store. 
