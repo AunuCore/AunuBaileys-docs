@@ -2971,6 +2971,26 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.26 3.0.26 — Anti-Ban & Integrity Release
+
+ The full queue accumulated since 3.0.25 is closed in one batch — 173 findings fixed, each with a regression test that fails without it, spanning credentials, app-state sync, send/receive, Signal, media, groups, socket, and store layers. 
+
+### Fixes
+
+- Anti-ban waiting (HB-992): repeated dangerous closes now enter a WAITING state through the cooldown and recover automatically — the client never crashes on the guard and never consumes reconnect attempt budget while waiting.
+
+- Credentials & migration: registered identities are validated against the phone-number domain; pairing windows and pairing-code options reject hostile shapes; migration canonicalizes LID mappings, leading-zero names, and eviction ranges so a migrated session lands exactly where the original lived.
+
+- Signal: all-zero and uniform-fill symmetric key material is rejected at every boundary; eviction watermark/ranges coherence is enforced; group sender-key resurrection through duplicate sync is closed.
+
+- Send & receive: relay bindings enforce the device ceiling; status audience expansion surfaces participant failures instead of silently emptying; multi-await mutators can no longer write across a dispose/restart boundary.
+
+- Media, groups & store: notification dedupe keys on full metadata; device-change parsing keeps every change in a stanza; clock ports are guarded against hostile or negative time; pairing-window loads clamp far-future starts after clock rollback.
+
+- What remains unsupported is unchanged and stated honestly: 80 unsupported entries (87 Mex-family methods with the privacy family) and 3 events ( labels.edit , labels.association , chats.lock ) still without an emitter. See Limitations .
+
+ Proven offline end-to-end (7,364 tests across 1,024 files against the library's own rigs and golden fixtures, including the new regression tests for this queue). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands. 
+
 ## 3.0.25 3.0.25 — Hardening & Integrity Release
 
  The full queue accumulated since 3.0.24 is closed in one batch, each fix with a regression test that fails without it — spanning credential boundaries, app-state sync, send/receive, Signal, media, groups, and store layers. 

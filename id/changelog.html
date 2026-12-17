@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Catatan Perubahan — @aunucore/baileys Docs</title>
-<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.25 — rilis pengerasan &amp;amp; integritas; 3.0.24 — rilis key-request app-state &amp;amp; integritas; 3.0.23 — rilis jalur kirim &amp;amp; gerbang sesi; 3.0.22 — rilis sesi registered; 3.0.21 — rilis integritas sesi; 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta name="description" content="Catatan rilis untuk @aunucore/baileys: 3.0.26 — rilis anti-ban &amp;amp; integritas; 3.0.25 — rilis pengerasan &amp;amp; integritas; 3.0.24 — rilis key-request app-state &amp;amp; integritas; 3.0.23 — rilis jalur kirim &amp;amp; gerbang sesi; 3.0.22 — rilis sesi registered; 3.0.21 — rilis integritas sesi; 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/id/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Catatan Perubahan" />
-<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.25 — rilis pengerasan &amp;amp; integritas; 3.0.24 — rilis key-request app-state &amp;amp; integritas; 3.0.23 — rilis jalur kirim &amp;amp; gerbang sesi; 3.0.22 — rilis sesi registered; 3.0.21 — rilis integritas sesi; 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
+<meta property="og:description" content="Catatan rilis untuk @aunucore/baileys: 3.0.26 — rilis anti-ban &amp;amp; integritas; 3.0.25 — rilis pengerasan &amp;amp; integritas; 3.0.24 — rilis key-request app-state &amp;amp; integritas; 3.0.23 — rilis jalur kirim &amp;amp; gerbang sesi; 3.0.22 — rilis sesi registered; 3.0.21 — rilis integritas sesi; 3.0.20 — rilis fix-all; 3.0.19 — rilis perbaikan offline-drain; 3.0.18 — rilis perbaikan routing query; 3.0.17 — rilis perbaikan stanza sesi; 3.0.16 — rilis perbaikan keepalive; 3.0.15 — rilis perbaikan handshake; 3.0.14 — rilis pengerasan &amp; anti-ban waiting; 3.0.13 — rilis perbaikan, dukungan &amp; helper; 3.0.12 — rilis dukungan; 3.0.11 — rilis perbaikan; 3.0.10 — rilis pemeliharaan; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 dan 3.0.0 di bawah." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/id/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -101,6 +101,20 @@
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
 <div class="ver-block" id="v3024">
+<div class="ver-block" id="v3026">
+<h2><span class="ver-chip">3.0.26</span> 3.0.26 — Rilis Anti-Ban &amp; Integritas</h2>
+<p>Seluruh antrean yang terkumpul sejak 3.0.25 ditutup dalam satu batch — 173 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, mencakup kredensial, sinkronisasi app-state, kirim/terima, Signal, media, grup, soket, dan store.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Anti-ban waiting (HB-992): close berbahaya berulang kini masuk keadaan WAITING melewati cooldown dan pulih otomatis — klien tidak pernah crash karena guard dan tidak menghabiskan anggaran attempt reconnect selama menunggu.</li>
+<li>Kredensial &amp; migrasi: identitas terdaftar divalidasi terhadap domain nomor telepon; jendela pairing dan opsi pairing-code menolak bentuk hostile; migrasi mengkanonisasi pemetaan LID, nama leading-zero, dan rentang eviksi agar sesi termigrasi mendarat tepat di tempat asalnya.</li>
+<li>Signal: material kunci simetris all-zero dan uniform-fill ditolak di setiap batas; koherensi watermark/ranges eviksi ditegakkan; kebangkitan sender-key grup lewat sinkronisasi duplikat ditutup.</li>
+<li>Kirim &amp; terima: binding relay menegakkan plafon device; ekspansi audiens status menampilkan kegagalan peserta alih-alih mengosongkan diam-diam; mutator multi-await tidak lagi bisa menulis menyeberangi batas dispose/restart.</li>
+<li>Media, grup &amp; store: dedupe notifikasi mengunci metadata penuh; parsing perubahan device mempertahankan setiap perubahan dalam stanza; port jam dijaga dari waktu hostile atau negatif; muatan jendela pairing meng-clamp start masa-depan jauh sesudah rollback jam.</li>
+<li>Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privasi) dan 3 event (<code>labels.edit</code>, <code>labels.association</code>, <code>chats.lock</code>) masih tanpa emitter. Lihat <a href="/id/limitations">Limitations</a>.</li>
+</ul>
+<p>Terbukti offline end-to-end (7.364 tes di 1.024 file terhadap rig dan golden fixture library sendiri, termasuk tes regresi baru untuk antrean ini). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap pada versi pin mereka sampai bukti itu mendarat.</p>
+</div>
 <h2><span class="ver-chip">3.0.25</span> 3.0.25 — Rilis Pengerasan &amp; Integritas</h2>
 <p>Seluruh antrean yang terakumulasi sejak 3.0.24 ditutup dalam satu batch, tiap fix dengan tes regresi yang gagal tanpanya — melintasi batas kredensial, sinkronisasi app-state, jalur kirim/terima, Signal, media, grup, dan store.</p>
 <h3>Perbaikan</h3>

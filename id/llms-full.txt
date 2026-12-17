@@ -2971,6 +2971,26 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.26 3.0.26 — Rilis Anti-Ban & Integritas
+
+ Seluruh antrean yang terkumpul sejak 3.0.25 ditutup dalam satu batch — 173 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, mencakup kredensial, sinkronisasi app-state, kirim/terima, Signal, media, grup, soket, dan store. 
+
+### Perbaikan
+
+- Anti-ban waiting (HB-992): close berbahaya berulang kini masuk keadaan WAITING melewati cooldown dan pulih otomatis — klien tidak pernah crash karena guard dan tidak menghabiskan anggaran attempt reconnect selama menunggu.
+
+- Kredensial & migrasi: identitas terdaftar divalidasi terhadap domain nomor telepon; jendela pairing dan opsi pairing-code menolak bentuk hostile; migrasi mengkanonisasi pemetaan LID, nama leading-zero, dan rentang eviksi agar sesi termigrasi mendarat tepat di tempat asalnya.
+
+- Signal: material kunci simetris all-zero dan uniform-fill ditolak di setiap batas; koherensi watermark/ranges eviksi ditegakkan; kebangkitan sender-key grup lewat sinkronisasi duplikat ditutup.
+
+- Kirim & terima: binding relay menegakkan plafon device; ekspansi audiens status menampilkan kegagalan peserta alih-alih mengosongkan diam-diam; mutator multi-await tidak lagi bisa menulis menyeberangi batas dispose/restart.
+
+- Media, grup & store: dedupe notifikasi mengunci metadata penuh; parsing perubahan device mempertahankan setiap perubahan dalam stanza; port jam dijaga dari waktu hostile atau negatif; muatan jendela pairing meng-clamp start masa-depan jauh sesudah rollback jam.
+
+- Yang tetap tidak didukung tidak berubah dan dinyatakan jujur: 80 entri unsupported (87 metode keluarga Mex dengan keluarga privasi) dan 3 event ( labels.edit , labels.association , chats.lock ) masih tanpa emitter. Lihat Limitations .
+
+ Terbukti offline end-to-end (7.364 tes di 1.024 file terhadap rig dan golden fixture library sendiri, termasuk tes regresi baru untuk antrean ini). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap pada versi pin mereka sampai bukti itu mendarat. 
+
 ## 3.0.25 3.0.25 — Rilis Pengerasan & Integritas
 
  Seluruh antrean yang terakumulasi sejak 3.0.24 ditutup dalam satu batch, tiap fix dengan tes regresi yang gagal tanpanya — melintasi batas kredensial, sinkronisasi app-state, jalur kirim/terima, Signal, media, grup, dan store. 
