@@ -1,6 +1,6 @@
 # @aunucore/baileys
 
-> AunuCore's third-generation WhatsApp Web protocol library (v3.0.27): an independent, clean-room implementation with a layered kernel — transport, stanza codec, session/pairing, the Signal protocol behind a provider interface, LID-first identities, and typed domain services on a typed event bus. Dual ESM + CommonJS, TypeScript types for both, Node.js >= 20, AGPL-3.0.
+> AunuCore's third-generation WhatsApp Web protocol library (v3.0.28): an independent, clean-room implementation with a layered kernel — transport, stanza codec, session/pairing, the Signal protocol behind a provider interface, LID-first identities, and typed domain services on a typed event bus. Dual ESM + CommonJS, TypeScript types for both, Node.js >= 20, AGPL-3.0.
 
 ## Docs
 

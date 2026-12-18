@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.27)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.28)
 
 
 ---
