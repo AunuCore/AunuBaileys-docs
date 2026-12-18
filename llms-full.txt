@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.28)
+# @aunucore/baileys — complete documentation (v3.0.29)
 
 
 ---
@@ -2970,6 +2970,22 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.29 3.0.29 — App-State Sync Correctness Release
+
+ The 93-item queue accumulated since 3.0.28 is closed — 91 findings fixed, each with a regression test that fails without it, and 2 closed as already covered by earlier fixes — plus the two root-cause fixes from the field diag loop. 
+
+### Fixes
+
+- App-state LT-hash fold now uses the donor construction (HKDF-SHA256, info 'WhatsApp Patch Integrity', little-endian limbs); proven on the live server where four of five collections folded real patches from a 2.x seed.
+
+- Server-issued snapshot directPaths carrying auth query parameters are accepted by the snapshot validator and every download-side mirror (routing, inspector, view-once); host-supplied locators keep the strict plain predicate.
+
+- The missing-key scan no longer misreads an external snapshot reference's fileSizeBytes as a keyId.
+
+- Hardening: monotonic-deadline re-arming with progress credit, cryptographic trial-decrypt proof for fill-up verdicts, bounded recv-gap tolerance, parallel ack lookup, locator-pair agreement by pathname.
+
+ Proven offline end-to-end (8,259 tests, 0 failures). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands. 
 
 ## 3.0.28 3.0.28 — Channel Status & Hardening Release
 

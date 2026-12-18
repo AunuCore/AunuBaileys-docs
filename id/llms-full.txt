@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.28)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.29)
 
 
 ---
@@ -2970,6 +2970,22 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.29 3.0.29 — Rilis Korektnes Sync App-State
+
+ Antrean 93 item sejak 3.0.28 ditutup — 91 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, dan 2 ditutup sebagai sudah tercakup fix sebelumnya — ditambah dua fix akar dari loop diag lapangan. 
+
+### Perbaikan
+
+- Fold LT-hash app-state kini memakai konstruksi donor (HKDF-SHA256, info 'WhatsApp Patch Integrity', limb little-endian); terbukti di server asli di mana empat dari lima koleksi mem-fold patch nyata dari seed 2.x.
+
+- directPath snapshot dari server yang membawa query auth diterima validator snapshot dan semua cermin sisi unduh (routing, inspector, view-once); locator dari host tetap memakai predikat plain ketat.
+
+- Scan kunci hilang tidak lagi salah membaca fileSizeBytes referensi snapshot eksternal sebagai keyId.
+
+- Pengerasan: re-arm deadline monotonik dengan kredit progres, bukti trial-decrypt kriptografis untuk verdict fill-up, toleransi gap recv berbatas, lookup ack paralel, kesepakatan pasangan locator via pathname.
+
+ Terbukti offline ujung-ke-ujung (8.259 tes, 0 gagal). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi tetap pada versi pin-nya sampai bukti itu mendarat. 
 
 ## 3.0.28 3.0.28 — Rilis Status Channel & Pengerasan
 
