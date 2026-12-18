@@ -1,6 +1,6 @@
 # @aunucore/baileys
 
-> Pustaka protokol WhatsApp Web generasi ketiga dari AunuCore (v3.0.14): implementasi independen hasil perancangan bersih (clean-room) dengan kernel berlapis — transport, codec stanza, sesi/pairing, protokol Signal di balik antarmuka provider, identitas yang mengutamakan LID, dan layanan domain bertipe di atas bus event bertipe. ESM + CommonJS ganda, tipe TypeScript untuk keduanya, Node.js >= 20, AGPL-3.0.
+> Pustaka protokol WhatsApp Web generasi ketiga dari AunuCore (v3.0.27): implementasi independen hasil perancangan bersih (clean-room) dengan kernel berlapis — transport, codec stanza, sesi/pairing, protokol Signal di balik antarmuka provider, identitas yang mengutamakan LID, dan layanan domain bertipe di atas bus event bertipe. ESM + CommonJS ganda, tipe TypeScript untuk keduanya, Node.js >= 20, AGPL-3.0.
 
 ## Docs
 
