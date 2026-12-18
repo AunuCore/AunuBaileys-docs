@@ -2971,6 +2971,28 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
  Release history for @aunucore/baileys. 
 
+## 3.0.28 3.0.28 — Channel Status & Hardening Release
+
+ The 100-item queue accumulated since 3.0.27 is closed in one batch — all 100 findings fixed, each with a regression test that fails without it — plus new features verified against donor wire shapes. The batch spans Signal, credentials and migration, app-state sync, groups, media, send/receive, and socket layers. 
+
+### New features
+
+- Channel status: makeChannelStatus posts status updates to WhatsApp Channels with OWNER/ADMIN gating and a matching status receiver.
+
+- Ten modern message constructors: split payment, music with lyrics, status link preview, bot platform registration, bot-forwarded, newsletter admin and follower invites, status notification, status quoted, and status sticker interaction.
+
+- Sticker-pack builder with stored ZIP packaging and one mediaKey for pack and thumbnail; a node:sqlite auth-state client; reachout-timelock fetch and push events; Kyber field mirroring in pkmsg rule sets.
+
+### Fixes
+
+- App-state sync: external snapshot blobs (ExternalBlobReference) are now downloaded and folded, and migration accepts genuine 2.x app-state file shapes — the two roots behind the field ping silence.
+
+- Security: clamp-twin and uniform-fill key material is refused; DH small-order points are rejected; a 515 restart can no longer overwrite a terminal 401.
+
+- Object-storage auth-state backends landed; newsletter and proto surfaces widened where donor shapes prove them.
+
+ Proven offline end-to-end (7,998 tests across 1,185 files, 0 failures, 0 cancelled). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands. 
+
 ## 3.0.27 3.0.27 — Hardening & Correctness Release
 
  The 100-item queue accumulated since 3.0.26 is closed in one batch — 99 findings fixed, each with a regression test that fails without it, and 1 closed as already covered by the 3.0.26 silence-domain expansion. The batch spans Signal, credentials and auth-store, groups, media, send/receive, and socket layers. 

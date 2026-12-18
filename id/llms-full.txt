@@ -2971,6 +2971,28 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 
  Riwayat rilis untuk @aunucore/baileys. 
 
+## 3.0.28 3.0.28 — Rilis Status Channel & Pengerasan
+
+ Antrean 100 item sejak 3.0.27 ditutup dalam satu batch — seluruh 100 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya — ditambah fitur baru yang terverifikasi terhadap bentuk wire donor. Batch ini mencakup lapisan Signal, kredensial dan migrasi, sinkronisasi app-state, grup, media, kirim/terima, dan socket. 
+
+### Fitur baru
+
+- Status channel: makeChannelStatus memposting status ke WhatsApp Channels dengan gerbang OWNER/ADMIN dan penerima status pasangannya.
+
+- Sepuluh konstruktor pesan modern: split payment, musik dengan lirik, status link preview, registrasi platform bot, bot-forwarded, undangan admin dan follower newsletter, notifikasi status, status quoted, dan interaksi stiker status.
+
+- Builder sticker-pack dengan ZIP stored dan satu mediaKey untuk pack dan thumbnail; klien auth-state node:sqlite; fetch reachout-timelock dan event push; mirroring field Kyber di rule set pkmsg.
+
+### Perbaikan
+
+- Sinkronisasi app-state: blob snapshot eksternal (ExternalBlobReference) kini diunduh dan dilipat, dan migrasi menerima bentuk file app-state 2.x asli — dua akar di balik senyapnya ping lapangan.
+
+- Keamanan: material kunci clamp-twin dan uniform-fill ditolak; titik small-order DH ditolak; restart 515 tak lagi menimpa 401 terminal.
+
+- Backend auth-state object-storage mendarat; permukaan newsletter dan proto diperluas di mana bentuk donor membuktikannya.
+
+ Terbukti offline ujung-ke-ujung (7.998 tes di 1.185 file, 0 gagal, 0 batal). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap di versi pin sampai bukti itu mendarat. 
+
 ## 3.0.27 3.0.27 — Rilis Pengerasan & Korektnes
 
  Antrean 100 item yang terkumpul sejak 3.0.26 ditutup dalam satu batch — 99 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, dan 1 ditutup sebagai sudah tercakup ekspansi domain silence 3.0.26. Batch ini mencakup Signal, kredensial dan auth-store, grup, media, kirim/terima, dan soket. 
