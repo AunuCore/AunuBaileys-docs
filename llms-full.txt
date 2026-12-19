@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.31)
+# @aunucore/baileys — complete documentation (v3.0.32)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.32 3.0.32 — Receive, Send & Pairing Hardening Release
+
+ The 100-item queue accumulated since 3.0.31 is closed — all 100 findings fixed, each with a regression test that fails without it. 
+
+### Fixes
+
+- Receive path: bare shape probes no longer shadow valid stanza children; retry-bundle candidates behind revoked entries resolve correctly; shape-invalid stored records read as not-in-store so redeliveries deduplicate instead of decrypting twice; receipt handoff failure marks cover tracked sends; status-mention snapshots judge group mentions in the group domain. Distribution walk caches survive target cycles without thrashing, and sender-key distribution hops abandon cleanly.
+
+- Send path: distribution ack tracking is per-attempt ordered; media uploads pin their byte view before reading options; tracked-send transport closures report mayStillDeliver ; product and newsletter surfaces validate their domains before anything reaches the wire; sticker-pack text stays inside the encoder domain.
+
+- Pairing, credentials, and store: provisional credential coherence holds across restarts; sparse and derivable key material is refused at the boundaries; pairing cancel and reissue paths settle without leaking budgets or resurrecting closed machines; store loads after dispose no longer resurrect state.
+
+ Proven offline end-to-end (9,263 tests, 0 failures). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands. 
 
 ## 3.0.31 3.0.31 — Receive-Path & Establishment Hardening Release
 

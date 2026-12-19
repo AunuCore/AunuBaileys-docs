@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.31)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.32)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.32 3.0.32 — Rilis Pengerasan Terima, Kirim & Pairing
+
+ Antrean 100 item sejak 3.0.31 ditutup — seluruh 100 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Jalur terima: probe bentuk telanjang tidak lagi men-shadow anak stanza sah; kandidat bundle retry di belakang entri revoked ter-resolve benar; record tersimpan yang gagal validasi bentuk terbaca sebagai tidak-ada-record sehingga redelivery ter-dedupe alih-alih terdekripsi dua kali; mark kegagalan handoff receipt menjangkau kirim tracked; snapshot statusMentions menilai mention grup dalam domain grup. Cache walk distribusi bertahan melewati siklus target tanpa thrash, dan hop distribusi sender-key abandon dengan bersih.
+
+- Jalur kirim: pelacakan ack distribusi berurutan per-attempt; upload media mem-pin view byte sebelum membaca options; penutupan transport tracked-send melaporkan mayStillDeliver ; permukaan produk dan newsletter memvalidasi domainnya sebelum apa pun mencapai wire; teks sticker-pack tetap di dalam domain encoder.
+
+- Pairing, kredensial, dan store: koherensi kredensial provisional bertahan melewati restart; material kunci sparse dan derivable ditolak di batas; jalur cancel dan reissue pairing settle tanpa membocorkan budget atau membangkitkan mesin tertutup; load store sesudah dispose tidak lagi membangkitkan state.
+
+ Terbukti offline end-to-end (9.263 tes, 0 kegagalan). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap pada versi pin-nya sampai bukti itu mendarat. 
 
 ## 3.0.31 3.0.31 — Rilis Pengerasan Jalur Terima & Establishment
 

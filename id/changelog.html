@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.31</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.32</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/id/changelog">Catatan Perubahan</a>
       <span class="lang-switch" role="navigation" aria-label="Bahasa"><a href="/changelog" hreflang="en">EN</a><a class="active" href="/id/changelog" aria-current="true">ID</a></span>
@@ -100,6 +100,17 @@
   <main>
 <h1 class="page">Catatan Perubahan</h1>
 <p class="muted">Riwayat rilis untuk @aunucore/baileys.</p>
+<div class="ver-block" id="v3032">
+<h2><span class="ver-chip">3.0.32</span> 3.0.32 — Rilis Pengerasan Terima, Kirim &amp; Pairing</h2>
+<p>Antrean 100 item sejak 3.0.31 ditutup — seluruh 100 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya.</p>
+<h3>Perbaikan</h3>
+<ul>
+<li>Jalur terima: probe bentuk telanjang tidak lagi men-shadow anak stanza sah; kandidat bundle retry di belakang entri revoked ter-resolve benar; record tersimpan yang gagal validasi bentuk terbaca sebagai tidak-ada-record sehingga redelivery ter-dedupe alih-alih terdekripsi dua kali; mark kegagalan handoff receipt menjangkau kirim tracked; snapshot statusMentions menilai mention grup dalam domain grup. Cache walk distribusi bertahan melewati siklus target tanpa thrash, dan hop distribusi sender-key abandon dengan bersih.</li>
+<li>Jalur kirim: pelacakan ack distribusi berurutan per-attempt; upload media mem-pin view byte sebelum membaca options; penutupan transport tracked-send melaporkan <code>mayStillDeliver</code>; permukaan produk dan newsletter memvalidasi domainnya sebelum apa pun mencapai wire; teks sticker-pack tetap di dalam domain encoder.</li>
+<li>Pairing, kredensial, dan store: koherensi kredensial provisional bertahan melewati restart; material kunci sparse dan derivable ditolak di batas; jalur cancel dan reissue pairing settle tanpa membocorkan budget atau membangkitkan mesin tertutup; load store sesudah dispose tidak lagi membangkitkan state.</li>
+</ul>
+<p>Terbukti offline end-to-end (9.263 tes, 0 kegagalan). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap pada versi pin-nya sampai bukti itu mendarat.</p>
+</div>
 <div class="ver-block" id="v3031">
 <h2><span class="ver-chip">3.0.31</span> 3.0.31 — Rilis Pengerasan Jalur Terima &amp; Establishment</h2>
 <p>Antrean 100 item sejak 3.0.30 ditutup — 98 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, dan dua diparkir jujur karena bukti wire-nya belum terbukti (derivasi field reporting-token dan nomor field upiQrImageMessage, dicatat di katalog spec alih-alih dikarang).</p>
@@ -591,7 +602,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v<span class="npm-latest">3.0.31</span></div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Implementasi independen · AGPL-3.0 Lisensi · Dokumentasi untuk <code>@aunucore/baileys</code> paket · v<span class="npm-latest">3.0.32</span></div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
