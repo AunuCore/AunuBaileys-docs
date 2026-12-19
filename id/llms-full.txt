@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.29)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.30)
 
 
 ---
@@ -2970,6 +2970,22 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.30 3.0.30 — Rilis Pengerasan Identitas Tertaut & Jalur Kirim
+
+ Antrean 100 item sejak 3.0.29 ditutup — 96 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, 3 ditutup sebagai sudah tercakup rilis sebelumnya, dan satu permukaan pairing hosted diparkir jujur karena tata letak wire donor belum terbukti — plus perbaikan batas settle receive yang dilipat. 
+
+### Perbaikan
+
+- Penanganan identitas LID/PN tertaut kini konsisten di roster device, penyimpanan tc-token, stamp retry, cap re-send, witness bot-pending, dan cache metadata — link yang dipelajari di tengah seri tidak lagi membelah budget, witness, atau cache; lipatan alamat kelas hosted mendarat di chats, status store, broadcast list, dan emit notifikasi.
+
+- Mint signed-pre-key bundle pertama selalu menandai unpublished sampai settle; amplifikasi trial-decrypt kini beranggaran lintas sesi; batas settle receive diturunkan dari anggaran candidate-walk aktual, bukan kelipatan tetap.
+
+- Matriks rotasi MP4 dan flag UTF-8 stored-zip dihormati; permukaan group-history dan message-capping mendarat dari bukti donor; gerbang reissue pairing tidak lagi meng-charge budget untuk issuance yang ditolak server.
+
+- Opsi publik baru: metadataCacheBytes (default 16 MiB) dan RecentMessageStore maxBytes (default 32 MiB).
+
+ Terbukti offline ujung-ke-ujung (8.654 tes, 0 kegagalan). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi tetap pada versi pin sampai bukti itu mendarat. 
 
 ## 3.0.29 3.0.29 — Rilis Korektnes Sync App-State
 
