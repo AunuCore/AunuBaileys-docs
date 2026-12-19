@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.30</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.0.31</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -100,6 +100,17 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v3031">
+<h2><span class="ver-chip">3.0.31</span> 3.0.31 — Receive-Path &amp; Establishment Hardening Release</h2>
+<p>The 100-item queue accumulated since 3.0.30 is closed — 98 findings fixed, each with a regression test that fails without it, and two parked honestly where the wire evidence is not yet provable (reporting-token field derivation and the upiQrImageMessage field number, recorded in the spec catalog instead of invented).</p>
+<h3>Fixes</h3>
+<ul>
+<li>Receive path: bare shape probes no longer shadow valid stanza children or retry bundles behind revoked candidates; shape-invalid stored records read as not-in-store instead of a store failure, so redeliveries after restart deduplicate instead of decrypting twice; receipt handoff failure marks cover tracked sends and the synchronous ack decision; status-mention snapshots judge group mentions in the group domain.</li>
+<li>Establishment and flight parity: housekeeping runs the donor sequence (count, upload, passive, digest, announce); proactive app-state sync triggers are removed so sync runs only on dirty marks and key shares; the wss URL carries the ED routing parameter; the bare server address encodes as the dictionary token; the login payload matches the reference flight byte for byte. Server-issued media directPaths accept the full query alphabet and full-URL form — external snapshot sync completes on all five collections in the field.</li>
+<li>Send, store, and media: distribution ack tracking is per-attempt ordered; media uploads pin their byte view before reading options; tracked-send transport closures report <code>mayStillDeliver</code>; product and newsletter surfaces validate their domains before anything reaches the wire; sticker-pack text stays inside the encoder domain.</li>
+</ul>
+<p>Proven offline end-to-end (8,955 tests, 0 failures). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands.</p>
+</div>
 <div class="ver-block" id="v3030">
 <h2><span class="ver-chip">3.0.30</span> 3.0.30 — Linked-Identity &amp; Send-Path Hardening Release</h2>
 <p>The 100-item queue accumulated since 3.0.29 is closed — 96 findings fixed, each with a regression test that fails without it, 3 closed as already covered by the previous release, and one hosted-pairing surface parked honestly where the donor wire layout is unproven — plus a folded receive-settle fix.</p>
@@ -580,7 +591,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v<span class="npm-latest">3.0.30</span></div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v<span class="npm-latest">3.0.31</span></div></footer>
 <script src="/app.js"></script>
 </body>
 </html>

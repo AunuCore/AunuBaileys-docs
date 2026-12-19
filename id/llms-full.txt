@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.30)
+# @aunucore/baileys — dokumentasi lengkap (v3.0.31)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.0.31 3.0.31 — Rilis Pengerasan Jalur Terima & Establishment
+
+ Antrean 100 item sejak 3.0.30 ditutup — 98 temuan diperbaiki, masing-masing dengan tes regresi yang gagal tanpanya, dan dua diparkir jujur karena bukti wire-nya belum terbukti (derivasi field reporting-token dan nomor field upiQrImageMessage, dicatat di katalog spec alih-alih dikarang). 
+
+### Perbaikan
+
+- Jalur terima: probe bentuk telanjang tidak lagi men-shadow anak stanza sah atau bundle retry di belakang kandidat revoked; record tersimpan yang gagal validasi bentuk terbaca sebagai tidak-ada-record alih-alih kegagalan store, sehingga redelivery pasca-restart ter-dedupe alih-alih terdekripsi dua kali; mark kegagalan handoff receipt kini menjangkau kirim tracked dan keputusan ack sinkron; snapshot statusMentions menilai mention grup dalam domain grup.
+
+- Establishment dan paritas flight: housekeeping menjalankan sekuens donor (count, upload, passive, digest, announce); trigger sync app-state proaktif dihapus sehingga sync hanya berjalan pada dirty mark dan key share; URL wss membawa parameter routing ED; alamat server telanjang ter-encode sebagai token kamus; payload login cocok byte-per-byte dengan flight referensi. directPath media terbitan server menerima alfabet query penuh dan bentuk full-URL — sync snapshot eksternal tuntas di kelima koleksi di lapangan.
+
+- Kirim, store, dan media: pelacakan ack distribusi berurutan per-attempt; upload media mem-pin view byte sebelum membaca options; penutupan transport tracked-send melaporkan mayStillDeliver ; permukaan produk dan newsletter memvalidasi domainnya sebelum apa pun mencapai wire; teks sticker-pack tetap di dalam domain encoder.
+
+ Terbukti offline end-to-end (8.955 tes, 0 kegagalan). Bukti idle sesi registered sedang diverifikasi lapangan terhadap build ini; bot produksi sebaiknya tetap pada versi pin-nya sampai bukti itu mendarat. 
 
 ## 3.0.30 3.0.30 — Rilis Pengerasan Identitas Tertaut & Jalur Kirim
 

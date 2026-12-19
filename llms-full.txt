@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.0.30)
+# @aunucore/baileys — complete documentation (v3.0.31)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.0.31 3.0.31 — Receive-Path & Establishment Hardening Release
+
+ The 100-item queue accumulated since 3.0.30 is closed — 98 findings fixed, each with a regression test that fails without it, and two parked honestly where the wire evidence is not yet provable (reporting-token field derivation and the upiQrImageMessage field number, recorded in the spec catalog instead of invented). 
+
+### Fixes
+
+- Receive path: bare shape probes no longer shadow valid stanza children or retry bundles behind revoked candidates; shape-invalid stored records read as not-in-store instead of a store failure, so redeliveries after restart deduplicate instead of decrypting twice; receipt handoff failure marks cover tracked sends and the synchronous ack decision; status-mention snapshots judge group mentions in the group domain.
+
+- Establishment and flight parity: housekeeping runs the donor sequence (count, upload, passive, digest, announce); proactive app-state sync triggers are removed so sync runs only on dirty marks and key shares; the wss URL carries the ED routing parameter; the bare server address encodes as the dictionary token; the login payload matches the reference flight byte for byte. Server-issued media directPaths accept the full query alphabet and full-URL form — external snapshot sync completes on all five collections in the field.
+
+- Send, store, and media: distribution ack tracking is per-attempt ordered; media uploads pin their byte view before reading options; tracked-send transport closures report mayStillDeliver ; product and newsletter surfaces validate their domains before anything reaches the wire; sticker-pack text stays inside the encoder domain.
+
+ Proven offline end-to-end (8,955 tests, 0 failures). The registered-session idle proof is being field-verified against this build; production bots should stay on their pinned version until that proof lands. 
 
 ## 3.0.30 3.0.30 — Linked-Identity & Send-Path Hardening Release
 
