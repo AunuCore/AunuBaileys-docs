@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.1)
+# @aunucore/baileys — complete documentation (v3.1.2)
 
 
 ---
@@ -2970,6 +2970,26 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.2 3.1.2 — Acknowledgement, Media & Dedup Hardening Release
+
+ The 100-item queue accumulated since 3.1.1 is closed — 93 findings fixed and 7 closed by the same root-cause fixes, none parked, each with a regression test that fails without it. 
+
+### Fixes
+
+- Acknowledgement judging, completed across the surface: host ports that answer false or null are no longer read as success anywhere they remain — broadcast and newsletter senders, the core send port, transport connect and send, pairing finish and credential saves, signal-store writes (identity, pre-keys, sessions, sender keys, resets), app-state key and state stores, service lifecycle start/dispose and unsubscribe releases, and read receipts. A duplicate-id guard no longer opens when the store load answers false or null , and a Mex payload that is false or null no longer lets newsletter mutations emit success.
+
+- Callback binding: host-supplied option callbacks keep their options object as receiver in the remaining surfaces — newsletter batch sleep, frame-reassembler timeout, reaction and bug-log options, version-store fetch and write, anti-tele autoreply, voice-wake, and the WhatsApp Web version fetch and connect resolver.
+
+- Caps and duplicates: identical duplicate children no longer exhaust the examined budgets — participating groups, communities and their shared examined budget, community leave seen-sets, bulk duplicate completions, bot duplicate candidates, and retry-bundle sender-key and top-level duplicate children are deduplicated before the caps bite.
+
+- Media inspection: JPEG dimensions now honour EXIF orientation, so a portrait camera photo is stamped with its display size; sticker packs are recognised by the media inspector instead of reported missing; a QuickTime container is no longer sniffed as MP4, so an honest video/quicktime claim is accepted and a false video/mp4 claim is not stamped.
+
+- Receive-path dedup: a repeated view-once-unavailable notice no longer re-emits and re-draws a retry receipt on every redelivery, a notice from the account's own chat no longer passes binding, and repeated decryption failures of the same message id no longer count as consecutive strikes toward resetting a healthy peer session.
+
+- Keep-in-chat and scheduling: the interop arm of the keep-in-chat address gate now binds server and device like every other arm, so ghost keep keys no longer reach the host port; scheduled-media counting now sees compound media, so a sticker pack counts its stickers and a sticker-audio counts both attachments against the cap.
+
+ Proven offline end-to-end (9,986 tests, 0 failures). 
 
 ## 3.1.1 3.1.1 — Acknowledgement & Binding Hardening Release
 

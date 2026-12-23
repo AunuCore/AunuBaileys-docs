@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.1)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.2)
 
 
 ---
@@ -2970,6 +2970,26 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.2 3.1.2 — Rilis Pengerasan Acknowledgement, Media & Dedup
+
+ Antrean 100 item yang terkumpul sejak 3.1.1 ditutup — 93 temuan diperbaiki dan 7 tertutup oleh perbaikan akar yang sama, tanpa parkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Penilaian acknowledgement, tuntas di seluruh permukaan: port host yang menjawab false atau null tidak lagi dibaca sebagai sukses di mana pun tersisa — sender broadcast dan newsletter, port kirim inti, connect dan send transport, pairing finish dan simpan kredensial, tulis signal-store (identity, pre-key, sesi, sender key, reset), store kunci dan state app-state, lifecycle service start/dispose dan release unsubscribe, serta read receipt. Guard duplicate-id tidak lagi terbuka saat load store menjawab false atau null , dan payload Mex false atau null tidak lagi membuat mutasi newsletter emit sukses.
+
+- Binding callback: callback options dari host mempertahankan objek options-nya sebagai receiver di permukaan tersisa — sleep batch newsletter, timeout frame-reassembler, options reaksi dan bug-log, fetch dan write version-store, autoreply anti-tele, voice-wake, serta fetch versi WhatsApp Web dan resolver connect.
+
+- Cap dan duplikat: anak duplikat identik tidak lagi menghabiskan budget examined — grup dan komunitas participating beserta budget examined bersamanya, seen-set leave komunitas, completion duplikat bulk, kandidat duplikat bot, serta anak duplikat sender-key dan level-atas retry-bundle didedupe sebelum cap menggigit.
+
+- Inspeksi media: dimensi JPEG kini menghormati orientasi EXIF, sehingga foto kamera portrait terstempel ukuran display-nya; sticker pack dikenali inspector media alih-alih dilaporkan hilang; kontainer QuickTime tidak lagi di-sniff sebagai MP4, sehingga klaim jujur video/quicktime diterima dan klaim palsu video/mp4 tidak terstempel.
+
+- Dedup jalur terima: notice view-once-unavailable berulang tidak lagi emit ulang dan menarik retry receipt tiap redelivery, notice dari chat sendiri tidak lagi lolos binding, dan kegagalan dekripsi berulang id pesan yang sama tidak lagi dihitung strike berurutan menuju reset sesi peer sehat.
+
+- Keep-in-chat dan penjadwalan: lengan interop gerbang alamat keep-in-chat kini mengikat server dan device seperti lengan lain, sehingga kunci keep hantu tidak lagi mencapai port host; penghitung media terjadwal kini melihat media majemuk, sehingga sticker pack menghitung stikernya dan sticker-audio menghitung kedua lampirannya terhadap cap.
+
+ Terbukti offline end-to-end (9.986 tes, 0 kegagalan). 
 
 ## 3.1.1 3.1.1 — Rilis Pengerasan Acknowledgement & Binding
 

@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.1.1 — acknowledgement and binding hardening release; 3.1.0 — production-proven establishment release; 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.1.2 — acknowledgement, media and dedup hardening release; 3.1.1 — acknowledgement and binding hardening release; 3.1.0 — production-proven establishment release; 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.1.1 — acknowledgement and binding hardening release; 3.1.0 — production-proven establishment release; 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.1.2 — acknowledgement, media and dedup hardening release; 3.1.1 — acknowledgement and binding hardening release; 3.1.0 — production-proven establishment release; 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.1.1</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.1.2</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -100,6 +100,20 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v312">
+<h2><span class="ver-chip">3.1.2</span> 3.1.2 — Acknowledgement, Media &amp; Dedup Hardening Release</h2>
+<p>The 100-item queue accumulated since 3.1.1 is closed — 93 findings fixed and 7 closed by the same root-cause fixes, none parked, each with a regression test that fails without it.</p>
+<h3>Fixes</h3>
+<ul>
+<li>Acknowledgement judging, completed across the surface: host ports that answer <code>false</code> or <code>null</code> are no longer read as success anywhere they remain — broadcast and newsletter senders, the core send port, transport connect and send, pairing finish and credential saves, signal-store writes (identity, pre-keys, sessions, sender keys, resets), app-state key and state stores, service lifecycle start/dispose and unsubscribe releases, and read receipts. A duplicate-id guard no longer opens when the store load answers <code>false</code> or <code>null</code>, and a Mex payload that is <code>false</code> or <code>null</code> no longer lets newsletter mutations emit success.</li>
+<li>Callback binding: host-supplied option callbacks keep their options object as receiver in the remaining surfaces — newsletter batch sleep, frame-reassembler timeout, reaction and bug-log options, version-store fetch and write, anti-tele autoreply, voice-wake, and the WhatsApp Web version fetch and connect resolver.</li>
+<li>Caps and duplicates: identical duplicate children no longer exhaust the examined budgets — participating groups, communities and their shared examined budget, community leave seen-sets, bulk duplicate completions, bot duplicate candidates, and retry-bundle sender-key and top-level duplicate children are deduplicated before the caps bite.</li>
+<li>Media inspection: JPEG dimensions now honour EXIF orientation, so a portrait camera photo is stamped with its display size; sticker packs are recognised by the media inspector instead of reported missing; a QuickTime container is no longer sniffed as MP4, so an honest <code>video/quicktime</code> claim is accepted and a false <code>video/mp4</code> claim is not stamped.</li>
+<li>Receive-path dedup: a repeated view-once-unavailable notice no longer re-emits and re-draws a retry receipt on every redelivery, a notice from the account's own chat no longer passes binding, and repeated decryption failures of the same message id no longer count as consecutive strikes toward resetting a healthy peer session.</li>
+<li>Keep-in-chat and scheduling: the interop arm of the keep-in-chat address gate now binds server and device like every other arm, so ghost keep keys no longer reach the host port; scheduled-media counting now sees compound media, so a sticker pack counts its stickers and a sticker-audio counts both attachments against the cap.</li>
+</ul>
+<p>Proven offline end-to-end (9,986 tests, 0 failures).</p>
+</div>
 <div class="ver-block" id="v311">
 <h2><span class="ver-chip">3.1.1</span> 3.1.1 — Acknowledgement &amp; Binding Hardening Release</h2>
 <p>The 100-item queue accumulated since 3.1.0 is closed — all 100 findings fixed, none parked, each with a regression test that fails without it.</p>
@@ -638,7 +652,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v<span class="npm-latest">3.1.1</span></div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v<span class="npm-latest">3.1.2</span></div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
