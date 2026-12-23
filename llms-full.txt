@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.0)
+# @aunucore/baileys — complete documentation (v3.1.1)
 
 
 ---
@@ -2970,6 +2970,24 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.1 3.1.1 — Acknowledgement & Binding Hardening Release
+
+ The 100-item queue accumulated since 3.1.0 is closed — all 100 findings fixed, none parked, each with a regression test that fails without it. 
+
+### Fixes
+
+- Acknowledgement judging: host ports that answer false or null are no longer read as success. A message-store upsert that did not commit no longer draws a receipt, a receipt handoff that did not land no longer locks out redelivery, a peer bundle that did not land is no longer counted as applied, and the core send port no longer resolves a send that never left. The same judgement covers store writes across the auth-state backends, including the Redis and SQLite adapters.
+
+- Callback binding: host-supplied option callbacks ( sleep , now , fetch , unsubscribe and their neighbours) are invoked with their options object as receiver across the reconnect manager, session watchdog, pairing managers, newsletter batch actions and the client factory, so method-style host implementations keep their state.
+
+- Caps and duplicates: identical duplicate children no longer exhaust the examined budgets that guard stanza parsing — duplicate encryption candidates, identity and registration copies, and sparse-first completions are deduplicated or completed before the caps bite, so the genuine candidate behind a wall of copies is still reached. Roster and metadata caps count usable entries, and bulk budgets are shared across containers instead of resetting per container.
+
+- Auth state and store: disposing and recreating a store namespace no longer severs the shared epoch and write tracker, so a legacy write can no longer resurrect a record after clearAll ; the auth-state factory is reachable from the package surface through the new ./store entry point, in both ESM and CommonJS; recency refresh covers the outer maps of the distribution refusal memo and walk cache.
+
+- Transport and identity: the transport cipher rejects identical send and receive keys instead of reusing a GCM nonce space across directions; the WhatsApp Web version fetch is bounded; an interop downgrade can no longer force plaintext onto a newsletter channel; legacy LID slots fold consistently in distribution walks and group sends.
+
+ Proven offline end-to-end (9,675 tests, 0 failures). 
 
 ## 3.1.0 3.1.0 — Production-Proven Establishment Release
 

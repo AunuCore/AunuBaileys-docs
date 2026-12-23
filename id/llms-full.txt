@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.0)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.1)
 
 
 ---
@@ -2970,6 +2970,24 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.1 3.1.1 — Rilis Pengerasan Acknowledgement & Binding
+
+ Antrean 100 item yang terkumpul sejak 3.1.0 ditutup — seluruh 100 temuan diperbaiki, tanpa parkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Penilaian acknowledgement: port host yang menjawab false atau null tidak lagi dibaca sebagai sukses. Upsert message-store yang tidak ter-commit tidak lagi menarik receipt, handoff receipt yang tidak mendarat tidak lagi mengunci redelivery, bundle peer yang tidak mendarat tidak lagi dihitung terpasang, dan port kirim inti tidak lagi me-resolve kiriman yang tak pernah berangkat. Penilaian yang sama berlaku untuk tulis store di semua backend auth-state, termasuk adapter Redis dan SQLite.
+
+- Binding callback: callback options dari host ( sleep , now , fetch , unsubscribe dan tetangganya) dipanggil dengan objek options-nya sebagai receiver di reconnect manager, session watchdog, pairing manager, aksi batch newsletter dan factory client, sehingga implementasi host bergaya method mempertahankan state-nya.
+
+- Cap dan duplikat: anak duplikat identik tidak lagi menghabiskan budget examined yang menjaga parsing stanza — kandidat enkripsi duplikat, salinan identity dan registration, serta completion sparse-first didedupe atau dilengkapi sebelum cap menggigit, sehingga kandidat asli di balik dinding salinan tetap tercapai. Cap roster dan metadata menghitung entri yang usable, dan budget bulk dibagi antar-container alih-alih reset per container.
+
+- Auth state dan store: dispose lalu recreate namespace store tidak lagi memutus epoch dan write-tracker bersama, sehingga write lama tidak bisa membangkitkan record sesudah clearAll ; factory auth-state terjangkau dari permukaan paket lewat entry point baru ./store , di ESM maupun CommonJS; refresh recency mencakup peta luar memo penolakan distribusi dan walk cache.
+
+- Transport dan identitas: cipher transport menolak kunci kirim dan terima yang identik alih-alih memakai ulang ruang nonce GCM antar-arah; fetch versi WhatsApp Web dibatasi; downgrade interop tidak lagi bisa memaksa plaintext ke channel newsletter; slot LID legacy terlipat konsisten di walk distribusi dan kiriman grup.
+
+ Terbukti offline end-to-end (9.675 tes, 0 kegagalan). 
 
 ## 3.1.0 3.1.0 — Rilis Establishment Terbukti Produksi
 
