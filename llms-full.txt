@@ -2999,7 +2999,7 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 
 - Store, migration, and reconnect: corrupt-slot eviction and holder baselines persist through failure seams with retry instead of vanishing silently; migration no longer skips message-secret slots on empty evidence; reconnect stability floors hold for instant connect-drop cycles; pending-end waits are bounded so a never-settling end cannot wedge the loop; QR secret rotation no longer burns a pairing attempt on a save timeout.
 
- Proven offline end-to-end (9.473 tests, 0 failures) and in production: the establishment basis of this release has carried a live bot since 21 December 2026. 
+ Proven offline end-to-end (9,473 tests, 0 failures) and in production: the establishment basis of this release has carried a live bot since 21 December 2026. 
 
 ## 3.0.32 3.0.32 — Receive, Send & Pairing Hardening Release
 
