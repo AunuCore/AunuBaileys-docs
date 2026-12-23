@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.0.32)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.0)
 
 
 ---
@@ -2970,6 +2970,36 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.0 3.1.0 — Rilis Establishment Terbukti Produksi
+
+ Antrean 72 item yang terkumpul sejak 3.0.32 ditutup — 71 temuan diperbaiki dan satu sudah tertutup pohon, setiap perbaikan dengan tes regresi yang gagal tanpanya. Rilis ini membawa perbaikan yang mengantar lini v3 ke produksi: bukti idle sesi terdaftar tidak lagi tertunda. Bukti itu mendarat di lapangan pada 21 Desember 2026 — 21 dari 21 ping keepalive terjawab, jendela idle penuh 539 detik ditutup capture bukan server, kelima koleksi app-state tersinkron, pesan live mengalir sepanjang jendela — dan bot produksi berjalan di atas basis ini sejak saat itu. 
+
+### Establishment, terbukti di produksi
+
+- Frame kontrol WebSocket (ping/pong/close) tidak lagi masuk reassembler sebagai data. Pong keepalive yang tiba sebelum hasil ping sebelumnya mendesinkronkan state prefix-panjang dan menyerap senyap semua frame berikutnya, termasuk hasil ping itu sendiri — sesi mati sekitar 25 detik sesudah open, tepat pada pong pertama. Chunk kontrol kini dibuang di batas frame; capture lapangan menunjukkan 78 chunk kontrol dibuang tanpa satu pun frame data hilang.
+
+- Sync app-state proaktif saat registrasi dipulihkan. Perbandingan lapangan menunjukkan jalur sync terbuka membuka establishment lebih jauh daripada jalur dirty-mark saja; sync kembali berjalan saat registrasi, di samping dirty mark dan key share.
+
+- Permukaan ESM dan CommonJS terverifikasi identik di kesembilan titik ekspor (root, bus, codec, diagnostics, migration, session, signal, transport, voip) — setiap named export ter-link statis di kedua sistem modul, tanpa entri undefined.
+
+### Pesan langsung
+
+- Kegagalan dekripsi 1:1 pertama dari rantai sesi yang divergen kini langsung menarik retry receipt ber-bundle, sehingga peer membangun ulang sesi dan mengirim ulang alih-alih pesan di-ack senyap lalu hilang; reset sesi tetap menunggu ambang eskalasi.
+
+### Perbaikan
+
+- Signal dan sesi: heal signing-key tidak lagi berhenti di plafon budget resync, dan arm ancestor-promotion meng-heal signing-key seperti saudaranya; walk distribusi sender-key dan batch mint one-time pre-key berhenti saat caller timeout alih-alih berjalan sebagai zombie; save encrypt grup yang mendarat sesudah abandon tidak lagi membakar iterasi sender-key; heal signed-pre-key saat reseed dan muat tombstone menyuarakan kegagalan lewat seam alih-alih macet senyap; rantai sesi slot legacy dicoba lagi sesudah kegagalan decrypt raw.
+
+- Gerbang lifecycle: emit kegagalan dari generasi mati — receipt, fan-out, bundle-fetch, penerbitan tc-token, parse-failure, dan groups.update bulk final — kini bergerbang generasi dan state dispose, sehingga restart tidak pernah mengumumkan vonis lifecycle sebelumnya; eskalasi sesi korup tidak lagi menyala pada setiap kegagalan; hop kirim-ulang 1:1 tidak lagi memberi sinyal ganda untuk satu receipt logis; builder status-mention menilai mention dengan gerbang yang sama seperti jalur kirim.
+
+- Media: domain directPath terbitan server dilengkapi di semua cermin — sisi unduh, parse/encode proto, dan respons upload menerima locator asli ber-query; URL media berfragmen ditolak; builder sticker-audio menilai hash suara EXIF terhadap byte audionya; blob sticker-pack keyless non-plaintext tidak lagi melaporkan sukses kirim palsu; builder yang memegang byte media menstempel mimetype, kontainer, durasi MP3, dan dimensi JPEG dari byte itu sendiri; upload sound-sticker yang gagal tidak lagi membuang saudaranya yang sudah mendarat.
+
+- Grup dan komunitas: truncation roster dinilai dari bukti field dan dibawa melewati single-read serta completion bulk, sehingga roster terpotong tidak pernah diterbitkan atau di-cache sebagai lengkap; pesan view-once ter-forward tidak lagi lolos ke group-history share; encoding mention melipat kembaran hosted/polos dan device; loop snapshot peserta menghormati klaim length sekali-baca; walk biner newsletter tidak lagi memanggil getter di luar jendelanya.
+
+- Store, migrasi, dan reconnect: eviksi slot korup dan baseline holders persist lewat seam kegagalan dengan retry alih-alih hilang senyap; migrasi tidak lagi melewatkan slot message-secret pada bukti kosong; lantai stabilitas reconnect berlaku untuk siklus connect-drop instan; penantian pending-end dibatasi sehingga end yang tak pernah settle tidak mem-wedge loop; rotasi secret QR tidak lagi membakar attempt pairing pada timeout save.
+
+ Terbukti offline end-to-end (9.473 tes, 0 kegagalan) dan di produksi: basis establishment rilis ini telah membawa bot live sejak 21 Desember 2026. 
 
 ## 3.0.32 3.0.32 — Rilis Pengerasan Terima, Kirim & Pairing
 

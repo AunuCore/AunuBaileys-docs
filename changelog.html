@@ -7,10 +7,10 @@
   try { var t = localStorage.getItem("abdocs-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <title>Changelog — @aunucore/baileys Docs</title>
-<meta name="description" content="Release notes for @aunucore/baileys: 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta name="description" content="Release notes for @aunucore/baileys: 3.1.0 — production-proven establishment release; 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <link rel="canonical" href="https://docsjs.aunucore.eu.cc/changelog" />
 <meta property="og:title" content="@aunucore/baileys Docs — Changelog" />
-<meta property="og:description" content="Release notes for @aunucore/baileys: 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
+<meta property="og:description" content="Release notes for @aunucore/baileys: 3.1.0 — production-proven establishment release; 3.0.32 — receive, send, and pairing hardening release; 3.0.31 — receive-path and establishment hardening release; 3.0.30 — linked-identity and send-path hardening release; 3.0.29 — app-state sync correctness release; 3.0.28 — channel status and hardening release; 3.0.27 — hardening and correctness release; 3.0.26 — anti-ban and integrity release; 3.0.25 — hardening and integrity release; 3.0.24 — app-state key-request and integrity release; 3.0.23 — send-path and session-gate release; 3.0.22 — registered-session release; 3.0.21 — session-integrity release; 3.0.20 — fix-all release; 3.0.19 — offline-drain fix release; 3.0.18 — query-routing fix release; 3.0.17 — session-stanza fix release; 3.0.16 — keepalive fix release; 3.0.15 — handshake fix release; 3.0.14 — hardening &amp; anti-ban waiting release; 3.0.13 — fix, support &amp; helper release; 3.0.12 — support release; 3.0.11 — fix release; 3.0.10 — maintenance release; 3.0.9, 3.0.8, 3.0.7, 3.0.6, 3.0.5, 3.0.4, 3.0.3, 3.0.2, 3.0.1 and 3.0.0 below." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://docsjs.aunucore.eu.cc/changelog" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖤</text></svg>" />
@@ -33,7 +33,7 @@
       <kbd class="search-kbd">⌘K</kbd>
     </div>
     <nav class="top-links">
-      <span class="ver-chip">npm v<span class="npm-latest">3.0.32</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
+      <span class="ver-chip">npm v<span class="npm-latest">3.1.0</span></span> <span class="npm-live-dot muted" style="font-size:12px"></span>
       <a class="hide-m" href="https://www.npmjs.com/package/@aunucore/baileys" target="_blank" rel="noopener">npm</a>
       <a class="hide-m" href="/changelog">Changelog</a>
       <span class="lang-switch" role="navigation" aria-label="Language"><a class="active" href="/changelog" aria-current="true">EN</a><a href="/id/changelog" hreflang="id">ID</a></span>
@@ -100,6 +100,29 @@
   <main>
 <h1 class="page">Changelog</h1>
 <p class="muted">Release history for @aunucore/baileys.</p>
+<div class="ver-block" id="v310">
+<h2><span class="ver-chip">3.1.0</span> 3.1.0 — Production-Proven Establishment Release</h2>
+<p>The 72-item queue accumulated since 3.0.32 is closed — 71 findings fixed and one already closed by the tree, each fix with a regression test that fails without it. This release carries the fix that took the v3 line into production: the registered-session idle proof is no longer pending. It landed in the field on 21 December 2026 — 21 of 21 keepalive pings answered, a full 539-second idle window closed by the capture rather than the server, all five app-state collections synced, live messages flowing throughout — and a production bot has run on this basis since.</p>
+<h3>Establishment, proven in production</h3>
+<ul>
+<li>WebSocket control frames (ping/pong/close) no longer enter the frame reassembler as data. A keepalive pong arriving ahead of a ping result previously desynchronised the length-prefix state and silently absorbed every following frame, including the ping result itself — the session died about 25 seconds after open, at the first pong. Control chunks are now dropped at the frame boundary; the field capture shows 78 control chunks discarded with zero data frames lost.</li>
+<li>Proactive app-state sync at registration is restored. Field comparison showed the open sync path establishes further than the dirty-mark-only path; sync again runs at registration, alongside dirty marks and key shares.</li>
+<li>ESM and CommonJS surfaces are verified identical across all nine export entry points (root, bus, codec, diagnostics, migration, session, signal, transport, voip) — every named export links statically in both module systems, with no undefined entries.</li>
+</ul>
+<h3>Direct messages</h3>
+<ul>
+<li>A first 1:1 decrypt failure from a diverged session chain now draws a bundled retry receipt immediately, so the peer rebuilds the session and resends instead of the message being silently acknowledged and lost; session reset still waits for the escalation threshold.</li>
+</ul>
+<h3>Fixes</h3>
+<ul>
+<li>Signal and sessions: signing-key healing no longer stops at the resync budget ceiling, and the ancestor-promotion arm heals signing keys like its sibling; sender-key distribution walks and one-time pre-key mint batches abandon at caller timeout instead of running as zombies; a group encrypt save landing after abandon no longer burns a sender-key iteration; signed-pre-key reseed healing and tombstone loads surface failures through seams instead of wedging silently; legacy-slot session chains are tried again after a raw decrypt failure.</li>
+<li>Lifecycle gating: failure emits from a dead generation — receipt, fan-out, bundle-fetch, tc-token issuance, parse-failure, and the final bulk <code>groups.update</code> — are now gated by generation and dispose state, so a restart never announces the previous lifecycle's verdicts; corrupt-session escalation no longer fires on every failure; a 1:1 resend hop no longer double-signals one logical receipt; the status-mention builder judges mentions by the same gate as the send path.</li>
+<li>Media: the server-issued directPath domain is completed on every mirror — download side, proto parse/encode, and upload responses accept genuine query-carrying locators; media URLs with fragments are refused; sticker-audio builders judge the EXIF sound hash against the audio bytes; keyless non-plaintext sticker-pack blobs no longer report false send success; builders that hold the media bytes stamp mimetype, container, MP3 duration, and JPEG dimensions from the bytes themselves; a failed sound-sticker upload no longer discards its landed sibling.</li>
+<li>Groups and communities: roster truncation is judged from field evidence and carried through single-reads and bulk completions, so a truncated roster is never published or cached as complete; forwarded view-once messages no longer slip into group-history shares; mention encoding folds hosted/plain twins and devices; participant snapshot loops honour single-read length claims; the newsletter binary walk no longer invokes getters outside its window.</li>
+<li>Store, migration, and reconnect: corrupt-slot eviction and holder baselines persist through failure seams with retry instead of vanishing silently; migration no longer skips message-secret slots on empty evidence; reconnect stability floors hold for instant connect-drop cycles; pending-end waits are bounded so a never-settling end cannot wedge the loop; QR secret rotation no longer burns a pairing attempt on a save timeout.</li>
+</ul>
+<p>Proven offline end-to-end (9.473 tests, 0 failures) and in production: the establishment basis of this release has carried a live bot since 21 December 2026.</p>
+</div>
 <div class="ver-block" id="v3032">
 <h2><span class="ver-chip">3.0.32</span> 3.0.32 — Receive, Send &amp; Pairing Hardening Release</h2>
 <p>The 100-item queue accumulated since 3.0.31 is closed — all 100 findings fixed, each with a regression test that fails without it.</p>
@@ -602,7 +625,7 @@
     <nav class="toc-nav"></nav>
   </aside>
 </div>
-<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v<span class="npm-latest">3.0.32</span></div></footer>
+<footer><div class="footer-inner">🖤 @aunucore/baileys — by <b>AunuCore Creative Network</b> · Independent implementation · AGPL-3.0 License · Documentation for the <code>@aunucore/baileys</code> package · v<span class="npm-latest">3.1.0</span></div></footer>
 <script src="/app.js"></script>
 </body>
 </html>
