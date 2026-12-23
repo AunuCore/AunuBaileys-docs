@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.2)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.3)
 
 
 ---
@@ -2970,6 +2970,22 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.3 3.1.3 — Rilis Pengerasan Bentuk Acknowledgement & Verdict Load
+
+ Antrean 100 item sejak 3.1.2 tuntas — seluruh 100 temuan diperbaiki, tidak ada yang diparkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Penilaian acknowledgement tuntas untuk semua bentuk jawaban: port host yang menjawab primitif atau array alih-alih void atau objek sesuai kontrak tidak lagi dibaca sukses di mana pun — pengirim rich-menu dan broadcast, sleep pacing send-queue dan photo-reaction, connect dan backoff reconnect, presence, pengiriman status newsletter beserta acknowledgement-nya, pengirim sticker dan sound-sticker, view-once dan posting status, connect transport dan companion-finish, emisi watchdog, serta store kredensial, pairing-window, dan versi. Acknowledgement sleep dan unsubscribe kini dinilai di semua tempat yang sebelumnya mengabaikannya: unsubscribe yang ditolak mempertahankan handle dan memblokir restart sampai release bersih mendarat.
+
+- Jawaban load dinilai, bukan dianggap absent: jawaban primitif atau array dari load store — material identitas dan sesi signal, load kredensial dan pairing-window, kunci app-state, enumerasi state dan kunci, entri dan indeks tc-token, guard duplicate-id, dan lookup pesan view-once — kini memunculkan verdict terstruktur alih-alih dibaca sebagai data hilang. Enumerasi non-array pada sweep witness partial-restore adalah verdict seam, bukan skip senyap; menyimpan message secret yang sudah kedaluwarsa menghapus record hidup; koherensi holder mencakup previous holder selain holder kini.
+
+- Binding callback dan cap: callback opsi host yang melempar saat bind muncul sebagai error terstruktur, bukan exception mentah dari konstruktor. Salinan media dinilai dari byte length sebelum apa pun disalin, respons fetch berbentuk array adalah malformed terminal alih-alih membakar failover seolah outage, final URL non-string dinilai terhadap allowlist host alih-alih mendarat tanpa pemeriksaan, dan sweep temp basi saat cold load dibatasi 25.000 entri diperiksa.
+
+- Dedup dan penjadwalan: kegagalan dekripsi berulang pada id pesan yang sama tidak lagi terhitung strike berurutan menuju reset sesi peer yang sehat, pengulangan deskripsi dan statement Mex dideduplikasi tanpa menelan toggle-back yang asli, limit media teriklan mengambil limit usable terkecil antar entri ter-fold, penghitungan media terjadwal melihat media majemuk, arm broadcast mengikat device suffix nol, set kode terminal diekspor sebagai salinan defensif, dan registry handler transport WebSocket kini refcount dengan handle idempoten.
+
+ Terbukti offline end-to-end (10.729 tes, 0 kegagalan). 
 
 ## 3.1.2 3.1.2 — Rilis Pengerasan Acknowledgement, Media & Dedup
 
