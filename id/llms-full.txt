@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.3)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.4)
 
 
 ---
@@ -2970,6 +2970,22 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.4 3.1.4 — Rilis Pengerasan Acknowledgement Record Definitif & Cap
+
+ Antrean 100 item sejak 3.1.3 tuntas — 95 temuan diperbaiki dan 5 tertutup oleh predikat acknowledgement bersama yang diperbaiki dalam batch yang sama, tidak ada yang diparkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Acknowledgement record definitif dinilai di semua seam: jawaban host ber- {acknowledged: false} atau field error non-kosong tidak lagi dibaca sukses di mana pun — commit store dan handoff delivery receipt, pengirim rich-menu, sticker, sound-sticker, status dan channel, pacing photo-reaction, connect dan handshake client, save kredensial pairing-code, connect dan backoff reconnect, emisi watchdog, tulis version-store, tulis SQL dan adapter, tulis tc-token, kunci app-state, save migrasi, dan scan Redis. Judge unsubscribe kernel menerapkan aturan yang sama, sehingga unsubscribe yang ditolak mempertahankan handle dan memblokir restart alih-alih membocorkan handler, dan CommunitiesService.dispose kini menilai acknowledgement-nya alih-alih mengabaikan jawaban false dan null sekalipun.
+
+- Penolakan load dinilai, bukan di-heal: record definitif di samping material yang tampak sah pada tulis signal, load registration-id, load holder sender-key grup, load sesi, load peer-identity, atau load pre-key high-water adalah verdict penolakan, sehingga state segar tidak lagi dicetak, dirotasi, atau di-heal di atas jawaban store yang gagal. Purge hook, penerapan patch chat, dan guard duplicate-id juga berhenti membaca penolakan definitif sebagai pekerjaan tuntas.
+
+- Cap di tempat salinan tak berbatas: nama event, id message-edit, supplied query id, URL transport, tag node, id channel-status dan atribut acknowledgement, hostname media dan query locator, roster dan kunci metadata grup, sumber sticker-pack, normalisasi audio dua arah, hasil view-once dan input enkripsi media, encoding indeks chat, komposit message-secret, dan agregat korban trim dibatasi sebelum apa pun disalin atau dialokasikan, dan encoding frame menghormati plafon 10 MiB yang sama dengan penerimaan frame. Dimensi PNG IHDR dan kanvas GIF dinilai, brand ftyp menjawab MIME aslinya alih-alih video/mp4 untuk semuanya, dan thumbnail jpeg wajib membawa frame JPEG asli sebelum re-encode.
+
+- Binding diperketat: binding riwayat LID/PN menolak hantu leading-zero dan device suffix, alamat vote poll terikat bentuk identitas asli, otorisasi retry group-history dan id kandidat terikat domainnya, kunci holder grup hantu ditolak, dan arm interop terikat servernya. Opsi numerik transport yang datang sebagai string environment dikoersi dan dinilai, fetcher versi non-fungsi atau revoked muncul sebagai error terstruktur, dan panggilan seed/reseed identity menolak kunci tak dikenal alih-alih membuangnya.
+
+ Terbukti offline end-to-end (11.206 tes, 0 kegagalan). 
 
 ## 3.1.3 3.1.3 — Rilis Pengerasan Bentuk Acknowledgement & Verdict Load
 
