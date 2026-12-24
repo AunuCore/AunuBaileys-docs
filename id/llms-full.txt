@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.6)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.7)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.7 3.1.7 — Rilis Pengerasan Record & Iterator Ber-Field Definitif
+
+ 100 item berikutnya dari antrean terverifikasi sejak 3.1.6 ditutup — 95 temuan diperbaiki dan lima ditutup oleh pohon, tidak ada yang diparkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Field definitif di samping material sah kini dinilai di seam terfile yang tersisa: record, array, payload bytes, objek bersarang, objek host, fungsi, atau iterator yang membawa field error / errors non-kosong atau acknowledged: false di samping material yang tampak sah tidak lagi diterima sebagai material itu. Penilaian mencakup material media (allowlist musik, bytes EXIF stiker dan sticker-pack, sound sticker, unduhan view-once, reaction watcher, allowed media host, descriptor photo-reaction, input external ad-reply dan newsletter-status), material auth-state dan store (record identity, pre-key, signed pre-key, secret, sender-key state, holder, peer, dan tombstone, port dan iterator version-store, iterator list host, SQL, Mongo, dan Redis), material jalur terima (permukaan PDO resend, vote poll, edit pesan, dekripsi msmsg, pemrosesan history, resend anti-delete), material jalur kirim (message capping, metadata terjadwal, builder rich-menu dan review-and-pay, payload legacy interactive dan rich-widget, identitas mention), material sesi dan pairing (input crypto asimetris dan AES-GCM/SHA-256/HKDF, codec handshake, sertifikat, dan client payload, penanda provisional-pairing, snapshot kredensial, callback frame-reassembler, port version-fetch), material signal (predikat bytes kunci, sender-key state dan sesi bersarang, save memory-store, jawaban tombstone), serta material grup, komunitas, chat, dan notifikasi (hook typed-bus, konstruktor event-bridge, invite child, container linked-group, node tc-token).
+
+- Iterator auth-state kini dinilai sebelum pull apa pun: jawaban Symbol.iterator , iterator, next, atau step yang definitif menolak sebelum entri dikonsumsi, dan step status-store yang definitif me-rollback store. Bytes yang masuk pembaca field proto fail-closed pada accessor yang melempar.
+
+- Lima item terfile ternyata sudah ditutup oleh pohon — bytes kunci definitif sudah ditolak akar intrinsic-length dan gerbang holder wave-1 — dan kini membawa gerbang eksplisit atau kunci regresi.
+
+ Terbukti offline end-to-end (13.173 tes, 0 kegagalan). 
 
 ## 3.1.6 3.1.6 — Rilis Pengerasan Promise & Store Ber-Field Definitif
 

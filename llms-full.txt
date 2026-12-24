@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.6)
+# @aunucore/baileys — complete documentation (v3.1.7)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.7 3.1.7 — Definitive-Field Record & Iterator Hardening Release
+
+ The next 100 items of the verified queue since 3.1.6 are closed — 95 findings fixed and five closed by the tree, none parked, each with a regression test that fails without it. 
+
+### Fixes
+
+- Definitive fields beside lawful material are judged at the remaining filed seams: a record, array, byte payload, nested object, host object, function or iterator carrying a non-empty error / errors field or acknowledged: false next to otherwise valid material is no longer accepted as that material. The judgement covers media material (music allowlists, sticker EXIF and sticker-pack bytes, sound stickers, view-once downloads, reaction watchers, allowed media hosts, photo-reaction descriptors, external ad-reply and newsletter-status inputs), auth-state and store material (identity, pre-key, signed pre-key, secret, sender-key state, holder, peer and tombstone records, version-store ports and iterators, host, SQL, Mongo and Redis list iterators), receive-path material (PDO resend surfaces, poll votes, message edits, msmsg decryption, history processing, anti-delete resends), send-path material (message capping, scheduled metadata, rich-menu and review-and-pay builders, legacy interactive and rich-widget payloads, mention identities), session and pairing material (asymmetric crypto and AES-GCM/SHA-256/HKDF inputs, handshake, certificate and client-payload codecs, provisional-pairing markers, credential snapshots, frame-reassembler callbacks, version-fetch ports), signal material (key-byte predicates, nested sender-key and session state, memory-store saves, tombstone answers), and group, community, chat and notification material (typed-bus hooks, event-bridge constructors, child invites, linked-group containers, tc-token nodes).
+
+- Auth-state iterators are now judged before any pull: a definitive Symbol.iterator , iterator, next or step answer refuses before entries are consumed, and a definitive status-store step rolls the store back. Bytes entering the proto field reader fail closed on a throwing accessor.
+
+- Five filed items were already closed by the tree — definitive key bytes were already refused by the intrinsic-length root and the wave-1 holder gates — and now carry explicit gates or regression locks.
+
+ Proven offline end-to-end (13,173 tests, 0 failures). 
 
 ## 3.1.6 3.1.6 — Definitive-Field Promise & Store Hardening Release
 
