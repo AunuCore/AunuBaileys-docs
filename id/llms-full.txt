@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.4)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.5)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.5 3.1.5 — Rilis Pengerasan Material Ber-Field Definitif & Cap
+
+ Antrean 100 item sejak 3.1.4 tuntas — seluruh 100 temuan diperbaiki, tidak ada yang tertutup pohon dan tidak ada yang diparkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Field definitif di samping material sah kini dinilai di semua seam terfile: record, array, payload bytes, atau objek bersarang yang membawa field error / errors non-kosong atau acknowledged: false di samping material yang tampak sah tidak lagi diterima sebagai material itu. Penilaian mencakup slot lifecycle dan refusal pada engine provider, ingest participating-sync grup, deskriptor upload dan download media, tulis store auth-state pada adapter SQL, Mongo, Redis, dan object-storage, material jalur terima (info sesi peer, dekripsi plaintext, pemulihan bundle, secret edit tertahan), material jalur kirim (node tc-token, roster device, audiens status, baseline holder, identitas kredensial, query bundle), array call-slot dan key pair bersarang, envelope Mex, metadata dan parser daftar newsletter, serta material objek host yang diserahkan ke konstruktor dan port.
+
+- Penolakan menghentikan efek samping, bukan ikut terbawa: container participating-sync definitif tidak lagi mengevict cache grup atau mengemit leave palsu, record media-connection definitif tidak lagi di-cache, respons upload definitif ber-locator tidak lagi dibaca sebagai upload sukses, dan jawaban record-store definitif tidak lagi membakar cap retry. Pemilihan group-history menilai acknowledged: false selain flag error yang sudah dihormatinya, dan konten stanza tak terbaca diperlakukan sebagai tanpa data, bukan penolakan definitif.
+
+- Cap di tempat salinan tak berbatas: nilai tc-token dibatasi sebelum decoding base64, reader metadata Ogg dan WebP dibatasi 64 MiB, dan payload wallpaper over-cap diteruskan tanpa menyalin snapshot lebih dulu. Penilaian juga meluas, menurut kelasnya, ke semua slot baca di balik helper call-slot bersama dan semua permukaan iq di balik helper result bersama.
+
+ Terbukti offline end-to-end (11.830 tes, 0 kegagalan). 
 
 ## 3.1.4 3.1.4 — Rilis Pengerasan Acknowledgement Record Definitif & Cap
 

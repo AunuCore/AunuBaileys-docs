@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.4)
+# @aunucore/baileys — complete documentation (v3.1.5)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.5 3.1.5 — Definitive-Field Material & Caps Hardening Release
+
+ The 100-item queue accumulated since 3.1.4 is closed — all 100 findings fixed, none closed by the tree and none parked, each with a regression test that fails without it. 
+
+### Fixes
+
+- Definitive fields beside lawful material are judged everywhere they were filed: a record, array, byte payload or nested object carrying a non-empty error / errors field or acknowledged: false next to otherwise valid material is no longer accepted as that material. The judgement now covers lifecycle and refusal slots on the engine provider, group participating-sync ingest, media upload and download descriptors, auth-state store writes across the SQL, Mongo, Redis and object-storage adapters, receive-path material (peer session info, plaintext decrypt, bundle recovery, retained edit secrets), send-path material (tc-token nodes, device rosters, status audiences, holder baselines, credential identity, bundle queries), call-slot arrays and nested key pairs, Mex envelopes, newsletter metadata and list parsers, and host-object material handed to constructors and ports.
+
+- Refusals stop side effects instead of riding along: a definitive participating-sync container no longer evicts the group cache or emits a phantom leave, a definitive media-connection record is no longer cached, a definitive upload response carrying a locator is no longer read as a successful upload, and a definitive record-store answer no longer burns the retry cap. Group-history selection judges acknowledged: false as well as the error flag it already honoured, and unreadable stanza content is treated as no data rather than as a definitive refusal.
+
+- Caps where copies were unbounded: tc-token values are bounded before base64 decoding, the Ogg and WebP metadata readers are bounded at 64 MiB, and an over-cap wallpaper payload is forwarded without copying a snapshot first. Judgement also extends, by class, to every read slot behind the shared call-slot helper and every iq surface behind the shared result helper.
+
+ Proven offline end-to-end (11,830 tests, 0 failures). 
 
 ## 3.1.4 3.1.4 — Definitive-Record Acknowledgement & Caps Hardening Release
 
