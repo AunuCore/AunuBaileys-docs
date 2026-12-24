@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.7)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.8)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.8 3.1.8 — Rilis Pengerasan Ejaan Errors & Ack Ber-Field Definitif
+
+ 100 item berikutnya dari antrean terverifikasi sejak 3.1.7 ditutup — 97 temuan diperbaiki dan tiga ditutup pohon, tidak ada yang diparkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Penilaian field definitif kini mencakup ejaan errors di semua tempat ejaan error sudah dinilai: field errors non-kosong di samping material sah ditolak persis seperti error atau acknowledged: false , sedangkan ejaan kosong tetap sah. Penilaian menjangkau material koneksi dan pairing (jawaban wa-version bersarang, klasifikasi node-error, pembuatan klien signal-provider, handler onNode, info dan fungsi soket reconnect, notifikasi primary-hello, predikat bytes crypto, codec encode/decode node-frame, bytes kirim transport), material signal dan auth-state (load guard sesi bersarang, bytes identitas dan ratchet terserialisasi, public key signed-pre-key di memory store dan adapter auth-state), material grup dan komunitas (children metadata, entry join-request dan member-tag notifikasi, body description dan group_join, merge cache groups.update, invalidasi cache group-participants.update), material media (engine, input dan result voice-recognition, bind voice-wake, node, list, ack, metadata, konstruktor dan atribusi channel-status, bytes media-encoder), dan lapisan jawaban Promise port (panggilan adapter host-backend, klien SQL, Mongo, Redis dan object-storage, version-store dan fetch wa-version, memory message store, black-box recorder dan target migrasi).
+
+- Verdict content carrier kini mendahului parser domain di lapisan iq dan jawaban Promise dinilai di runQuery, jadi carrier atau jawaban definitif ditolak sebagai iq/invalid-response alih-alih mencapai parsing domain; child generik di samping child sah tetap keputusan parser domain. Content di-pin sekali di helper field-child grup dan komunitas, menutup penilaian getter ganda.
+
+- Tiga item terfile sudah ditutup pohon — bytes kunci definitif sudah ditolak akar intrinsic-length, dan jawaban query media_conn oleh akar runQuery — dan kini membawa gerbang eksplisit atau kunci regresi.
+
+ Terbukti offline ujung-ke-ujung (13.814 tes, 0 kegagalan). 
 
 ## 3.1.7 3.1.7 — Rilis Pengerasan Record & Iterator Ber-Field Definitif
 

@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.7)
+# @aunucore/baileys — complete documentation (v3.1.8)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.8 3.1.8 — Definitive-Field Errors-Spelling & Ack Hardening Release
+
+ The next 100 items of the verified queue since 3.1.7 are closed — 97 findings fixed and three closed by the tree, none parked, each with a regression test that fails without it. 
+
+### Fixes
+
+- Definitive-field judgement now covers the errors spelling everywhere the error spelling was already judged: a non-empty errors field beside otherwise lawful material refuses exactly like error or acknowledged: false , while the empty spellings stay lawful. The judgement reaches connection and pairing material (nested wa-version answers, node-error classification, signal-provider client creation, onNode handlers, reconnect info and socket functions, primary-hello notifications, crypto byte predicates, node-frame encode/decode codecs, transport send bytes), signal and auth-state material (nested session load guards, serialized identity and ratchet bytes, signed-pre-key public keys in the memory store and auth-state adapter), group and community material (metadata children, join-request and member-tag notification entries, description and group_join bodies, groups.update cache merges, group-participants.update cache invalidation), media material (voice-recognition engine, input and result, voice-wake binding, channel-status node, list, ack, metadata, constructor and attribution, media-encoder bytes), and the Promise answer layer of the ports (host-backend adapter calls, SQL, Mongo, Redis and object-storage clients, version-store and wa-version fetch, the memory message store, the black-box recorder and migration target).
+
+- Content-carrier verdicts now precede the domain parser at the iq layer and Promise answers are judged in runQuery, so a definitive carrier or answer refuses as iq/invalid-response instead of reaching domain parsing; generic children beside lawful children remain a domain-parser decision. Content is pinned once in the group and community field-child helper, closing a double-getter judgement.
+
+- Three filed items were already closed by the tree — definitive key bytes were already refused by the intrinsic-length root, and the media_conn query answer by the runQuery root — and now carry explicit gates or regression locks.
+
+ Proven offline end-to-end (13,814 tests, 0 failures). 
 
 ## 3.1.7 3.1.7 — Definitive-Field Record & Iterator Hardening Release
 
