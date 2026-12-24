@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.5)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.6)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.6 3.1.6 — Rilis Pengerasan Promise & Store Ber-Field Definitif
+
+ 100 item berikutnya dari antrean terverifikasi sejak 3.1.5 ditutup — 99 temuan diperbaiki dan satu ditutup oleh pohon, tidak ada yang diparkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Field definitif di samping material sah kini dinilai di seam terfile yang tersisa: record, array, payload bytes, objek bersarang, objek host, atau fungsi yang membawa field error / errors non-kosong atau acknowledged: false di samping material yang tampak sah tidak lagi diterima sebagai material itu. Penilaian mencakup objek store auth-state dan port klien (adapter SQL, Mongo, Redis, object-storage, dan node:sqlite, target migrasi, hook bounded-map), material jalur terima (node stanza masuk dan plaintext newsletter, child msmsg, secret edit tertahan, retry receipt, acknowledgement server, reset sesi peer), material jalur kirim (group peer bundle, roster device, audiens dan mention status, note device, allowed media host, query bundle, daftar alamat broadcast), material pairing dan sesi (komposisi dan encoding client payload, referensi dan port pairing, bytes framing, bytes transport cipher, port version-resolver), material signal (store dan hook provider, bytes identity, pre-key, signed pre-key, dan message-secret, sender-key state dan holder), konstruktor dan payload grup, chat, notifikasi, dan tc-token, konstruktor media, upload host, bytes Ogg/Opus dan stiker, chunk EXIF, ekstraksi view-once dan material photo-reaction, serta participant komunitas, otorisasi history-retry, dan payload poll.
+
+- Predikat field definitif kini juga menilai carrier callable dan ejaan errors di store signal, sehingga fungsi atau jawaban store yang ditandai menolak tidak lagi dipercaya karena permukaan sahnya. Record client payload yang hanya berisi error ditolak alih-alih ter-encode menjadi payload kosong, sementara payload kosong yang sah tetap ter-encode kosong.
+
+- Satu item terfile ternyata sudah ditutup oleh pohon — gerbang intrinsic-copy di jalur baca EXIF stiker sudah menolak bytes definitif — dan kini membawa gerbang eksplisit plus kunci regresi.
+
+ Terbukti offline end-to-end (12.402 tes, 0 kegagalan). 
 
 ## 3.1.5 3.1.5 — Rilis Pengerasan Material Ber-Field Definitif & Cap
 
