@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.9)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.10)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.10 3.1.10 — Rilis Patch Pemulihan Sesi Participant-Alt LID
+
+ Rilis patch mendesak yang memperbaiki dekripsi pesan langsung untuk chat teralamat LID yang sesi Signal-nya tersimpan di bawah JID nomor telepon. 
+
+### Perbaikan
+
+- Ketika stanza satu-lawan-satu datang teralamat LID dan peta identitas belum mengetahui link LID ke nomor telepon, dekripsi sebelumnya gagal permanen dengan signal/no-session : link yang dibawa atribut participant_alt stanza hanya dipelajari sesudah dekripsi sukses, dan walk fallback dekripsi tidak pernah mengonsultasikan atribut itu sebagai slot sesi, sehingga retry receipt yang dikirim ulang ke alamat LID menabrak celah yang sama.
+
+- Walk dekripsi kini mencoba slot participant_alt komplementer ter-validasi sebagai kandidat terakhir pada verdict signal/no-session dan signal/corrupt-session , di bawah pin gate yang sama dengan slot fallback lain: pesan pre-key hanya terdekripsi melawan slot yang sudah memegang sesi, dan tidak ada pin kepercayaan baru yang dicetak. Bila sukses, link LID ke nomor telepon dipelajari dan diumumkan persis seperti jalur pasca-dekripsi; bila gagal, verdict yang berdiri dipertahankan. Tidak ada perubahan perilaku wire.
+
+ Terbukti offline end-to-end (14.467 tes, 0 kegagalan). 
 
 ## 3.1.9 3.1.9 — Rilis Pengerasan Snapshot Carrier Definitif & Query
 

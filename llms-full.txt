@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.9)
+# @aunucore/baileys — complete documentation (v3.1.10)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.10 3.1.10 — LID Participant-Alt Session Recovery Patch Release
+
+ An urgent patch release fixing direct-message decryption for LID-addressed chats whose Signal session is held under the phone-number JID. 
+
+### Fixes
+
+- When a one-to-one stanza arrives addressed by LID and the identity map does not yet know the LID-to-phone link, decryption previously failed permanently with signal/no-session : the link carried in the stanza participant_alt attribute was only learned after a successful decrypt, and the decrypt fallback walk never consulted that attribute as a session slot, so the retry receipt resent to the LID address hit the same gap.
+
+- The decrypt walk now tries the validated complementary participant_alt slot as its last candidate on signal/no-session and signal/corrupt-session verdicts, under the same pin gate as every other fallback slot: a pre-key message only decrypts against a slot that already holds a session, and no new trust pin is minted. On success the LID-to-phone link is learned and announced exactly as on the post-decrypt path; on failure the standing verdict is preserved. No wire behaviour changes.
+
+ Proven offline end-to-end (14,467 tests, 0 failures). 
 
 ## 3.1.9 3.1.9 — Definitive-Carrier Snapshot & Query Hardening Release
 
