@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.8)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.9)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.9 3.1.9 — Rilis Pengerasan Snapshot Carrier Definitif & Query
+
+ 100 item berikutnya dari antrean terverifikasi sejak 3.1.8 ditutup — 78 temuan diperbaiki dan 22 ditutup pohon, tidak ada yang diparkir, masing-masing dengan tes regresi yang gagal tanpanya. 
+
+### Perbaikan
+
+- Carrier definitif kini dinilai sebelum adopt di seam jawaban host terfile yang tersisa: Promise atau thenable kustom yang membawa field penolakan definitif di samping material sah di-snapshot dan dinilai sebelum di-adopt atau di-await, jadi thenable yang menstrip field penolakannya sendiri di dalam then() , atau thenable definitif yang tiba sebagai nilai fulfilment lapisan luar, ditolak dengan verdict yang sama seperti kontras error-only, sedangkan ejaan kosong tetap sah. Penilaian menjangkau material media (pengirim stiker dan sound-sticker, sticker pack, voice recognition, photo reaction, newsletter status), material auth-state dan versi (slot store, version store, jawaban fetch wa-version, target migrasi), material terima dan kirim di layanan pesan, material reconnect dan pairing-code, port klien, dan call slot signal engine provider.
+
+- Dua puluh dua item terfile sudah ditutup pohon — dua belas jawaban query grup dan komunitas oleh akar runQuery dari 3.1.8, dan sepuluh call slot engine-provider oleh akar snapshot pra-adopt yang diperbaiki di batch ini — dan kini membawa kunci regresi eksplisit.
+
+ Terbukti offline ujung-ke-ujung (14.458 tes, 0 kegagalan). 
 
 ## 3.1.8 3.1.8 — Rilis Pengerasan Ejaan Errors & Ack Ber-Field Definitif
 

@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.8)
+# @aunucore/baileys — complete documentation (v3.1.9)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.9 3.1.9 — Definitive-Carrier Snapshot & Query Hardening Release
+
+ The next 100 items of the verified queue since 3.1.8 are closed — 78 findings fixed and 22 closed by the tree, none parked, each with a regression test that fails without it. 
+
+### Fixes
+
+- Definitive carriers are now judged before adoption at the remaining filed host-answer seams: a Promise or custom thenable carrying a definitive refusal field beside otherwise lawful material is snapshotted and judged before it is adopted or awaited, so a thenable that strips its own refusal fields inside then() , or a definitive thenable arriving as the fulfilment value of an outer layer, refuses with the same verdict as the error-only contrast, while the empty spellings stay lawful. The judgement reaches media material (sticker and sound-sticker senders, sticker packs, voice recognition, photo reactions, newsletter status), auth-state and version material (store slots, the version store, wa-version fetch answers, migration targets), receive and send material in the message services, reconnect and pairing-code material, client ports, and the signal engine provider call slots.
+
+- Twenty-two filed items were already closed by the tree — twelve group and community query answers by the runQuery root from 3.1.8, and ten engine-provider call slots by the pre-adopt snapshot root fixed in this batch — and now carry explicit regression locks.
+
+ Proven offline end-to-end (14,458 tests, 0 failures). 
 
 ## 3.1.8 3.1.8 — Definitive-Field Errors-Spelling & Ack Hardening Release
 
