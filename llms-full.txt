@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.10)
+# @aunucore/baileys — complete documentation (v3.1.11)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.11 3.1.11 — Decrypt-Failure Stanza Diagnostics & Reconnect Backoff Patch Release
+
+ A patch release following up the 3.1.10 LID direct-message fix with stanza diagnostics, wider alt-claim coverage, and a reconnect backoff correction. 
+
+### Fixes
+
+- When a one-to-one decrypt still fails with signal/no-session or signal/corrupt-session , the messages.decrypt-failure event now carries a diagnostics field: the stanza addressing attributes verbatim ( from , participant , participant_alt , participant_pn , participant_lid , addressing_mode , type ), every attribute name present on the stanza, the encryption type, and a ranked altOutcome recording how far the alt-slot fallback got — absent, rejected-form, not-complementary, already-tried, pin-gate-refused, or decrypt-failed with its verdict and slot. A stanza carrying no addressing attributes keeps the previous payload exactly, so the absence of a claim is itself visible. No message content or key material is ever included.
+
+- The alt-slot fallback also consults the sibling claim attributes participant_pn and participant_lid , and the participant attribute itself, in that order after participant_alt — each under the same validation, complementary check, and pin gate, with trust still earned only by a successful decrypt.
+
+- Reconnect backoff now escalates across short-lived sessions: a successful open no longer resets the reconnect timer, so a connect-then-drop cycle (for example repeated 428 closes) backs off 1s, 2s, 4s up to the cap instead of reconnecting at the base delay forever. The timer resets only after a session stays up at least 30 seconds, or on a server-requested 515 restart within its burst cap.
+
+ Proven offline end-to-end (14,475 tests, 0 failures). 
 
 ## 3.1.10 3.1.10 — LID Participant-Alt Session Recovery Patch Release
 

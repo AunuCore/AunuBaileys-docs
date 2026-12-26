@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.10)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.11)
 
 
 ---
@@ -2970,6 +2970,20 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.11 3.1.11 — Rilis Patch Diagnostik Stanza Kegagalan Dekripsi & Backoff Reconnect
+
+ Rilis patch lanjutan perbaikan pesan langsung LID 3.1.10 dengan diagnostik stanza, cakupan klaim alt lebih luas, dan koreksi backoff reconnect. 
+
+### Perbaikan
+
+- Ketika dekripsi satu-lawan-satu masih gagal dengan signal/no-session atau signal/corrupt-session , event messages.decrypt-failure kini membawa field diagnostics : atribut pengalamatan stanza verbatim ( from , participant , participant_alt , participant_pn , participant_lid , addressing_mode , type ), semua nama atribut yang ada di stanza, tipe enkripsi, dan altOutcome berperingkat yang mencatat sejauh mana fallback slot alt berjalan — absent, rejected-form, not-complementary, already-tried, pin-gate-refused, atau decrypt-failed dengan verdict dan slotnya. Stanza tanpa atribut pengalamatan mempertahankan payload lama persis, jadi ketiadaan klaim itu sendiri terlihat. Isi pesan atau material kunci tidak pernah disertakan.
+
+- Fallback slot alt juga mengonsultasikan atribut klaim sibling participant_pn dan participant_lid , serta atribut participant itu sendiri, berurutan sesudah participant_alt — masing-masing di bawah validasi, cek komplementer, dan pin gate yang sama, dengan kepercayaan tetap hanya dari dekripsi sukses.
+
+- Backoff reconnect kini bereskalasi lintas sesi berumur pendek: open sukses tidak lagi me-reset timer reconnect, jadi siklus sambung-lalu-putus (misalnya close 428 beruntun) mundur 1d, 2d, 4d sampai cap alih-alih menyambung ulang di base delay selamanya. Timer hanya ter-reset sesudah sesi bertahan minimal 30 detik, atau pada restart 515 permintaan server di dalam burst cap-nya.
+
+ Terbukti offline end-to-end (14.475 tes, 0 kegagalan). 
 
 ## 3.1.10 3.1.10 — Rilis Patch Pemulihan Sesi Participant-Alt LID
 
