@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.11)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.12)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.12 3.1.12 — Rilis Patch Diagnostik Kegagalan Dekripsi Selalu Hadir
+
+ Rilis patch yang membuat diagnostik kegagalan dekripsi 3.1.11 tanpa syarat, jadi stanza telanjang bisa dibedakan dari instrumentasi yang tidak jalan. 
+
+### Perbaikan
+
+- Ketika dekripsi satu-lawan-satu gagal dengan signal/no-session atau signal/corrupt-session , event messages.decrypt-failure kini selalu membawa field diagnostics — termasuk ketika stanza tidak membawa atribut pengalamatan sama sekali. Sebelumnya stanza telanjang seperti itu mempertahankan payload lama persis, sehingga stanza yang benar-benar tanpa klaim tidak bisa dibedakan dari diagnostik yang tidak jalan. Stanza telanjang kini melaporkan altOutcome: "absent" beserta semua nama atribut yang ada di stanza, jadi ketiadaan klaim alt itu sendiri adalah buktinya. Isi pesan atau material kunci tidak pernah disertakan.
+
+- Semua cabang kegagalan di catch dekripsi kini meneruskan diagnostik, termasuk cabang uncommitted-redelivery, jadi verdict no-session atau corrupt-session tidak bisa kehilangan diagnostiknya karena mendarat di cabang lain. Tidak ada perubahan perilaku wire, walk fallback, pin gate, atau aturan kepercayaan.
+
+ Terbukti offline end-to-end (14.475 tes, 0 kegagalan). 
 
 ## 3.1.11 3.1.11 — Rilis Patch Diagnostik Stanza Kegagalan Dekripsi & Backoff Reconnect
 

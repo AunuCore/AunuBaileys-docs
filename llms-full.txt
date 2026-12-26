@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.11)
+# @aunucore/baileys — complete documentation (v3.1.12)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.12 3.1.12 — Decrypt-Failure Diagnostics Always Present Patch Release
+
+ A patch release making the 3.1.11 decrypt-failure diagnostics unconditional, so a bare stanza is distinguishable from missing instrumentation. 
+
+### Fixes
+
+- When a one-to-one decrypt fails with signal/no-session or signal/corrupt-session , the messages.decrypt-failure event now always carries the diagnostics field — including when the stanza carries no addressing attributes at all. Previously such a bare stanza kept the previous payload exactly, which made a genuinely claim-free stanza indistinguishable from the diagnostics not running. A bare stanza now reports altOutcome: "absent" with every attribute name present on the stanza, so the absence of any alt claim is itself the evidence. No message content or key material is ever included.
+
+- Every failure branch in the decrypt catch now forwards the diagnostics, including the uncommitted-redelivery branch, so a no-session or corrupt-session verdict cannot lose its diagnostics by landing on a different branch. No wire behaviour, fallback walk, pin gate, or trust rule changes.
+
+ Proven offline end-to-end (14,475 tests, 0 failures). 
 
 ## 3.1.11 3.1.11 — Decrypt-Failure Stanza Diagnostics & Reconnect Backoff Patch Release
 
