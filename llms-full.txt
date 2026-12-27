@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.12)
+# @aunucore/baileys — complete documentation (v3.1.13)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.13 3.1.13 — Sender-PN Alt-Claim Session Recovery Patch Release
+
+ A patch release teaching the decrypt alt-slot walk the sender_pn and sender_lid stanza claims, the spelling production direct-message stanzas actually carry. 
+
+### Fixes
+
+- Production diagnostics from 3.1.12 showed a LID-addressed direct-message stanza carrying no participant_alt , participant_pn , participant_lid , or participant claim at all — its only alternate-form claim was sender_pn , a spelling the alt-slot walk did not consult, so the phone-number slot holding the Signal session was never tried and decryption kept failing with signal/no-session . The walk now also consults sender_pn and its mirror sender_lid , after the participant claims and before participant , under the same validation, complementary check, and pin gate as every other claim: a pre-key message only decrypts against a slot that already holds a session, no new trust pin is minted, and trust is still earned only by a successful decrypt, which then learns and announces the LID-to-phone link exactly as on the existing paths.
+
+- A bare-digit sender_pn or sender_lid value (5–15 digits) is qualified to @s.whatsapp.net or @lid before it is judged, since that spelling names the account in that form; a wrong-domain value is still refused by name in the ranked altOutcome . The decrypt-failure diagnostics attribute whitelist now also carries sender_pn and sender_lid verbatim, so if the named slot is absent too, the failure payload itself names the slot that was tried. No wire behaviour, receipt, pin gate, or trust rule changes, and group stanzas never consult these claims.
+
+ Proven offline end-to-end (14,481 tests, 0 failures). 
 
 ## 3.1.12 3.1.12 — Decrypt-Failure Diagnostics Always Present Patch Release
 

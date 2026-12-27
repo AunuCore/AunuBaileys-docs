@@ -1,4 +1,4 @@
-# @aunucore/baileys — dokumentasi lengkap (v3.1.12)
+# @aunucore/baileys — dokumentasi lengkap (v3.1.13)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/id/changelog
 # Catatan Perubahan
 
  Riwayat rilis untuk @aunucore/baileys. 
+
+## 3.1.13 3.1.13 — Rilis Patch Pemulihan Sesi Klaim Alt Sender-PN
+
+ Rilis patch yang mengajarkan walk slot alt dekripsi klaim stanza sender_pn dan sender_lid , ejaan yang sebenarnya dibawa stanza pesan langsung produksi. 
+
+### Perbaikan
+
+- Diagnostik produksi dari 3.1.12 menunjukkan stanza pesan langsung teralamat LID yang tidak membawa klaim participant_alt , participant_pn , participant_lid , atau participant sama sekali — satu-satunya klaim bentuk alternatifnya adalah sender_pn , ejaan yang tidak dikonsultasikan walk slot alt, jadi slot nomor telepon yang memegang sesi Signal tidak pernah dicoba dan dekripsi terus gagal dengan signal/no-session . Walk kini juga mengonsultasikan sender_pn dan cerminnya sender_lid , sesudah klaim participant dan sebelum participant , di bawah validasi, cek komplementer, dan pin gate yang sama seperti klaim lain: pesan pre-key hanya terdekripsi terhadap slot yang sudah memegang sesi, tidak ada pin kepercayaan baru yang dicetak, dan kepercayaan tetap hanya dari dekripsi sukses, yang lalu mempelajari dan mengumumkan link LID-ke-telepon persis jalur yang sudah ada.
+
+- Nilai sender_pn atau sender_lid digit telanjang (5–15 digit) dikualifikasi ke @s.whatsapp.net atau @lid sebelum dijudge, karena ejaan itu menamai akun dalam bentuk tersebut; nilai ber-domain salah tetap ditolak bernama di altOutcome berperingkat. Whitelist atribut diagnostics kegagalan dekripsi kini juga membawa sender_pn dan sender_lid verbatim, jadi bila slot yang dinamai pun absent, payload kegagalan itu sendiri menamai slot yang dicoba. Tidak ada perubahan perilaku wire, receipt, pin gate, atau aturan kepercayaan, dan stanza grup tidak pernah mengonsultasikan klaim ini.
+
+ Terbukti offline end-to-end (14.481 tes, 0 kegagalan). 
 
 ## 3.1.12 3.1.12 — Rilis Patch Diagnostik Kegagalan Dekripsi Selalu Hadir
 
