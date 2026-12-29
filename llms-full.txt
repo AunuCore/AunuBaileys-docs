@@ -1,4 +1,4 @@
-# @aunucore/baileys — complete documentation (v3.1.13)
+# @aunucore/baileys — complete documentation (v3.1.14)
 
 
 ---
@@ -2970,6 +2970,18 @@ URL: https://docsjs.aunucore.eu.cc/changelog
 # Changelog
 
  Release history for @aunucore/baileys. 
+
+## 3.1.14 3.1.14 — LID-PN Absent-Session Recovery Patch Release
+
+ A patch release recovering a one-to-one direct-message session when neither the LID slot nor the claimed phone-number slot holds a Signal session. 
+
+### Fixes
+
+- Production diagnostics from 3.1.13 showed the alt-slot walk consulting the sender_pn claim correctly, yet decryption still failing with signal/no-session for the phone-number slot itself: that session was absent too, so no fallback slot remained to try, and the bundled retry receipt went to the raw device-LID address without ever building a session or learning the LID-to-phone link. For a direct one-to-one stanza whose final verdict is signal/no-session on a regular encrypted message and whose complementary claimed slot is proven absent as well, the library now fetches the claimed device bundle through the existing encrypt query, builds the claimed slot session without resetting any standing identity pin (an identity change aborts the build), learns the link only after the bundle is built, and addresses the same bundled retry receipt to the bare claimed account form. Group, broadcast, pre-key, and corrupt-session stanzas never enter this path.
+
+- The stanza-triggered recovery is bounded against abuse: a five-minute cooldown per sender/claim pair, a global cap of sixteen attempts per minute, in-flight deduplication, and a bounded cooldown map; a suppressed attempt falls back to the previous receipt behaviour exactly. Post-decrypt link learning now also reads every alt-claim spelling the walk consults, not only participant_alt , so a healed pre-key resend binds the link too. No trust pin is ever reset or displaced by this path, and no new wire behaviour is introduced beyond the existing bundle fetch and retry receipt.
+
+ Proven offline end-to-end (14,487 tests, 0 failures). 
 
 ## 3.1.13 3.1.13 — Sender-PN Alt-Claim Session Recovery Patch Release
 
